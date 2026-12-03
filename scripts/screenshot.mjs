@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { preview } from "vite";
 import { chromium } from "playwright-core";
 
-const times = (process.env.TIMES ?? "6,20,30,44,62").split(",").map(Number);
+const times = (process.env.TIMES ?? "4,22,34,50,59.5,73.5").split(",").map(Number);
 const styles = (process.env.STYLES ?? "engineering-isometric").split(",");
 const outDir = process.env.OUT_DIR ?? "screenshots";
 mkdirSync(outDir, { recursive: true });

@@ -53,7 +53,7 @@ The keyed values of one property over screen time, such as `hlv.slew` or `jacket
 What holds a Load at a moment: its Carrier, the crane hook, or the seabed (`fixed`).
 
 **Pace**:
-Screen seconds per procedure minute, set for the Procedure and optionally per Step. Changes screen time only.
+Screen seconds per procedure minute for a Step's motion, set for the Procedure and optionally per Step. Changes screen time only. Lead-in and settle are added on top of it.
 
 **Hold**:
 Procedure minutes a hoisted Load waits at the end of a hoist Step, for example for a load check.
@@ -64,6 +64,33 @@ The value of every Track at one time t. The renderer only applies it.
 **Finding**:
 A domain check result on a Step (reach, sling length, tolerance, hook load). A visual aid for review, not an engineering check.
 _Avoid_: error, warning (as nouns for these)
+
+## Pacing
+
+**Shot**:
+A time range on the screen clock with one camera setup. With the fixed camera of the current Styles, each Step is one Shot and the caption change is the cut.
+
+**Lead-in**:
+Still time at the start of a Shot, before its motion starts, so the viewer sees the start state. 0.5 s by default.
+_Avoid_: pre-roll (that is the name of the pacing rule)
+
+**Settle**:
+Still time after a Shot's motion ends and before the next Shot. 0.5 s by default, 1 s when the end state is the point of the Step (attach, set-down, release). A hoist Hold counts as settle when it is longer.
+
+**Dwell**:
+How long a Shot is on screen alone. The minimum is the largest of the minimum shot length, caption reading time, narration length and motion plus settle.
+
+**Shot planner**:
+The part of `compile` that sets each Shot's lead-in, motion, settle and length. It adds screen time and never shortens a motion or changes Pace.
+
+**Pacing result**:
+One result of a pacing rule on the compiled Shots, captions and motions, with a severity. Not a Finding: a Finding is a domain check on the Procedure.
+
+**Export gate**:
+The decision, from the pacing results, whether an export may start: `pass`, `overridden` or `blocked`. Any error blocks. Nothing calls it yet.
+
+**Override**:
+A recorded decision to export despite named errors, with a reason of at least 15 characters, an approver and a time. Names each error exactly (`ruleId@subjectId`); no wildcards.
 
 **Two-block**:
 The hook block reaching the boom tip. Methorium flags any hook elevation within 5 m of the tip.
@@ -82,7 +109,7 @@ A named set of camera, colour, line and light values. Never changes a Procedure 
 _Avoid_: theme, skin
 
 **Caption**:
-On-screen text for a Step, generated from its title and number. **Label** is text attached to an Actor. **HUD** shows live values: hook elevation, slew, hook load, load base elevation.
+On-screen text for a Step, generated from its title and number. It comes down after 7 s if the Shot is longer. **Label** is text attached to an Actor. **HUD** shows live values: hook elevation, slew, hook load, load base elevation.
 
 **Capture**:
 Rendering frames by calling `renderAt(t)` at fixed times.

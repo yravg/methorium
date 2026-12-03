@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const coreDir = join(import.meta.dirname, "..", "src", "core");
-const files = readdirSync(coreDir).filter((f) => f.endsWith(".ts"));
+const files = readdirSync(coreDir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts"));
 
 describe("core boundaries", () => {
   it.each(files)("%s imports neither three.js nor DOM code", (f) => {

@@ -30,12 +30,20 @@ describe("compile", () => {
     expect(timeline.duration).toBe(timeline.steps.at(-1)!.end);
   });
 
-  it("maps procedure minutes to screen seconds by pace, hold included", () => {
+  it("keeps procedure minutes and motion time at pace; the planner only adds still time", () => {
     const { timeline } = compile(parsed());
     expect(timeline.procedureDuration).toBe(350);
-    expect(timeline.duration).toBeCloseTo(350 * 0.18, 9);
+    const raw = rawSample();
+    for (const s of timeline.steps) {
+      const step = raw.steps.find((x: { id: string }) => x.id === s.id);
+      expect(s.motionEnd - s.motionStart).toBeCloseTo(step.duration * 0.18, 9);
+    }
     const s3 = timeline.steps.find((s) => s.id === "s3")!;
     expect(s3.procEnd - s3.procStart).toBe(25);
+    expect(s3.holdEnd - s3.motionEnd).toBeCloseTo(10 * 0.18, 9);
+    const motion = timeline.steps.reduce((a, s) => a + (s.motionEnd - s.motionStart), 0);
+    expect(motion).toBeCloseTo(340 * 0.18, 9);
+    expect(timeline.duration).toBeGreaterThan(350 * 0.18);
   });
 
   it("a step pace changes screen time only, never the order", () => {

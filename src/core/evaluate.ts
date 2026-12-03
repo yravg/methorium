@@ -2,7 +2,7 @@ import { clamp01, easings } from "./easing";
 import { hookPosition, liftPointOffset, planDirection, riggingDrop, type Vec3 } from "./geometry";
 import type { CargoBargeActor, CraneVesselActor, JacketActor, SlingSetActor } from "./schema";
 import type { Caption, DiscreteKey, LoadSupport, ScalarTrack, Timeline, TimedStep } from "./timeline";
-import type { Degrees, Metres, Seconds, Tonnes } from "./units";
+import type { Degrees, Metres, Minutes, Seconds, Tonnes } from "./units";
 
 export interface CraneState {
   slew: Degrees;
@@ -153,7 +153,7 @@ export function evaluate(tl: Timeline, tIn: Seconds): SceneState {
   }
 
   const step = tl.steps.find((s) => t >= s.start && t < s.end) ?? (t >= tl.duration ? tl.steps[tl.steps.length - 1] : undefined);
-  const caption = step ? tl.captions.find((c) => c.stepId === step.id) : undefined;
+  const caption = tl.captions.find((c) => t >= c.start && (t < c.end || (t >= tl.duration && c.end >= tl.duration)));
   return { t, step, caption, cranes, barges, loads, rigging };
 }
 
@@ -172,4 +172,18 @@ function hangingEnds(slings: SlingSetActor, tl: Timeline, hook: Vec3, slew: Degr
 export function craneActor(tl: Timeline, id: string): CraneVesselActor | undefined {
   const a = tl.actors[id];
   return a?.asset === "vessel.crane-vessel" ? a : undefined;
+}
+
+/**
+ * Procedure clock at screen time t. It runs during a step's motion and during an author's hold,
+ * and stands still during lead-in and settle, which are screen time only.
+ */
+export function procedureMinutesAt(tl: Timeline, tIn: Seconds): Minutes {
+  const t = Math.min(Math.max(tIn, 0), tl.duration);
+  const s = tl.steps.find((x) => t >= x.start && t < x.end) ?? tl.steps[tl.steps.length - 1];
+  if (!s) return 0;
+  if (t <= s.motionStart) return s.procStart;
+  if (t < s.motionEnd) return s.procStart + ((s.procMotionEnd - s.procStart) * (t - s.motionStart)) / (s.motionEnd - s.motionStart);
+  if (t < s.holdEnd) return s.procMotionEnd + ((s.procEnd - s.procMotionEnd) * (t - s.motionEnd)) / (s.holdEnd - s.motionEnd);
+  return s.procEnd;
 }

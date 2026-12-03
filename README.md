@@ -19,7 +19,7 @@ npm test           # schema, compiler and evaluator tests
 npm run build      # type check and production build to dist/
 ```
 
-Viewer URL options: `?style=blueprint`, `?t=44` (open paused at 44 s), `?play=0`.
+Viewer URL options: `?style=blueprint`, `?t=50` (open paused at 50 s), `?play=0`.
 
 Headless screenshots (needs a local Chrome or Chromium; set `CHROME_PATH` if it is not `/usr/bin/google-chrome`):
 
@@ -53,7 +53,7 @@ Steps:
 9. Rigging released (45 min)
 10. Hook recovered (20 min)
 
-350 minutes of work play in 63 s at a pace of 0.18 screen seconds per procedure minute.
+350 minutes of work play in 74 s: the motions and the hold run at a pace of 0.18 screen seconds per procedure minute (63 s), and the shot planner adds 11 s of lead-in, settle and reading time so no step cuts away mid-motion.
 
 ## A step file in brief
 
@@ -62,12 +62,13 @@ Steps:
   "action": "slew", "actor": "hlv", "to": 180, "duration": 20 }
 ```
 
-Actions in this version: `sail`, `attach`, `hoist`, `slew`, `lower`, `set-down`, `release`. Each asset declares which actions it accepts. The schema is in `src/core/schema.ts`. Domain problems such as a slew while the load is still landed, slings too short for the lift points, or a set-down outside tolerance come back as findings on the step. The compiler does not stop on them.
+Actions in this version: `sail`, `attach`, `hoist`, `slew`, `lower`, `set-down`, `release`. Each asset declares which actions it accepts. The schema is in `src/core/schema.ts`. The compiler also checks pacing (caption reading time, still time before and after each motion, shot length) and the viewer lists the results next to the findings; the sample has none. Domain problems such as a slew while the load is still landed, slings too short for the lift points, or a set-down outside tolerance come back as findings on the step. The compiler does not stop on them.
 
 ## Repository layout
 
 ```
 src/core/      schema, compiler, evaluator; plain TypeScript, no three.js
+src/core/pacing/  shot planner, pacing checks, export gate decision
 src/render/    parametric three.js assets and style presets
 src/viewer/    Vite viewer: play, scrub, captions, HUD, findings
 samples/       fictional step files

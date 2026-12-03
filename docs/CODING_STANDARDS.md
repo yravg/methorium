@@ -8,7 +8,8 @@ How this repo implements the domain model. Short on purpose; tests enforce what 
 - Schema: one zod schema per Asset and per Action in `src/core/schema.ts`, all `.strict()` so misspelt fields fail. Types come from `z.output`, never written by hand twice.
 - Actions: an Action needs four parts in the same change: schema, entry in `ASSET_ACTIONS`, compile rule, and tests. If it moves something new, also an evaluate rule and a render builder.
 - Motion: tracks are keyed in screen seconds; segment easing comes from `src/core/easing.ts` only.
-- Errors: domain problems are Findings with a stable `code`. Exceptions are for programmer errors only.
+- Pacing: every threshold lives in `src/core/pacing/thresholds.ts` and nowhere else. Values marked "project" there are our own defaults and may be tuned; "standard" values change only with a new decision record. A fix for a pacing result adds screen time, changes text or changes Pace. It never trims audio or shortens a motion.
+- Errors: domain problems are Findings with a stable `code`; pacing problems are Pacing results with a stable `ruleId`. Exceptions are for programmer errors only.
 - Styles: colour, camera angle, line and light values live in `src/render/styles.ts`. Builders read them from the Style; they do not hard-code look values.
 - Assets: built from primitives in `src/render/assets.ts`. No downloaded model files.
 - Tests: write the failing test first for a new rule or calculation. Each invariant in `DOMAIN_MODEL.md` that can be tested has a test.

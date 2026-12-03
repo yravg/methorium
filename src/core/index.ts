@@ -6,3 +6,4 @@ export * from "./geometry";
 export * from "./library";
 export * from "./units";
 export * from "./easing";
+export * from "./pacing";

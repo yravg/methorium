@@ -1,5 +1,6 @@
 import type { EaseName } from "./easing";
 import type { Actor, ActionName, Procedure } from "./schema";
+import type { RuleResult } from "./pacing/types";
 import type { Degrees, Metres, Minutes, Seconds } from "./units";
 
 export interface ScalarKey {
@@ -46,9 +47,19 @@ export interface TimedStep {
   title: string;
   action: ActionName;
   actor: string;
+  /** Shot start and end on the screen clock. */
   start: Seconds;
   end: Seconds;
+  /** The motion runs from motionStart to motionEnd; the shot holds still before and after. */
+  motionStart: Seconds;
+  motionEnd: Seconds;
+  /** End of the author's hoist hold, if any (equals motionEnd otherwise). Procedure time runs during it. */
+  holdEnd: Seconds;
+  /** The end state of the motion is the point of the step; it gets the longer settle. */
+  outcome: boolean;
   procStart: Minutes;
+  /** Procedure minute at which the motion ends (before any hold). */
+  procMotionEnd: Minutes;
   procEnd: Minutes;
 }
 
@@ -85,5 +96,8 @@ export interface Timeline {
 
 export interface CompileResult {
   timeline: Timeline;
+  /** Domain checks on the Procedure. */
   findings: Finding[];
+  /** Pacing checks on the compiled shots, captions and motions. Not Findings. */
+  pacing: RuleResult[];
 }

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import sample from "../../samples/jacket-lift.seq.json";
-import { compile, evaluate, parseProcedure, type SceneState, type Timeline } from "../core";
+import { compile, decideGate, evaluate, parseProcedure, procedureMinutesAt, type SceneState, type Timeline } from "../core";
 import { createSceneView, type SceneView } from "../render/scene";
 import { STYLES, styleById, type Style } from "../render/styles";
 
@@ -13,7 +13,8 @@ if (!parsed.ok) {
   $("subtitle").textContent = parsed.issues.map((i) => `${i.path}: ${i.message}`).join("; ");
   throw new Error("invalid sample");
 }
-const { timeline, findings } = compile(parsed.procedure);
+const { timeline, findings, pacing } = compile(parsed.procedure);
+const gate = decideGate(pacing);
 
 const canvas = $<HTMLCanvasElement>("canvas");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -26,9 +27,7 @@ let playing = params.get("play") !== "0" && !params.has("t");
 let last = performance.now();
 
 function fmtProc(tl: Timeline, screen: number): string {
-  const step = tl.steps.find((s) => screen >= s.start && screen < s.end) ?? tl.steps[tl.steps.length - 1]!;
-  const u = step.end > step.start ? Math.min(1, (screen - step.start) / (step.end - step.start)) : 1;
-  const min = step.procStart + (step.procEnd - step.procStart) * u;
+  const min = procedureMinutesAt(tl, screen);
   const h = Math.floor(min / 60);
   const m = Math.floor(min % 60);
   return `T+${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
@@ -55,6 +54,17 @@ function setupStatic(): void {
       const li = document.createElement("li");
       li.className = f.severity;
       li.textContent = `${"stepId" in f && f.stepId ? `[${f.stepId}] ` : ""}${f.message}`;
+      return li;
+    }),
+  );
+  const badge = $("pacing-gate");
+  badge.textContent = gate.status === "pass" ? "pass" : "blocked";
+  badge.className = `badge ${gate.status === "pass" ? "pass" : "blocked"}`;
+  $("pacing").replaceChildren(
+    ...(pacing.length ? pacing : [{ severity: "info", ruleId: "none", subject: { id: "" }, message: "No pacing results: every step has lead-in, settle and reading time." }]).map((r) => {
+      const li = document.createElement("li");
+      li.className = r.severity;
+      li.textContent = r.ruleId === "none" ? r.message : `[${r.ruleId} · ${r.subject.id}] ${r.message}`;
       return li;
     }),
   );

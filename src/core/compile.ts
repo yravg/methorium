@@ -20,12 +20,17 @@ import type {
   Timeline,
   Track,
 } from "./timeline";
+import { buildPacingPlan, captionWindow, planStepTiming } from "./pacing/plan";
+import { checkPacing } from "./pacing/checks";
+import { DEFAULT_THRESHOLDS, type Thresholds } from "./pacing/thresholds";
 import { toScreenSeconds, type Metres, type Seconds } from "./units";
 
 /** Minimum gap between hook and boom tip. Below this the hook block would two-block. */
 export const TWO_BLOCK_GAP: Metres = 5;
 /** How far the hook may be off the load centre in plan when rigging is attached. */
 export const ATTACH_PLAN_TOLERANCE: Metres = 1;
+/** Actions whose end state is the point of the step. They get the longer settle hold. */
+const OUTCOME_ACTIONS: ReadonlySet<string> = new Set(["attach", "set-down", "release"]);
 /** Fraction of an attach step spent moving the hook; the rest is connecting slings. */
 const ATTACH_MOVE_FRACTION = 0.6;
 
@@ -336,7 +341,7 @@ function compileStep(ctx: Ctx, step: Step, t0: Seconds, motionEnd: Seconds): voi
  * Compile a validated Procedure into a Timeline. Pure: same input gives the same output.
  * Domain problems become Findings; they never throw.
  */
-export function compile(p: Procedure): CompileResult {
+export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS): CompileResult {
   const ctx: Ctx = { p, tracks: {}, findings: [] };
 
   for (const [id, a] of Object.entries(p.actors)) {
@@ -389,13 +394,25 @@ export function compile(p: Procedure): CompileResult {
   }
 
   const steps: TimedStep[] = [];
+  const captions: Timeline["captions"] = [];
   let t: Seconds = 0;
   let proc = 0;
   p.steps.forEach((step, index) => {
     const pace = step.pace ?? p.pace;
-    const hold = step.action === "hoist" ? step.hold : 0;
-    const motionEnd = t + toScreenSeconds(step.duration, pace);
-    const end = motionEnd + toScreenSeconds(hold, pace);
+    const holdMin = step.action === "hoist" ? step.hold : 0;
+    const caption = `${index + 1} · ${step.title}`;
+    const timing = planStepTiming(
+      {
+        caption,
+        motionSeconds: toScreenSeconds(step.duration, pace),
+        holdSeconds: toScreenSeconds(holdMin, pace),
+        outcome: OUTCOME_ACTIONS.has(step.action),
+      },
+      cfg,
+    );
+    const motionStart = t + timing.leadIn;
+    const motionEnd = motionStart + timing.motionSeconds;
+    const end = t + timing.length;
     steps.push({
       id: step.id,
       index,
@@ -404,9 +421,15 @@ export function compile(p: Procedure): CompileResult {
       actor: step.actor,
       start: t,
       end,
+      motionStart,
+      motionEnd,
+      holdEnd: motionEnd + toScreenSeconds(holdMin, pace),
+      outcome: OUTCOME_ACTIONS.has(step.action),
       procStart: proc,
-      procEnd: proc + step.duration + hold,
+      procMotionEnd: proc + step.duration,
+      procEnd: proc + step.duration + holdMin,
     });
+    captions.push({ stepId: step.id, ...captionWindow(t, end, cfg), text: caption });
 
     const actor = p.actors[step.actor];
     if (!actor) {
@@ -419,10 +442,10 @@ export function compile(p: Procedure): CompileResult {
         message: `${actor.asset} does not support "${step.action}".`,
       });
     } else {
-      compileStep(ctx, step, t, motionEnd);
+      compileStep(ctx, step, motionStart, motionEnd);
     }
     t = end;
-    proc += step.duration + hold;
+    proc += step.duration + holdMin;
   });
 
   const assumed = Object.entries(p.actors).flatMap(([id, a]) => a.assumed.map((k) => `${id}.${k}`));
@@ -437,9 +460,9 @@ export function compile(p: Procedure): CompileResult {
     actors: structuredClone(p.actors),
     assumed,
     steps,
-    captions: steps.map((s) => ({ stepId: s.id, start: s.start, end: s.end, text: `${s.index + 1} · ${s.title}` })),
+    captions,
     tracks: ctx.tracks,
   };
-  return { timeline, findings: ctx.findings };
+  return { timeline, findings: ctx.findings, pacing: checkPacing(buildPacingPlan(timeline), cfg) };
 }
 

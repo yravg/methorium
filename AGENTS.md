@@ -7,13 +7,14 @@ Methorium compiles installation procedures (`*.seq.json`) into three.js animatio
 - `docs/DOMAIN_MODEL.md`: how the terms relate and which invariants hold.
 - `docs/ARCHITECTURE.md`: modules, data flow, boundaries.
 - `docs/CODING_STANDARDS.md`: how this repo implements the model.
+- `docs/adr/`: decisions; 0005 makes pacing errors block export.
 Each topic lives in one file. If a doc is wrong, fix that doc; do not restate it elsewhere.
 
 ## Prove your work
 - `npm test`: schema, compiler, evaluator and boundary tests.
 - `npm run build`: strict type check and production build.
 - `npm run screenshot` after `npm run build`: headless frames in `screenshots/` for visual review.
-There is no CI yet. Run both commands before you commit and name the result in the commit body (`Evidence: npm test 54/54, npm run build ok`).
+There is no CI yet. Run both commands before you commit and name the result in the commit body (`Evidence: npm test 137/137, npm run build ok`).
 
 ## Boundaries
 - `src/core` imports neither three.js nor DOM code, and uses no clock or randomness. `tests/boundaries.test.ts` enforces this.

@@ -19,9 +19,12 @@ aside { overflow: auto; padding: 4px 16px 16px; border-left: 1px solid rgba(0,0,
 #steps { padding-left: 20px; margin: 0; }
 #steps li { padding: 3px 4px; border-radius: 4px; cursor: pointer; }
 #steps li.active { background: var(--accent); color: #fff; }
-#findings { padding-left: 16px; margin: 0; }
-#findings li.error { color: #b42318; }
-#findings li.warning { color: #b54708; }
+#findings, #pacing { padding-left: 16px; margin: 0; }
+.badge { text-transform: none; letter-spacing: 0; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+.badge.pass { background: #d1fadf; color: #05603a; }
+.badge.blocked { background: #fee4e2; color: #b42318; }
+#findings li.error, #pacing li.error { color: #b42318; }
+#findings li.warning, #pacing li.warning { color: #b54708; }
 #caption { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); background: var(--panel); padding: 8px 14px; border-radius: 6px; font-size: 16px; font-weight: 600; white-space: nowrap; }
 #hud { position: absolute; top: 12px; left: 12px; background: var(--panel); padding: 8px 10px; border-radius: 6px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
 #disclaimer { position: absolute; bottom: 10px; left: 12px; font-size: 11px; color: var(--muted); background: var(--panel); padding: 2px 6px; border-radius: 4px; }
