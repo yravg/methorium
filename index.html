@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Methorium viewer</title>
+    <link rel="stylesheet" href="/src/viewer/viewer.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div>
+          <h1 id="title">Methorium</h1>
+          <p id="subtitle" class="muted"></p>
+        </div>
+        <label>Style
+          <select id="style"></select>
+        </label>
+      </header>
+      <main>
+        <div id="stage">
+          <canvas id="canvas"></canvas>
+          <div id="labels"></div>
+          <div id="caption"></div>
+          <div id="hud"></div>
+          <div id="disclaimer">Illustrative sequence, not an engineering analysis. Fictional sample data.</div>
+        </div>
+        <aside>
+          <h2>Steps</h2>
+          <ol id="steps"></ol>
+          <h2>Findings</h2>
+          <ul id="findings"></ul>
+          <h2>Assumed values</h2>
+          <p id="assumed" class="muted"></p>
+        </aside>
+      </main>
+      <footer>
+        <button id="play" type="button">Play</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" step="1" />
+        <span id="clock"></span>
+      </footer>
+    </div>
+    <script type="module" src="/src/viewer/main.ts"></script>
+  </body>
+</html>

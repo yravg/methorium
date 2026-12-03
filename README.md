@@ -1,0 +1,87 @@
+# Methorium
+
+Methorium turns an installation procedure into a 3D animation that runs in the browser.
+
+You write the procedure as a short JSON step file: who does what, to which load, for how long. Methorium validates the file, compiles it into a timeline, and plays the timeline as a three.js scene. Edits stay small because the step file is the only thing anyone changes. The animation is compiled from it each time.
+
+Scope today: one fictional offshore operation, a 4-leg jacket lifted off a cargo barge by a crane vessel and set down on the seabed. It runs in two style presets, Engineering isometric and Blueprint.
+
+> Every animation is an illustrative sequence, not an engineering analysis. The checks Methorium runs (reach, sling length, set-down tolerance, hook load against crane SWL) help reviewers read the sequence. They do not replace a lift plan, a rigging calculation or marine warranty approval.
+
+## Quick start
+
+Needs Node 22 or later.
+
+```sh
+npm install
+npm run dev        # viewer at http://localhost:5173
+npm test           # schema, compiler and evaluator tests
+npm run build      # type check and production build to dist/
+```
+
+Viewer URL options: `?style=blueprint`, `?t=44` (open paused at 44 s), `?play=0`.
+
+Headless screenshots (needs a local Chrome or Chromium; set `CHROME_PATH` if it is not `/usr/bin/google-chrome`):
+
+```sh
+npm run build && npm run screenshot   # writes screenshots/*.png
+```
+
+## The sample procedure
+
+`samples/jacket-lift.seq.json`, all values fictional and marked as assumed where they would normally come from drawings:
+
+| Item | Value |
+|---|---|
+| Water depth | 38 m, sand |
+| Jacket | 4 legs, 44 m tall, base bay 22 × 22 m, top bay 12 × 12 m, 1,150 t |
+| Rigging | 4-leg sling set, 24 m slings, 25 t |
+| Crane vessel | 160 × 40 m, one revolving crane, SWL 2,500 t at 40 m radius |
+| Cargo barge | 90 × 28 m |
+| Set-down tolerance | 0.5 m |
+
+Steps:
+
+1. Cargo barge moored alongside the crane vessel (40 min)
+2. Rigging connected to 4 lift points (60 min)
+3. Lift off barge, hold 5 m clear for load check (15 min + 10 min hold)
+4. Barge cast off and moved clear (30 min)
+5. Slew 90° to installation side (20 min)
+6. Lower through splash zone to −10 m (30 min)
+7. Lower to 3 m above seabed (60 min)
+8. Set down on mudmats within the 0.5 m target box (20 min)
+9. Rigging released (45 min)
+10. Hook recovered (20 min)
+
+350 minutes of work play in 63 s at a pace of 0.18 screen seconds per procedure minute.
+
+## A step file in brief
+
+```json
+{ "id": "s5", "title": "Slew 90° to installation side",
+  "action": "slew", "actor": "hlv", "to": 180, "duration": 20 }
+```
+
+Actions in this version: `sail`, `attach`, `hoist`, `slew`, `lower`, `set-down`, `release`. Each asset declares which actions it accepts. The schema is in `src/core/schema.ts`. Domain problems such as a slew while the load is still landed, slings too short for the lift points, or a set-down outside tolerance come back as findings on the step. The compiler does not stop on them.
+
+## Repository layout
+
+```
+src/core/      schema, compiler, evaluator; plain TypeScript, no three.js
+src/render/    parametric three.js assets and style presets
+src/viewer/    Vite viewer: play, scrub, captions, HUD, findings
+samples/       fictional step files
+tests/         schema, compiler, evaluator and boundary tests
+docs/          glossary, domain model, architecture, coding standards, ADRs
+scripts/       headless screenshot capture
+```
+
+Read `docs/GLOSSARY.md` first. Each topic has one document; the others link to it rather than repeat it.
+
+## Data policy
+
+Samples are fictional and say so (`"fictional": true` is required by the schema). Do not commit real company procedures, drawings, vessel names, client names or project data.
+
+## Licence
+
+Apache License 2.0. See `LICENSE` and `NOTICE`.

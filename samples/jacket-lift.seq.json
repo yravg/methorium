@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "0.1",
+  "id": "sample-jacket-lift",
+  "title": "Sample 4-leg jacket lift and set-down (fictional)",
+  "fictional": true,
+  "units": { "length": "m", "mass": "t", "time": "min" },
+  "site": {
+    "kind": "offshore",
+    "waterDepth": 38,
+    "seabed": "sand",
+    "target": { "x": -100, "z": 0, "heading": 0 }
+  },
+  "pace": 0.18,
+  "actors": {
+    "hlv": {
+      "asset": "vessel.crane-vessel",
+      "label": "Crane vessel",
+      "placement": { "x": 0, "z": 0, "heading": 0 },
+      "params": {
+        "loa": 160,
+        "beam": 40,
+        "depth": 12,
+        "freeboard": 6,
+        "crane": {
+          "pedestal": { "x": -60, "z": 0 },
+          "pedestalHeight": 20,
+          "swl": 2500,
+          "workingRadius": 40,
+          "boomTipElevation": 95,
+          "initialSlew": 90,
+          "initialHookElevation": 60
+        }
+      },
+      "assumed": ["loa", "beam", "depth", "freeboard", "crane"]
+    },
+    "barge": {
+      "asset": "vessel.cargo-barge",
+      "label": "Cargo barge",
+      "placement": { "x": -60, "z": -120, "heading": 0 },
+      "params": { "loa": 90, "beam": 28, "freeboard": 5 },
+      "assumed": ["loa", "beam", "freeboard"]
+    },
+    "jacket": {
+      "asset": "structure.jacket",
+      "label": "Jacket",
+      "params": {
+        "legs": 4,
+        "height": 44,
+        "topBay": [12, 12],
+        "baseBay": [22, 22],
+        "levels": 4,
+        "legDiameter": 1.6,
+        "mudmat": 6,
+        "mass": 1150
+      },
+      "restsOn": "barge",
+      "assumed": ["mass"]
+    },
+    "slings": {
+      "asset": "rigging.sling-4",
+      "label": "4-leg sling set",
+      "params": { "slingLength": 24, "mass": 25 },
+      "assumed": ["mass"]
+    }
+  },
+  "steps": [
+    { "id": "s1", "title": "Cargo barge moored alongside crane vessel", "action": "sail", "actor": "barge", "to": { "x": -60, "z": -40 }, "duration": 40 },
+    { "id": "s2", "title": "Rigging connected to 4 lift points", "action": "attach", "actor": "hlv", "load": "jacket", "rigging": "slings", "duration": 60 },
+    { "id": "s3", "title": "Lift off barge, hold 5 m clear for load check", "action": "hoist", "actor": "hlv", "by": 5, "hold": 10, "duration": 15 },
+    { "id": "s4", "title": "Barge cast off and moved clear", "action": "sail", "actor": "barge", "to": { "x": -60, "z": -160 }, "duration": 30 },
+    { "id": "s5", "title": "Slew 90° to installation side", "action": "slew", "actor": "hlv", "to": 180, "duration": 20 },
+    { "id": "s6", "title": "Lower through splash zone", "action": "lower", "actor": "hlv", "toElevation": -10, "duration": 30 },
+    { "id": "s7", "title": "Lower to 3 m above seabed", "action": "lower", "actor": "hlv", "toElevation": -35, "duration": 60 },
+    { "id": "s8", "title": "Set down on mudmats within 0.5 m target box", "action": "set-down", "actor": "hlv", "load": "jacket", "tolerance": 0.5, "duration": 20 },
+    { "id": "s9", "title": "Rigging released", "action": "release", "actor": "hlv", "rigging": "slings", "duration": 45 },
+    { "id": "s10", "title": "Hook recovered", "action": "hoist", "actor": "hlv", "by": 50, "duration": 20 }
+  ]
+}
