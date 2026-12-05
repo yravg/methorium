@@ -58,6 +58,10 @@ Real Chrome via playwright-core against `vite preview`, 1600 x 900, clips served
 - yravgVoiceOver is private with no licence file; Methorium (public, Apache-2.0) must not copy its code. The link is the `manifest.json` file contract only.
 - No Indonesian voice yet (on the yravgVoiceOver roadmap).
 
+## Known failures
+
+- 5 Dec 2026: 1 of 3 `npm run e2e:voiceover` runs reported `s3Ended false` right after a "port 4181 in use" failure; a probe in the same session showed s3 playing 0 -> 9.44 s and ending, and the next two runs passed. Treat a single `s3Ended false` as flaky; re-run once before debugging the player.
+
 ## Not checked
 
 - Listening by a person (pronunciation was checked as text, not by ear) and iOS Safari playback.
