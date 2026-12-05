@@ -73,7 +73,9 @@ async function open(withVo) {
   await page.click("#play");
   await page.click("#steps li:nth-child(3)");
   const t0 = await page.evaluate(() => performance.now());
-  await page.waitForTimeout(9500);
+  // wait for s3 to end on its own (clip length is whatever the voice rendered), then for s4 to start
+  await page.waitForFunction(() => window.__vo.some((e) => e.ev === "ended" && e.src === "s3.mp3"), null, { timeout: 20000 }).catch(() => undefined);
+  await page.waitForFunction(() => window.__vo.some((e) => e.ev === "playing" && e.src === "s4.mp3"), null, { timeout: 5000 }).catch(() => undefined);
   const log = await page.evaluate(() => window.__vo);
   const after = log.filter((e) => e.at >= t0 - 50).map(({ at, ...e }) => ({ ...e, ms: Math.round(at - t0) }));
   out.vo.events = after;

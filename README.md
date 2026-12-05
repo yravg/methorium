@@ -60,7 +60,9 @@ Steps:
 Narration comes from the yravg voice-over standard ([yravgVoiceOver](https://github.com/yravg/yravgVoiceOver), ADR 0009): offline neural speech, one voice and loudness for every film, offshore pronunciations in a lexicon. Methorium sends one line per Step (`narration`, else the title) and reads back the measured clip lengths, so each shot grows to fit its clip with 0.7 s to spare. Nothing is trimmed.
 
 ```sh
-# needs Python 3.10+, ffmpeg, and yravg-vo installed (pip install -e path/to/yravgVoiceOver; yravg-vo fetch)
+# needs Python 3.10+, ffmpeg and yravg-vo on PATH (pip install -e ../yravgVoiceOver; yravg-vo fetch).
+# The Kokoro model folder defaults to ../yravgVoiceOver/models; override with -m or YRAVG_VO_MODELS.
+# Step-by-step setup with uv: docs/handoff/voiceover.md
 npm run voiceover -- render samples/jacket-lift.seq.json     # writes public/vo/sample-jacket-lift/
 npm run voiceover -- segments samples/jacket-lift.seq.json   # only print what will be spoken
 ```
