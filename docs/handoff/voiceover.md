@@ -6,7 +6,7 @@
 Repo: github.com/yravg/methorium, local ~/Developer/github/yravg/Methorium, branch main (pushed).
 Sibling: github.com/yravg/yravgVoiceOver (private), local ~/Developer/github/yravg/yravgVoiceOver, branch main (pushed, standard 1.1.0).
 Read first: AGENTS.md, docs/adr/0009-voice-over-from-yravgvoiceover.md, this file.
-State: the voice-over link is built and verified with the real Kokoro voice. Next work is outside this topic
+State: the voice-over link is built and verified with the real Kokoro voice. Current work moved to docs/handoff/rust-blender.md
 (camera and shot system, then render verification with ffmpeg; see ADR 0005 and the plan pack).
 To render the voice again (audio is not committed, public/vo/ is gitignored):
   cd ../yravgVoiceOver && uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e ".[dev]" imageio-ffmpeg

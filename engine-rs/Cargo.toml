@@ -1,0 +1,23 @@
+[package]
+name = "methorium-engine"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Methorium engine: Procedure schema, compiler, evaluator and bake for Blender (ADR 0010)."
+publish = false
+
+[lib]
+name = "methorium"
+path = "src/lib.rs"
+
+[[bin]]
+name = "methorium"
+path = "src/bin/methorium.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+indexmap = { version = "2", features = ["serde"] }
+
+[profile.release]
+lto = "thin"

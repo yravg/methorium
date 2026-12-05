@@ -16,7 +16,9 @@
     "preview": "vite preview",
     "screenshot": "node scripts/screenshot.mjs",
     "voiceover": "node scripts/voiceover.mjs",
-    "e2e:voiceover": "node scripts/e2e-voiceover.mjs"
+    "e2e:voiceover": "node scripts/e2e-voiceover.mjs",
+    "render:blender": "node scripts/render-blender.mjs",
+    "test:engine": "cargo test --release --manifest-path engine-rs/Cargo.toml"
   },
   "dependencies": {
     "three": "^0.187.0",

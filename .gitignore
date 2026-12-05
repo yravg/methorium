@@ -3,5 +3,7 @@ dist/
 *.log
 .DS_Store
 screenshots/
-graft/
+/graft/
 public/vo/
+renders/
+engine-rs/target/

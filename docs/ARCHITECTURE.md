@@ -64,6 +64,10 @@ Not built: render verification (needs ffmpeg and ffprobe on rendered frames and 
 
 Decision: ADR 0009. Methorium writes the segments, `yravg-vo` renders, Methorium reads `manifest.json`. When a clip is linked, a Step's shot is at least `0.3 s + speech + 0.7 s` long: the first word 0.3 s after the cut (the clip starts its own 0.25 s lead-in earlier), and 0.7 s after the clip ends. `TimedNarration` on the Timeline holds when each clip and its first word start. `src/viewer/narration.ts` plays them with one media element, seeks only on entry or a user jump, and never stops a clip early.
 
+## Rust engine and Blender film
+
+ADR 0010. `engine-rs/` is the Rust port of `src/core` (schema, compile, evaluate, voice-over; pacing checks next). `methorium bake` evaluates every frame and writes a `methorium-bake/1` bundle; `blender/methorium_render.py` builds meshes from actor params and keys those poses, draws captions in front of the camera, and renders; `scripts/render-blender.mjs` runs bake, Blender and ffmpeg (narration mixed at each clip's `clipStart`). `tests/golden.test.ts` keeps the two engines equal.
+
 ## Determinism
 
 `compile` and `evaluate` use no clock, randomness or IO (checked by `tests/boundaries.test.ts`). The viewer's `renderAt(t)` depends only on t, the Timeline and the Style, so capture of the same procedure and style gives the same frames. Playback timing (`requestAnimationFrame`) lives only in the viewer.

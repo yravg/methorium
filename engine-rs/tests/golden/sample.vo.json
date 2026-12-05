@@ -1,0 +1,90 @@
+{
+ "standard": "1.1.0",
+ "profile": {
+  "name": "training",
+  "description": "Slower pace with longer sentence breaks for safety inductions and technical training.",
+  "engine": "kokoro",
+  "voice": {
+   "id": "am_michael",
+   "lang": "en-us"
+  },
+  "prosody": {
+   "speed": 0.92,
+   "sentence_pause": 0.3,
+   "clause_pause": 0.08
+  },
+  "encoding": {
+   "format": "mp3",
+   "bitrate": "40k",
+   "channels": 1,
+   "lead_in": 0.25,
+   "peak_dbfs": -1.0
+  },
+  "lexicons": [
+   "core-en",
+   "engineering"
+  ]
+ },
+ "items": [
+  {
+   "id": "s1",
+   "text": "Cargo barge moored alongside crane vessel",
+   "spoken": "Cargo barge moored alongside crane vessel",
+   "duration": 3.34
+  },
+  {
+   "id": "s2",
+   "text": "Rigging connected to 4 lift points",
+   "spoken": "Rigging connected to 4 lift points",
+   "duration": 2.51
+  },
+  {
+   "id": "s3",
+   "text": "Lift off. The jacket is held five metres clear of the barge while the hook load is checked against the lift plan before anything else moves.",
+   "spoken": "Lift off. The jacket is held five metres clear of the barge while the hook load is checked against the lift plan before anything else moves.",
+   "duration": 9.44
+  },
+  {
+   "id": "s4",
+   "text": "Barge cast off and moved clear",
+   "spoken": "Barge cast off and moved clear",
+   "duration": 2.34
+  },
+  {
+   "id": "s5",
+   "text": "Slew 90° to installation side",
+   "spoken": "Slew 90 degrees to installation side",
+   "duration": 3.11
+  },
+  {
+   "id": "s6",
+   "text": "Lower through splash zone",
+   "spoken": "Lower through splash zone",
+   "duration": 1.91
+  },
+  {
+   "id": "s7",
+   "text": "Lower to 3 m above seabed",
+   "spoken": "Lower to 3 metres above seabed",
+   "duration": 2.47
+  },
+  {
+   "id": "s8",
+   "text": "Set-down. The jacket lands on its mudmats inside the half-metre target box.",
+   "spoken": "Set-down. The jacket lands on its mudmats inside the half-metre target box.",
+   "duration": 5.84
+  },
+  {
+   "id": "s9",
+   "text": "Rigging released",
+   "spoken": "Rigging released",
+   "duration": 1.38
+  },
+  {
+   "id": "s10",
+   "text": "Hook recovered",
+   "spoken": "Hook recovered",
+   "duration": 1.38
+  }
+ ]
+}
