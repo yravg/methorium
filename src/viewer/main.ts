@@ -3,6 +3,7 @@ import sample from "../../samples/jacket-lift.seq.json";
 import { compile, decideGate, evaluate, parseProcedure, procedureMinutesAt, type SceneState, type Timeline } from "../core";
 import { createSceneView, type SceneView } from "../render/scene";
 import { STYLES, styleById, type Style } from "../render/styles";
+import { createNarrationPlayer, loadVoiceOver } from "./narration";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -13,7 +14,9 @@ if (!parsed.ok) {
   $("subtitle").textContent = parsed.issues.map((i) => `${i.path}: ${i.message}`).join("; ");
   throw new Error("invalid sample");
 }
-const { timeline, findings, pacing } = compile(parsed.procedure);
+const vo = await loadVoiceOver(parsed.procedure.id);
+const { timeline, findings, pacing } = compile(parsed.procedure, undefined, vo.manifest ? { voiceOver: vo.manifest } : {});
+const narration = createNarrationPlayer(timeline.narration, vo.base);
 const gate = decideGate(pacing);
 
 const canvas = $<HTMLCanvasElement>("canvas");
@@ -69,10 +72,14 @@ function setupStatic(): void {
     }),
   );
   $("assumed").textContent = timeline.assumed.join(", ") || "None";
+  $("voiceover").textContent = vo.note;
   $("play").onclick = () => {
+    narration.unlock();
     if (t >= timeline.duration) t = 0;
     playing = !playing;
     last = performance.now();
+    if (playing) narration.jump(t, true);
+    else narration.pause();
   };
   $<HTMLInputElement>("scrub").oninput = (e) => {
     playing = false;
@@ -143,6 +150,7 @@ function renderAt(time: number): void {
 
 function seek(time: number): void {
   renderAt(time);
+  narration.jump(t, playing);
 }
 
 function frame(now: number): void {
@@ -151,8 +159,10 @@ function frame(now: number): void {
     if (t >= timeline.duration) {
       t = timeline.duration;
       playing = false;
+      narration.pause();
     }
     renderAt(t);
+    if (playing) narration.tick(t);
   }
   last = now;
   requestAnimationFrame(frame);

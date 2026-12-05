@@ -55,6 +55,18 @@ Steps:
 
 350 minutes of work play in 74 s: the motions and the hold run at a pace of 0.18 screen seconds per procedure minute (63 s), and the shot planner adds 11 s of lead-in, settle and reading time so no step cuts away mid-motion.
 
+## Voice-over
+
+Narration comes from the yravg voice-over standard ([yravgVoiceOver](https://github.com/yravg/yravgVoiceOver), ADR 0009): offline neural speech, one voice and loudness for every film, offshore pronunciations in a lexicon. Methorium sends one line per Step (`narration`, else the title) and reads back the measured clip lengths, so each shot grows to fit its clip with 0.7 s to spare. Nothing is trimmed.
+
+```sh
+# needs Python 3.10+, ffmpeg, and yravg-vo installed (pip install -e path/to/yravgVoiceOver; yravg-vo fetch)
+npm run voiceover -- render samples/jacket-lift.seq.json     # writes public/vo/sample-jacket-lift/
+npm run voiceover -- segments samples/jacket-lift.seq.json   # only print what will be spoken
+```
+
+The viewer plays the clips when `public/vo/<procedure id>/manifest.json` exists and shows "No voice-over rendered" otherwise. A clip whose text no longer matches its Step is refused until it is re-rendered.
+
 ## A step file in brief
 
 ```json

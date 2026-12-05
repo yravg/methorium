@@ -113,6 +113,7 @@ const stepBase = {
   duration: minutes.refine((m) => m > 0, "duration must be > 0 minutes"),
   pace: z.number().positive().optional().describe("Screen seconds per procedure minute for this step"),
   notes: z.string().optional(),
+  narration: z.string().min(1).optional().describe("Line spoken over this step; defaults to the title"),
 };
 
 export const AttachStep = z

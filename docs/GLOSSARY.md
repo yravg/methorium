@@ -95,6 +95,27 @@ A recorded decision to export despite named errors, with a reason of at least 15
 **Two-block**:
 The hook block reaching the boom tip. Methorium flags any hook elevation within 5 m of the tip.
 
+## Voice-over
+
+**Voice-over**:
+The spoken narration of a film, rendered outside Methorium by the yravg voice-over standard (`yravg-vo`, github.com/yravg/yravgVoiceOver). ADR 0009.
+_Avoid_: TTS, audio track (in code)
+
+**Narration line**:
+What is said over one Step: the Step's `narration`, else its title. Written for the ear; pronunciation is fixed in a lexicon, never in the line.
+
+**Voice-over clip**:
+One rendered audio file per narrated Step, `<step id>.mp3`. Starts with the profile's lead-in silence; its speech length is the clip length minus that lead-in.
+
+**Voice-over manifest**:
+The `manifest.json` that `yravg-vo render` writes: standard version, profile, and each clip's text, spoken text and measured length. The only thing Methorium reads from the voice-over side.
+
+**Stale clip**:
+A clip whose text no longer matches its Step's narration line. It is dropped and reported as an error until it is re-rendered.
+
+**Voice-over tail**:
+Shot time left after a clip ends, 0.7 s (yravgVoiceOver rule 3.4). The shot planner adds screen time to keep it; the player lets a lagging clip finish inside it.
+
 ## Look
 
 **Asset**:

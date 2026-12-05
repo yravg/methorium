@@ -66,12 +66,12 @@
   "steps": [
     { "id": "s1", "title": "Cargo barge moored alongside crane vessel", "action": "sail", "actor": "barge", "to": { "x": -60, "z": -40 }, "duration": 40 },
     { "id": "s2", "title": "Rigging connected to 4 lift points", "action": "attach", "actor": "hlv", "load": "jacket", "rigging": "slings", "duration": 60 },
-    { "id": "s3", "title": "Lift off barge, hold 5 m clear for load check", "action": "hoist", "actor": "hlv", "by": 5, "hold": 10, "duration": 15 },
+    { "id": "s3", "title": "Lift off barge, hold 5 m clear for load check", "action": "hoist", "actor": "hlv", "by": 5, "hold": 10, "duration": 15, "narration": "Lift off. The jacket is held five metres clear of the barge while the hook load is checked against the lift plan before anything else moves." },
     { "id": "s4", "title": "Barge cast off and moved clear", "action": "sail", "actor": "barge", "to": { "x": -60, "z": -160 }, "duration": 30 },
     { "id": "s5", "title": "Slew 90° to installation side", "action": "slew", "actor": "hlv", "to": 180, "duration": 20 },
     { "id": "s6", "title": "Lower through splash zone", "action": "lower", "actor": "hlv", "toElevation": -10, "duration": 30 },
     { "id": "s7", "title": "Lower to 3 m above seabed", "action": "lower", "actor": "hlv", "toElevation": -35, "duration": 60 },
-    { "id": "s8", "title": "Set down on mudmats within 0.5 m target box", "action": "set-down", "actor": "hlv", "load": "jacket", "tolerance": 0.5, "duration": 20 },
+    { "id": "s8", "title": "Set down on mudmats within 0.5 m target box", "action": "set-down", "actor": "hlv", "load": "jacket", "tolerance": 0.5, "duration": 20, "narration": "Set-down. The jacket lands on its mudmats inside the half-metre target box." },
     { "id": "s9", "title": "Rigging released", "action": "release", "actor": "hlv", "rigging": "slings", "duration": 45 },
     { "id": "s10", "title": "Hook recovered", "action": "hoist", "actor": "hlv", "by": 50, "duration": 20 }
   ]

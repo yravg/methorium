@@ -7,3 +7,4 @@ export * from "./library";
 export * from "./units";
 export * from "./easing";
 export * from "./pacing";
+export * from "./voiceover";

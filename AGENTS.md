@@ -7,13 +7,15 @@ Methorium compiles installation procedures (`*.seq.json`) into three.js animatio
 - `docs/DOMAIN_MODEL.md`: how the terms relate and which invariants hold.
 - `docs/ARCHITECTURE.md`: modules, data flow, boundaries.
 - `docs/CODING_STANDARDS.md`: how this repo implements the model.
-- `docs/adr/`: decisions; 0005 makes pacing errors block export.
+- `docs/adr/`: decisions; 0005 makes pacing errors block export, 0009 takes the voice-over from yravgVoiceOver.
+- `docs/handoff/voiceover.md`: current work, continue prompt, open decisions. Read it first when resuming.
 Each topic lives in one file. If a doc is wrong, fix that doc; do not restate it elsewhere.
 
 ## Prove your work
 - `npm test`: schema, compiler, evaluator and boundary tests.
 - `npm run build`: strict type check and production build.
 - `npm run screenshot` after `npm run build`: headless frames in `screenshots/` for visual review.
+- `npm run voiceover -- render <file.seq.json>`: narration via `yravg-vo` (needs Python 3.10+, ffmpeg, the Kokoro model). Not needed for tests.
 There is no CI yet. Run both commands before you commit and name the result in the commit body (`Evidence: npm test 137/137, npm run build ok`).
 
 ## Boundaries
@@ -21,6 +23,9 @@ There is no CI yet. Run both commands before you commit and name the result in t
 - Renderers apply `SceneState`; they hold no procedure logic.
 - AI paths, when added, return Procedure patches plus an assumptions list. Nothing else.
 - A new action or asset comes with its schema, compile rule, evaluate rule, tests and a render builder.
+
+## Voice-over
+Speech comes only from github.com/yravg/yravgVoiceOver through its `manifest.json` (ADR 0009). Fix pronunciation in its lexicons, never in a Step's text. Do not copy its code here: it is private and unlicensed.
 
 ## Clean room
 Do not add code, models, textures, footage, fonts or captions from reference films, studios or third-party demo kits. Re-implement techniques from our own notes.

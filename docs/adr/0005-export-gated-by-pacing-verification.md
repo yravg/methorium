@@ -24,6 +24,6 @@ AI-made films often cut to the next shot before the viewer has read the caption 
 
 ## Built so far in this repository
 
-Static checks (`checkPacing`), the thresholds, the export gate decision (`decideGate`, including the named-error override rules) and a shot planner that makes the sample pass. Not built: render verification (`evaluateRender`, needs ffmpeg and ffprobe), the report builder with hashes, narration, and the capture and export paths that would call the gate. Until those exist the viewer shows the gate status but nothing is gated.
+Static checks (`checkPacing`), the thresholds, the export gate decision (`decideGate`, including the named-error override rules) and a shot planner that makes the sample pass. Narration with measured lengths comes from yravgVoiceOver (ADR 0009). Not built: render verification (`evaluateRender`, needs ffmpeg and ffprobe), the report builder with hashes, and the capture and export paths that would call the gate. Until those exist the viewer shows the gate status but nothing is gated.
 
 Rules, formulas and sources: `pacing-spec.md` and `ref/` in the plan pack (`/workspace/eng-animation-pack/pacing/`, not part of this repository). The thresholds are in `src/core/pacing/thresholds.ts`.

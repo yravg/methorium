@@ -63,6 +63,21 @@ export interface TimedStep {
   procEnd: Minutes;
 }
 
+/** A voice-over clip placed on the timeline (see core/voiceover.ts and ADR 0009). */
+export interface TimedNarration {
+  stepId: string;
+  /** Clip file name without folder, as yravg-vo writes it: `<id>.mp3`. */
+  clip: string;
+  text: string;
+  spoken: string;
+  /** When the clip starts playing (its lead-in silence first). */
+  clipStart: Seconds;
+  clipSeconds: Seconds;
+  /** When the first word is heard. */
+  speechStart: Seconds;
+  speechSeconds: Seconds;
+}
+
 export interface Caption {
   stepId: string;
   start: Seconds;
@@ -91,6 +106,8 @@ export interface Timeline {
   assumed: string[];
   steps: TimedStep[];
   captions: Caption[];
+  /** Voice-over clips, one per narrated Step. Empty when no voice-over is linked. */
+  narration: TimedNarration[];
   tracks: Record<string, Track>;
 }
 

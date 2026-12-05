@@ -26,6 +26,8 @@ export interface Thresholds {
   settleOutcomeSeconds: number;
   preRollSeconds: number;
   narrationLeadInSeconds: number;
+  /** yravgVoiceOver STANDARD.md 3.4: scene = max(animation, narration + 0.7 s). Silence kept after the last word. */
+  voiceOverTailSeconds: number;
   /** Error limit as a fraction of the warning target for tail, settle, lead-in. */
   errorFraction: number;
   minMotionSeconds: number; // NN/g: 200-300 ms for substantial changes
@@ -63,6 +65,7 @@ export const DEFAULT_THRESHOLDS: Readonly<Thresholds> = {
   settleOutcomeSeconds: 1,
   preRollSeconds: 0.5,
   narrationLeadInSeconds: 0.3,
+  voiceOverTailSeconds: 0.7,
   errorFraction: 0.5,
   minMotionSeconds: 0.2,
   complexitySecondsPerExtraSubject: 0.25,

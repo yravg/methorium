@@ -16,6 +16,7 @@ import type {
   RiggingTrack,
   ScalarTrack,
   SupportTrack,
+  TimedNarration,
   TimedStep,
   Timeline,
   Track,
@@ -24,6 +25,7 @@ import { buildPacingPlan, captionWindow, planStepTiming } from "./pacing/plan";
 import { checkPacing } from "./pacing/checks";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "./pacing/thresholds";
 import { toScreenSeconds, type Metres, type Seconds } from "./units";
+import { matchVoiceOver, type VoiceOverManifest } from "./voiceover";
 
 /** Minimum gap between hook and boom tip. Below this the hook block would two-block. */
 export const TWO_BLOCK_GAP: Metres = 5;
@@ -341,8 +343,15 @@ function compileStep(ctx: Ctx, step: Step, t0: Seconds, motionEnd: Seconds): voi
  * Compile a validated Procedure into a Timeline. Pure: same input gives the same output.
  * Domain problems become Findings; they never throw.
  */
-export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS): CompileResult {
+export interface CompileOptions {
+  /** A parsed yravgVoiceOver manifest (parseVoiceOver). Shots grow to fit each clip. */
+  voiceOver?: VoiceOverManifest;
+}
+
+export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS, options: CompileOptions = {}): CompileResult {
   const ctx: Ctx = { p, tracks: {}, findings: [] };
+  const vo = options.voiceOver ? matchVoiceOver(p, options.voiceOver) : undefined;
+  if (vo) ctx.findings.push(...vo.findings);
 
   for (const [id, a] of Object.entries(p.actors)) {
     for (const key of a.assumed) {
@@ -395,18 +404,22 @@ export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS): Com
 
   const steps: TimedStep[] = [];
   const captions: Timeline["captions"] = [];
+  const narration: TimedNarration[] = [];
   let t: Seconds = 0;
   let proc = 0;
   p.steps.forEach((step, index) => {
     const pace = step.pace ?? p.pace;
     const holdMin = step.action === "hoist" ? step.hold : 0;
     const caption = `${index + 1} · ${step.title}`;
+    const clip = vo?.clips.get(step.id);
+    const speechOffset = clip ? Math.max(cfg.narrationLeadInSeconds, clip.leadIn) : 0;
     const timing = planStepTiming(
       {
         caption,
         motionSeconds: toScreenSeconds(step.duration, pace),
         holdSeconds: toScreenSeconds(holdMin, pace),
         outcome: OUTCOME_ACTIONS.has(step.action),
+        ...(clip ? { narrationSeconds: clip.speechSeconds, narrationStart: speechOffset } : {}),
       },
       cfg,
     );
@@ -430,6 +443,18 @@ export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS): Com
       procEnd: proc + step.duration + holdMin,
     });
     captions.push({ stepId: step.id, ...captionWindow(t, end, cfg), text: caption });
+    if (clip) {
+      narration.push({
+        stepId: step.id,
+        clip: `${clip.id}.mp3`,
+        text: clip.text,
+        spoken: clip.spoken,
+        clipStart: t + speechOffset - clip.leadIn,
+        clipSeconds: clip.clipSeconds,
+        speechStart: t + speechOffset,
+        speechSeconds: clip.speechSeconds,
+      });
+    }
 
     const actor = p.actors[step.actor];
     if (!actor) {
@@ -461,6 +486,7 @@ export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS): Com
     assumed,
     steps,
     captions,
+    narration,
     tracks: ctx.tracks,
   };
   return { timeline, findings: ctx.findings, pacing: checkPacing(buildPacingPlan(timeline), cfg) };

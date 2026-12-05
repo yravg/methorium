@@ -16,6 +16,10 @@ export interface StepTimingInput {
   holdSeconds: Seconds;
   /** The end state of the motion is the point of the step (attach, set-down, release). */
   outcome: boolean;
+  /** Measured speech of the Step's voice-over clip, first word to end. Absent when the Step is silent. */
+  narrationSeconds?: Seconds;
+  /** Time from the cut to the first word (at least the clip's own lead-in). */
+  narrationStart?: Seconds;
 }
 
 export interface StepTiming {
@@ -31,7 +35,8 @@ export interface StepTiming {
 /**
  * Shot planner for one Step. It adds screen time and never shortens a motion:
  * lead-in before the motion, settle (or the author's hold, if longer) after it,
- * and enough total length to read the caption. Pace is not touched.
+ * and enough total length to read the caption and to hear the whole voice-over with
+ * its tail. Pace is not touched.
  */
 export function planStepTiming(input: StepTimingInput, cfg: Thresholds = DEFAULT_THRESHOLDS): StepTiming {
   const leadIn = cfg.preRollSeconds;
@@ -39,7 +44,11 @@ export function planStepTiming(input: StepTimingInput, cfg: Thresholds = DEFAULT
   const tail = Math.max(input.holdSeconds, settle);
   const caption: PlanText = { id: "c", role: "caption", text: input.caption, start: 0, end: 0 };
   const reading = readingSeconds(caption, cfg, "target");
-  const length = Math.max(leadIn + input.motionSeconds + tail, reading, cfg.minShotSeconds);
+  const audio =
+    input.narrationSeconds === undefined
+      ? 0
+      : (input.narrationStart ?? cfg.narrationLeadInSeconds) + input.narrationSeconds + cfg.voiceOverTailSeconds;
+  const length = Math.max(leadIn + input.motionSeconds + tail, reading, audio, cfg.minShotSeconds);
   return { leadIn, motionSeconds: input.motionSeconds, tail: length - leadIn - input.motionSeconds, length };
 }
 
@@ -81,6 +90,13 @@ export function buildPacingPlan(tl: Timeline): PacingPlan {
     })),
     texts: tl.captions.map((c) => ({ id: `cap-${c.stepId}`, role: "caption" as const, text: c.text, start: c.start, end: c.end })),
     motions,
-    narration: [],
+    narration: tl.narration.map((n) => ({
+      id: `n-${n.stepId}`,
+      shotId: n.stepId,
+      text: n.spoken,
+      start: n.speechStart,
+      durationSeconds: n.speechSeconds,
+      durationSource: "measured" as const,
+    })),
   };
 }
