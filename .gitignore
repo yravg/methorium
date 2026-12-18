@@ -7,3 +7,8 @@ screenshots/
 public/vo/
 renders/
 engine-rs/target/
+
+cad-swarm-player/target/
+
+__pycache__/
+*.pyc
