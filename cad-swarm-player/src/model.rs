@@ -145,7 +145,9 @@ impl Geometry {
     pub fn point_at(&self, t: f32) -> Pt {
         let t = t.clamp(0.0, 1.0);
         match self {
-            Geometry::Line { x1, y1, x2, y2, .. } => Pt::new(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t),
+            Geometry::Line { x1, y1, x2, y2, .. } => {
+                Pt::new(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)
+            }
             Geometry::Circle { cx, cy, r } => {
                 let a = std::f32::consts::TAU * t;
                 Pt::new(cx + r * a.cos(), cy + r * a.sin())
@@ -275,6 +277,7 @@ pub struct CadEntity {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum StreamMessage {
+    Ping,
     Reset {
         #[serde(default)]
         title: Option<String>,
@@ -292,6 +295,10 @@ pub enum StreamMessage {
     },
     AddBatch {
         entities: Vec<CadEntity>,
+    },
+    SetPacing {
+        #[serde(default)]
+        target_duration_secs: Option<f32>,
     },
     SetStatus {
         text: String,

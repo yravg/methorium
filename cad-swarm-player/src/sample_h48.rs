@@ -19,7 +19,17 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
     add_rect(&mut e, "LAYOUT_BORDER", BuildPhase::LayoutAxes, 6.0, 6.0, 548.0, 328.0, 0.85);
     // Viewport grid dividers
     add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 6.0, 132.0, 554.0, 132.0, false, 0.75);
-    add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 345.0, 132.0, 345.0, 334.0, false, 0.75);
+    add_line(
+        &mut e,
+        "LAYOUT_GRID",
+        BuildPhase::LayoutAxes,
+        345.0,
+        132.0,
+        345.0,
+        334.0,
+        false,
+        0.75,
+    );
     add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 185.0, 6.0, 185.0, 132.0, false, 0.75);
     add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 300.0, 6.0, 300.0, 132.0, false, 0.75);
     add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 405.0, 6.0, 405.0, 132.0, false, 0.75);
@@ -265,7 +275,17 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
     ];
     for (idx, (no, name, qty)) in bom_rows.iter().enumerate() {
         let y = 114.0 - idx as f32 * 9.5;
-        add_line(&mut e, "BOM", BuildPhase::DimensionsBom, 412.0, y - 2.0, 548.0, y - 2.0, false, 0.75);
+        add_line(
+            &mut e,
+            "BOM",
+            BuildPhase::DimensionsBom,
+            412.0,
+            y - 2.0,
+            548.0,
+            y - 2.0,
+            false,
+            0.75,
+        );
         add_text(&mut e, "BOM", 415.0, y, 3.5, no);
         add_text(&mut e, "BOM", 432.0, y, 3.5, name);
         add_text(&mut e, "BOM", 531.0, y, 3.5, qty);

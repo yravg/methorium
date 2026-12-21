@@ -73,6 +73,7 @@ pub struct AppConfig {
     pub stream_rx: Receiver<StreamMessage>,
     pub screenshot_path: Option<PathBuf>,
     pub screenshot_delay: f32,
+    pub target_duration: Option<f32>,
 }
 
 pub struct CadSwarmApp {
@@ -90,6 +91,8 @@ pub struct CadSwarmApp {
     agent_count: usize,
     playing: bool,
     speed: f32,
+    target_duration: Option<f32>,
+    run_elapsed: f32,
     live_mode: bool,
 
     // Camera (world -> screen)
@@ -155,6 +158,8 @@ impl CadSwarmApp {
             agent_count: 16,
             playing: true,
             speed: 1.4,
+            target_duration: cfg.target_duration,
+            run_elapsed: 0.0,
             live_mode: false,
             cam_center: Pt::new(280.0, 170.0),
             cam_zoom: 2.2,
@@ -178,6 +183,7 @@ impl CadSwarmApp {
             self.queues[ent.phase as usize].push_back(idx);
         }
         self.active_phase_idx = 0;
+        self.run_elapsed = 0.0;
         self.rebuild_agents();
         self.playing = auto_play;
         self.auto_fit_pending = true;
@@ -212,6 +218,7 @@ impl CadSwarmApp {
             self.queues[ent.phase as usize].push_back(idx);
         }
         self.active_phase_idx = 0;
+        self.run_elapsed = 0.0;
         self.rebuild_agents();
         self.playing = true;
     }
@@ -272,9 +279,24 @@ impl CadSwarmApp {
         )
     }
 
+    fn effective_speed(&self) -> f32 {
+        let Some(target) = self.target_duration else {
+            return self.speed;
+        };
+        let rem_entities = self.entities.len().saturating_sub(self.completed_count());
+        if rem_entities == 0 {
+            return self.speed;
+        }
+        let waves = (rem_entities as f32 / self.agent_count.max(1) as f32).ceil();
+        let est_base_secs = waves * 0.44;
+        let rem_secs = (target - self.run_elapsed).max(0.35);
+        (est_base_secs / rem_secs).clamp(0.20, 16.0)
+    }
+
     fn poll_stream(&mut self) {
         while let Ok(msg) = self.stream_rx.try_recv() {
             match msg {
+                StreamMessage::Ping => {}
                 StreamMessage::Reset { title } => {
                     self.live_mode = true;
                     if let Some(t) = title {
@@ -306,6 +328,10 @@ impl CadSwarmApp {
                         self.push_live_entity(ent);
                     }
                 }
+                StreamMessage::SetPacing { target_duration_secs } => {
+                    self.target_duration = target_duration_secs.filter(|&s| s > 0.5);
+                    self.run_elapsed = 0.0;
+                }
                 StreamMessage::SetStatus { text } => {
                     self.status_line = text;
                 }
@@ -313,11 +339,14 @@ impl CadSwarmApp {
         }
     }
 
-    fn step_swarm(&mut self, dt: f32) {
+    fn step_swarm(&mut self, raw_dt: f32) {
         if !self.playing {
             return;
         }
-        let dt = (dt * self.speed).clamp(0.0, 0.12);
+        if self.completed_count() < self.entities.len() {
+            self.run_elapsed += raw_dt.clamp(0.0, 0.1);
+        }
+        let dt = (raw_dt * self.effective_speed()).clamp(0.0, 0.20);
 
         // Advance phase when current phase queue is empty and no agents are drawing it
         while self.active_phase_idx < 4 && self.queues[self.active_phase_idx].is_empty() {
@@ -757,8 +786,19 @@ impl eframe::App for CadSwarmApp {
                     ui.separator();
                     ui.label("Agents:");
                     ui.add(egui::Slider::new(&mut self.agent_count, 4..=32).show_value(true));
-                    ui.label("Speed:");
-                    ui.add(egui::Slider::new(&mut self.speed, 0.25..=4.0).show_value(true));
+                    let mut auto_pace = self.target_duration.is_some();
+                    let pace_secs = self.target_duration.unwrap_or(11.0);
+                    if ui
+                        .checkbox(&mut auto_pace, format!("⏱ {pace_secs:.0}s Pace"))
+                        .clicked()
+                    {
+                        self.target_duration = if auto_pace { Some(pace_secs) } else { None };
+                        self.run_elapsed = 0.0;
+                    }
+                    if self.target_duration.is_none() {
+                        ui.label("Speed:");
+                        ui.add(egui::Slider::new(&mut self.speed, 0.25..=4.0).show_value(true));
+                    }
                 });
 
                 ui.add_space(4.0);

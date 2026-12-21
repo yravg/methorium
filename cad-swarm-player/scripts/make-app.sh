@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 cargo build --release
+pkill -x cad-swarm-player 2>/dev/null || true
 APP="$HOME/Applications/CadSwarmPlayer.app"
 mkdir -p "$APP/Contents/MacOS"
 cp target/release/cad-swarm-player "$APP/Contents/MacOS/cad-swarm-player"

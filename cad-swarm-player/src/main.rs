@@ -11,7 +11,7 @@ use app::{AppConfig, CadSwarmApp};
 use dxf_io::save_dxf_file;
 use eframe::egui;
 use sample_h48::generate_precision_drive_h48;
-use stream::spawn_tcp_stream;
+use stream::{cleanup_endpoint_file, spawn_tcp_stream};
 
 fn main() -> eframe::Result<()> {
     let mut args = env::args().skip(1);
@@ -19,6 +19,7 @@ fn main() -> eframe::Result<()> {
     let mut listen_addr = "127.0.0.1:7890".to_string();
     let mut screenshot_path: Option<PathBuf> = None;
     let mut screenshot_delay: f32 = 3.0;
+    let mut target_duration: Option<f32> = None;
 
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -30,6 +31,15 @@ fn main() -> eframe::Result<()> {
             "--listen" => {
                 if let Some(addr) = args.next() {
                     listen_addr = addr;
+                }
+            }
+            "--duration" => {
+                if let Some(secs) = args.next() {
+                    if let Ok(val) = secs.parse::<f32>() {
+                        if val > 0.5 {
+                            target_duration = Some(val);
+                        }
+                    }
                 }
             }
             "--screenshot" => {
@@ -58,6 +68,7 @@ fn main() -> eframe::Result<()> {
                      \n\
                      USAGE:\n\
                        cad-swarm-player [--dxf <file.dxf>] [--listen <127.0.0.1:7890>]\n\
+                                        [--duration <secs>]\n\
                                         [--screenshot <out.png>] [--screenshot-delay <secs>]\n\
                        cad-swarm-player --generate-sample [Precision_Drive_H48.dxf]\n"
                 );
@@ -70,7 +81,7 @@ fn main() -> eframe::Result<()> {
         }
     }
 
-    let (listen_addr, stream_rx) = spawn_tcp_stream(listen_addr.clone());
+    let (listen_addr, stream_rx) = spawn_tcp_stream(listen_addr);
     eprintln!("[stream] listening on {listen_addr}");
 
     let native_options = eframe::NativeOptions {
@@ -80,17 +91,21 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
 
+    let cleanup_addr = listen_addr.clone();
     let cfg = AppConfig {
         initial_dxf,
         listen_addr,
         stream_rx,
         screenshot_path,
         screenshot_delay,
+        target_duration,
     };
 
-    eframe::run_native(
+    let res = eframe::run_native(
         "cad-swarm-player",
         native_options,
         Box::new(move |cc| Ok(Box::new(CadSwarmApp::new(cc, cfg)))),
-    )
+    );
+    cleanup_endpoint_file(&cleanup_addr);
+    res
 }

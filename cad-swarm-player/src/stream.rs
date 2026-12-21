@@ -1,15 +1,38 @@
+use std::fs;
 use std::io::{BufRead, BufReader};
 use std::net::TcpListener;
+use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 
 use crate::model::StreamMessage;
 
+/// Path where the active player records its bound `host:port` and PID so
+/// `bridge/freefall_cad_mcp.py` can auto-discover the live instance without
+/// manual `--port` flags.
+pub fn endpoint_file_path() -> PathBuf {
+    std::env::temp_dir().join("cad-swarm-player-endpoint.json")
+}
+
+fn write_endpoint_file(addr: &str) {
+    let pid = std::process::id();
+    let payload = format!("{{\"addr\":\"{addr}\",\"pid\":{pid}}}\n");
+    let _ = fs::write(endpoint_file_path(), payload);
+}
+
+pub fn cleanup_endpoint_file(bound_addr: &str) {
+    let path = endpoint_file_path();
+    if let Ok(raw) = fs::read_to_string(&path) {
+        let needle = format!("\"addr\":\"{bound_addr}\"");
+        if raw.contains(&needle) {
+            let _ = fs::remove_file(&path);
+        }
+    }
+}
+
 /// Spawns a background TCP JSONL listener (e.g. `127.0.0.1:7890`).
-/// If the requested port is taken it tries the next few ports instead, and
-/// returns the address that was actually bound so the UI can show it.
-/// Any MCP bridge, Rust CAD orchestrator, or Freefall script can connect and
-/// write one JSON `StreamMessage` per line to animate real CAD entities live.
+/// If the requested port is taken it tries the next few ports instead, writes
+/// the active endpoint file for auto-discovery, and returns the bound address.
 pub fn spawn_tcp_stream(bind_addr: String) -> (String, Receiver<StreamMessage>) {
     let (tx, rx) = mpsc::channel::<StreamMessage>();
 
@@ -35,6 +58,8 @@ pub fn spawn_tcp_stream(bind_addr: String) -> (String, Receiver<StreamMessage>) 
             return (bind_addr, rx);
         }
     };
+
+    write_endpoint_file(&actual_addr);
 
     let _ = tx.send(StreamMessage::SetStatus {
         text: format!("Listening for live MCP/Freefall stream on {actual_addr}"),
