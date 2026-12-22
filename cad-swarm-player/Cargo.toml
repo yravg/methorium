@@ -1,15 +1,16 @@
 [package]
 name = "cad-swarm-player"
-version = "0.1.0"
-edition = "2021"
-description = "Full-Rust egui DXF + live-stream multi-cursor CAD swarm player for LoriCAD, OpenCADStudio, SolidCraft, and Freefall"
+version = "0.2.0"
+edition = "2024"
+description = "Full-Rust egui DXF + live-stream multi-cursor CAD swarm player and Methorium seq-to-dxf compiler"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
 eframe = "0.29"
+methorium = { package = "methorium-engine", path = "../engine-rs" }
+png = "0.17"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-png = "0.17"
 
 [profile.release]
 opt-level = 3

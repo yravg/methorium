@@ -28,7 +28,7 @@ impl BuildPhase {
 
     pub fn infer(layer: &str, geom: &Geometry) -> Self {
         let up = layer.to_ascii_uppercase();
-        if up.contains("HATCH") || up.contains("SECT") && up.contains("FILL") {
+        if up.contains("HATCH") || (up.contains("SECT") && up.contains("FILL")) {
             return BuildPhase::SectionHatching;
         }
         if up.contains("DIM")
@@ -47,6 +47,9 @@ impl BuildPhase {
             || up.contains("BORDER")
             || up.contains("FRAME")
             || up.contains("LAYOUT")
+            || up.contains("WATER")
+            || up.contains("SEABED")
+            || up.contains("TARGET")
         {
             return BuildPhase::LayoutAxes;
         }
@@ -57,7 +60,7 @@ impl BuildPhase {
     }
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Pt {
     pub x: f32,
     pub y: f32,
@@ -111,6 +114,8 @@ pub enum Geometry {
         points: Vec<Pt>,
         #[serde(default)]
         closed: bool,
+        #[serde(default)]
+        dashed: bool,
     },
     Text {
         x: f32,
@@ -166,14 +171,18 @@ impl Geometry {
                 let a = (start_deg + sweep * t).to_radians();
                 Pt::new(cx + r * a.cos(), cy + r * a.sin())
             }
-            Geometry::Polyline { points, closed } => {
+            Geometry::Polyline { points, closed, .. } => {
                 if points.is_empty() {
                     return Pt::new(0.0, 0.0);
                 }
                 if points.len() == 1 {
                     return points[0];
                 }
-                let segs = if *closed { points.len() } else { points.len() - 1 };
+                let segs = if *closed {
+                    points.len()
+                } else {
+                    points.len() - 1
+                };
                 let scaled = t * segs as f32;
                 let idx = (scaled.floor() as usize).min(segs - 1);
                 let local_t = scaled - idx as f32;
@@ -181,7 +190,12 @@ impl Geometry {
                 let b = points[(idx + 1) % points.len()];
                 a.lerp(b, local_t)
             }
-            Geometry::Text { x, y, height, content } => {
+            Geometry::Text {
+                x,
+                y,
+                height,
+                content,
+            } => {
                 let approx_w = (content.len() as f32) * height * 0.58;
                 Pt::new(x + approx_w * t, *y)
             }
@@ -204,7 +218,7 @@ impl Geometry {
                 }
                 r.abs() * sweep.to_radians()
             }
-            Geometry::Polyline { points, closed } => {
+            Geometry::Polyline { points, closed, .. } => {
                 if points.len() < 2 {
                     return 1.0;
                 }
@@ -268,12 +282,14 @@ pub struct CadEntity {
     pub phase: BuildPhase,
     pub stroke_width: f32,
     pub geometry: Geometry,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linetype: Option<String>,
     #[allow(dead_code)]
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent_hint: Option<String>,
 }
 
-/// JSONL messages accepted over TCP (127.0.0.1:7890) from Freefall / MCP bridges.
+/// JSONL messages accepted over TCP (127.0.0.1:7890) from Freefall / MCP bridges / seq-to-dxf.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum StreamMessage {
@@ -289,6 +305,8 @@ pub enum StreamMessage {
         phase: Option<BuildPhase>,
         #[serde(default = "default_stroke")]
         stroke_width: f32,
+        #[serde(default)]
+        linetype: Option<String>,
         #[serde(default)]
         agent: Option<String>,
         geometry: Geometry,

@@ -1,69 +1,50 @@
-# cad-swarm-player
+# cad-swarm-player & `seq-to-dxf`
 
-Standalone full-Rust (`eframe` / `egui`) **DXF + live-stream multi-cursor CAD swarm player** paired with **SolidCraft** (`solidcraft-cli mcp --headless`), **LoriCAD**, **OpenCADStudio**, and **Freefall** (`walidboulanouar/freefall`) voice/screen control on macOS.
+Standalone full-Rust (`eframe` / `egui`) **DXF + live-stream multi-cursor CAD swarm player** and **Methorium `.seq.json` → 2D AutoCAD/ZWCAD Method-Statement DXF compiler**, paired with **SolidCraft** (`solidcraft-cli mcp --headless`), **LoriCAD**, **OpenCADStudio**, and **Freefall** (`walidboulanouar/freefall`).
 
 ## Quick start (native Rust & macOS `.app`)
 
 ```bash
-# Run directly (or with target-duration auto-pacing so any drawing finishes in ~11s)
-cargo run --release -- --duration 11
+# Open directly on a Methorium procedure (.seq.json) with live step & sheet switcher
+cargo run --release -- --seq ../samples/jacket-lift.seq.json --step s3 --sheet combined --duration 11
 
 # Or build & install ~/Applications/CadSwarmPlayer.app (auto-stops stale instances)
 ./scripts/make-app.sh
 open ~/Applications/CadSwarmPlayer.app
 ```
 
-What you get immediately:
-- Loads a built-in real mechanical drawing (`Precision_Drive_H48.dxf` — longitudinal shaft assembly, end flange Section B-B, splined hub D-D, bearing seat C-C, 45° section hatching, dimensions, and BOM table).
-- Animates **4–32 parallel glowing agent cursors** (`CD-01`..`CD-32`) with curved Bézier flight trails across 4 phases (`LAYOUT / AXES` → `SOLIDS / FEATURES` → `SECTION HATCHING` → `DIMENSIONS / BOM`).
-- **`⏱ 11s Pace` toggle (`--duration <secs>`)**: Dynamically scales swarm speed so both a 40-entity live sketch and a 2,600-entity full assembly play out smoothly in ~11 seconds.
-- **Auto-port endpoint discovery**: Writes the bound `host:port` and PID to `/tmp/cad-swarm-player-endpoint.json` on startup and cleans it up on exit, so `bridge/freefall_cad_mcp.py` finds the live window automatically without `--port` flags.
-- Click **Export DXF** (or run `cargo run --release -- --generate-sample Precision_Drive_H48.dxf`) to write a real R12 ASCII `.dxf` file, or drag-and-drop **any `.dxf` file** onto the window to replay it.
+## Compile Methorium `.seq.json` procedures to AutoCAD/ZWCAD A3 `.dxf` sheets
 
-## Live streaming & MCP server (`bridge/freefall_cad_mcp.py` v0.3.0)
-
-With `cad-swarm-player` open (no `--port` flag needed — auto-discovered via `/tmp/cad-swarm-player-endpoint.json` or `{"op":"ping"}` probe across `7890..7899`):
+`seq_to_dxf` links `methorium-engine` (`../engine-rs`) directly so crane slew centre, working radius, boom angle, two-block margin, 4-leg sling angles, rigging drop, CoG envelope, barge grillage/sea-fastening, waterline, seabed target box, SWL utilisation `%`, and domain `Findings` match the 3D timeline compiler bit-for-bit:
 
 ```bash
-# Test a simulated Freefall voice command live:
-python3 bridge/freefall_cad_mcp.py demo-voice "Draft a 12-bolt flange OD 190mm"
+# Compile Step s3 (lift-off & 5 m hold) Lift Elevation to A3 DXF + stream live to running player:
+cargo run --release -- --compile-seq ../samples/jacket-lift.seq.json \
+  --step s3 --sheet elevation --out /tmp/jacket-s3-elevation.dxf --stream
 
-# Stream any real .dxf saved by SolidCraft / LoriCAD / OpenCADStudio:
-python3 bridge/freefall_cad_mcp.py stream-dxf Precision_Drive_H48.dxf
+# Compile all 10 steps as Combined (Elevation + Barge Deck/Slew Plan) sheets:
+cargo run --release -- --compile-seq ../samples/jacket-lift.seq.json \
+  --step all --sheet combined --out-dir /tmp/jacket-sheets
 
-# Run as an MCP server (auto-discovers player port + solidcraft-cli):
-python3 bridge/freefall_cad_mcp.py mcp --allow-path /tmp
+# Compile in 1:1 true millimetre model space (1 m = 1000 mm) for 1:1 AutoCAD DIST / PDF diffing:
+cargo run --release -- --compile-seq ../samples/jacket-lift.seq.json \
+  --step s3 --sheet deck-plan --space model-mm --scale 1:500 --out /tmp/jacket-s3-model.dxf
 ```
 
-### MCP tools exposed (`v0.3.0`)
+Each exported `.dxf` includes:
+- Full `HEADER` (`$ACADVER = AC1009`, `$EXTMIN`/`$EXTMAX`, `$LIMMIN`/`$LIMMAX`, `$LTSCALE`, `$TEXTSTYLE = ENGINEERING`)
+- Full `TABLES` (`LTYPE` with `CONTINUOUS`, `CENTER`, `HIDDEN`, `PHANTOM`; 12 named `LAYER` records with standard AutoCAD ACI colors; `STYLE` with `ENGINEERING` width factor `0.85`)
+- ISO A3 border (`420 × 297 mm`, `1..8` / `A..F` grid zones), Lift & SWL Utilisation schedule, Notes & Assumed-Values legend, Rigging/Equipment BOM table, bottom-up Revision block, and Title block (`FICTIONAL SAMPLE` enforced inside the repository; optional `<name>.cad.json` sidecar supported for local untracked validation pilots).
 
-| Tool | What it does |
-| :--- | :--- |
-| `draw_line`, `draw_circle`, `draw_arc`, `draw_polyline` | Mirrors primitive to `cad-swarm-player` and draws it in SolidCraft (`sketch.line`, `sketch.circle.center`, `sketch.arc.center_point`) |
-| `draw_bolt_circle` | Draws `count` bolt holes on `pcd_radius` + optional PCD centerline & crosshairs in one atomic SolidCraft `batch` |
-| `add_hatch` | Draws radial section hatching (`SECTION HATCHING` phase + SolidCraft construction lines + DXF export merge) |
-| `add_dimension` | Generates extension lines, dimension line with ticks, and formatted label (`DIMENSIONS / BOM` phase + DXF export merge) |
-| `add_text` | Places text/BOM notes (`DIMENSIONS / BOM` phase + DXF export merge) |
-| `extrude` | Finishes the 2D sketch and runs `solid.extrude` (`new` / `join` / `cut` / `intersect`), keeping nested inner loops as holes |
-| `export_step` | Exports the 3D B-rep solid to `.step`, `.stl`, `.glb`, or `.3mf` via SolidCraft `file.export` |
-| `export_view_dxf` | Projects the 3D solid from an orthographic camera (`iso`, `front`, `top`, `right`, or custom `yaw`/`pitch`, `fov: 0`) via `file.export_view_dxf` and streams the projected `LINE`/`LWPOLYLINE` curves live into `cad-swarm-player` |
-| `export_dxf` | Exports the 2D SolidCraft sketch (`sketch.export_dxf`), merges centerlines/hatches/dimensions/text, and streams it back into the player |
-| `set_pacing`, `reset`, `status` | Sets target playback duration, resets player + SolidCraft design, or reports live connection/body status |
+## Live streaming & MCP server (`bridge/freefall_cad_mcp.py`)
 
-### MCP client config (Freefall / Claude Code / Cursor)
+```bash
+# Compile & live-stream a .seq.json step via the Python bridge (auto-discovers player port):
+python3 bridge/freefall_cad_mcp.py compile-seq ../samples/jacket-lift.seq.json --step s3 --sheet combined --out /tmp/s3.dxf
 
-```json
-{
-  "mcpServers": {
-    "cad-swarm": {
-      "command": "python3",
-      "args": [
-        "/Users/ricodmarlon/Developer/github/yravg/Methorium/cad-swarm-player/bridge/freefall_cad_mcp.py",
-        "mcp",
-        "--allow-path",
-        "/tmp"
-      ]
-    }
-  }
-}
+# Stream any existing .dxf file live:
+python3 bridge/freefall_cad_mcp.py stream-dxf /tmp/s3.dxf
+
+# Run as an MCP server (2D mechanical tools + 3D SolidCraft + compile_seq_dxf):
+python3 bridge/freefall_cad_mcp.py mcp --allow-path /tmp
 ```

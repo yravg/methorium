@@ -381,6 +381,67 @@ def find_solidcraft_cli() -> str | None:
     return None
 
 
+def find_cad_swarm_binary() -> str | None:
+    """Find compiled cad-swarm-player binary (worktree target/, $CAD_SWARM_BIN, or ~/Applications)."""
+    env = os.environ.get("CAD_SWARM_BIN")
+    if env and Path(env).exists():
+        return env
+    crate_root = Path(__file__).resolve().parent.parent
+    candidates = [
+        crate_root / "target" / "release" / "cad-swarm-player",
+        crate_root / "target" / "debug" / "cad-swarm-player",
+        Path.home() / "Applications" / "CadSwarmPlayer.app" / "Contents" / "MacOS" / "cad-swarm-player",
+    ]
+    for c in candidates:
+        if c.exists():
+            return str(c)
+    return None
+
+
+def run_seq_to_dxf_compiler(
+    seq_path: Path,
+    step_id: str | None = None,
+    sheet: str = "elevation",
+    scale: str | None = None,
+    space: str = "sheet-mm",
+    cad_sidecar: Path | None = None,
+    out_path: Path | None = None,
+    out_dir: Path | None = None,
+    allow_local_non_fictional: bool = False,
+) -> dict[str, Any]:
+    bin_path = find_cad_swarm_binary()
+    if not bin_path:
+        raise RuntimeError(
+            "cad-swarm-player binary not found; run `cargo build --release` in cad-swarm-player first"
+        )
+    argv = [
+        bin_path,
+        "--compile-seq",
+        str(seq_path),
+        "--sheet",
+        sheet,
+        "--space",
+        space,
+        "--json",
+    ]
+    if step_id:
+        argv += ["--step", step_id]
+    if scale:
+        argv += ["--scale", scale]
+    if cad_sidecar:
+        argv += ["--cad-sidecar", str(cad_sidecar)]
+    if out_path:
+        argv += ["--out", str(out_path)]
+    elif out_dir:
+        argv += ["--out-dir", str(out_dir)]
+    if allow_local_non_fictional:
+        argv.append("--allow-local-non-fictional")
+    proc = subprocess.run(argv, capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or "seq-to-dxf failed")
+    return json.loads(proc.stdout.strip())
+
+
 class SolidCraftBackend:
     """MCP client over `solidcraft-cli mcp --headless` (stdio JSON-RPC)."""
 
@@ -733,6 +794,34 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "name": "reset",
         "description": "Clear cad-swarm-player and start a fresh SolidCraft design.",
         "inputSchema": {"type": "object", "properties": {"title": {"type": "string"}}},
+    },
+    {
+        "name": "compile_seq_dxf",
+        "description": "Compile a Methorium .seq.json installation procedure step into a scaled 2D AutoCAD/ZWCAD Method-Statement A3 DXF sheet (with 12 ACI layers, CENTER/HIDDEN/PHANTOM TABLES, crane boom/radius, 4-leg sling angles, CoG envelope, grillage/sea-fastening, waterline/seabed target box, SWL utilisation box, BOM, and title block) and draft it live in cad-swarm-player.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "seq_path": {"type": "string", "description": "Path to .seq.json procedure file"},
+                "step_id": {"type": "string", "description": "Step id (e.g. 's3', 's6', 's8') or 'all'"},
+                "sheet": {
+                    "type": "string",
+                    "enum": ["elevation", "deck-plan", "combined"],
+                    "default": "elevation",
+                },
+                "scale": {"type": "string", "description": "Optional 'auto' or '1:500'"},
+                "space": {
+                    "type": "string",
+                    "enum": ["sheet-mm", "model-mm"],
+                    "default": "sheet-mm",
+                },
+                "cad_sidecar": {"type": "string", "description": "Optional path to <name>.cad.json sidecar"},
+                "out_path": {"type": "string", "description": "Optional output .dxf file path"},
+                "out_dir": {"type": "string", "description": "Optional output directory when compiling multiple steps"},
+                "stream": {"type": "boolean", "default": True},
+                "allow_local_non_fictional": {"type": "boolean", "default": False},
+            },
+            "required": ["seq_path"],
+        },
     },
     {
         "name": "status",
@@ -1357,6 +1446,41 @@ class BridgeState:
             note = backend.reset()
             return {"ok": True, "tool": name, "title": title, "notes": [note]}
 
+        if name == "compile_seq_dxf":
+            seq_p = Path(str(args["seq_path"])).expanduser()
+            sidecar_p = Path(str(args["cad_sidecar"])).expanduser() if args.get("cad_sidecar") else None
+            out_p = Path(str(args["out_path"])).expanduser() if args.get("out_path") else None
+            out_d = Path(str(args["out_dir"])).expanduser() if args.get("out_dir") else None
+            res = run_seq_to_dxf_compiler(
+                seq_path=seq_p,
+                step_id=args.get("step_id"),
+                sheet=str(args.get("sheet", "elevation")),
+                scale=args.get("scale"),
+                space=str(args.get("space", "sheet-mm")),
+                cad_sidecar=sidecar_p,
+                out_path=out_p,
+                out_dir=out_d,
+                allow_local_non_fictional=bool(args.get("allow_local_non_fictional", False)),
+            )
+            if bool(args.get("stream", True)) and res.get("sheets"):
+                last_sheet = res["sheets"][-1]
+                dxf_written = Path(str(last_sheet["path"]))
+                ents = parse_ascii_dxf_basic(dxf_written)
+                m = last_sheet.get("metrics", {})
+                status_txt = (
+                    f"{dxf_written.name} • 1:{int(m.get('scale_denom', 500))} • "
+                    f"R={m.get('working_radius_m', 0):.1f}m • "
+                    f"SWL {m.get('swl_utilisation_pct', 0):.1f}% • {m.get('findings_status', 'OK')}"
+                )
+                self.mirror(
+                    [
+                        {"op": "reset", "title": dxf_written.name},
+                        {"op": "set_status", "text": status_txt},
+                    ]
+                    + ents
+                )
+            return res
+
         if name == "status":
             r_host, r_port = resolve_player_endpoint(self.host, self.port)
             reachable = probe_player_port(r_host, r_port)
@@ -1369,6 +1493,7 @@ class BridgeState:
                 "profiles": len(self.profiles),
                 "annotations": len(self.annotations),
                 "backend": "solidcraft-cli" if backend.enabled else backend.error,
+                "cad_swarm_bin": find_cad_swarm_binary(),
                 "sketch_id": backend.sketch_id,
                 "bodies_extruded": backend.body_count,
             }
@@ -1486,7 +1611,19 @@ def main() -> int:
     p_demo = sub.add_parser("demo-voice", help="Simulate a Freefall voice command streaming live")
     p_demo.add_argument("prompt", nargs="?", default="Draft a 12-bolt flange OD 190mm")
 
-    p_mcp = sub.add_parser("mcp", help="stdio MCP server: 2D mechanical tools + 3D SolidCraft extrude/STEP/view-DXF")
+    p_seq = sub.add_parser("compile-seq", help="Compile a Methorium .seq.json step to A3 .dxf and stream live")
+    p_seq.add_argument("seq_file", type=Path)
+    p_seq.add_argument("--step", default=None, help="Step id (e.g. s3, s6, s8) or 'all'")
+    p_seq.add_argument("--sheet", default="elevation", choices=["elevation", "deck-plan", "combined"])
+    p_seq.add_argument("--scale", default=None, help="'auto' or '1:500'")
+    p_seq.add_argument("--space", default="sheet-mm", choices=["sheet-mm", "model-mm"])
+    p_seq.add_argument("--cad-sidecar", type=Path, default=None)
+    p_seq.add_argument("--out", type=Path, default=None)
+    p_seq.add_argument("--out-dir", type=Path, default=None)
+    p_seq.add_argument("--no-stream", action="store_true")
+    p_seq.add_argument("--allow-local-non-fictional", action="store_true")
+
+    p_mcp = sub.add_parser("mcp", help="stdio MCP server: 2D mechanical tools + 3D SolidCraft + Methorium seq-to-dxf")
     p_mcp.add_argument("--solidcraft-cli", default=None, help="path to solidcraft-cli (default: auto-detect)")
     p_mcp.add_argument("--allow-path", action="append", default=[], help="folder SolidCraft may write to (repeatable)")
     p_mcp.add_argument("--no-backend", action="store_true", help="mirror to the player only, no SolidCraft")
@@ -1501,6 +1638,33 @@ def main() -> int:
 
     if args.cmd == "demo-voice":
         demo_voice_command(args.host, args.port, args.prompt)
+        return 0
+
+    if args.cmd == "compile-seq":
+        res = run_seq_to_dxf_compiler(
+            seq_path=args.seq_file,
+            step_id=args.step,
+            sheet=args.sheet,
+            scale=args.scale,
+            space=args.space,
+            cad_sidecar=args.cad_sidecar,
+            out_path=args.out,
+            out_dir=args.out_dir,
+            allow_local_non_fictional=args.allow_local_non_fictional,
+        )
+        if not args.no_stream and res.get("sheets"):
+            last_sheet = res["sheets"][-1]
+            dxf_written = Path(str(last_sheet["path"]))
+            ents = parse_ascii_dxf_basic(dxf_written)
+            r_host, r_port = send_jsonl(
+                args.host,
+                args.port,
+                [{"op": "reset", "title": dxf_written.name}] + ents,
+                delay_s=0.004,
+            )
+            print(f"Compiled & streamed {len(ents)} entities ({dxf_written}) -> {r_host}:{r_port}")
+        else:
+            print(json.dumps(res, indent=2))
         return 0
 
     if args.cmd == "mcp":

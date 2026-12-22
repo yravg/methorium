@@ -15,10 +15,38 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
     // ------------------------------------------------------------------
     // PHASE 1: LAYOUT / AXES (sheet border, viewport dividers, centerlines)
     // ------------------------------------------------------------------
-    add_rect(&mut e, "LAYOUT_BORDER", BuildPhase::LayoutAxes, 0.0, 0.0, 560.0, 340.0, 1.1);
-    add_rect(&mut e, "LAYOUT_BORDER", BuildPhase::LayoutAxes, 6.0, 6.0, 548.0, 328.0, 0.85);
+    add_rect(
+        &mut e,
+        "LAYOUT_BORDER",
+        BuildPhase::LayoutAxes,
+        0.0,
+        0.0,
+        560.0,
+        340.0,
+        1.1,
+    );
+    add_rect(
+        &mut e,
+        "LAYOUT_BORDER",
+        BuildPhase::LayoutAxes,
+        6.0,
+        6.0,
+        548.0,
+        328.0,
+        0.85,
+    );
     // Viewport grid dividers
-    add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 6.0, 132.0, 554.0, 132.0, false, 0.75);
+    add_line(
+        &mut e,
+        "LAYOUT_GRID",
+        BuildPhase::LayoutAxes,
+        6.0,
+        132.0,
+        554.0,
+        132.0,
+        false,
+        0.75,
+    );
     add_line(
         &mut e,
         "LAYOUT_GRID",
@@ -30,27 +58,137 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
         false,
         0.75,
     );
-    add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 185.0, 6.0, 185.0, 132.0, false, 0.75);
-    add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 300.0, 6.0, 300.0, 132.0, false, 0.75);
-    add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, 405.0, 6.0, 405.0, 132.0, false, 0.75);
+    add_line(
+        &mut e,
+        "LAYOUT_GRID",
+        BuildPhase::LayoutAxes,
+        185.0,
+        6.0,
+        185.0,
+        132.0,
+        false,
+        0.75,
+    );
+    add_line(
+        &mut e,
+        "LAYOUT_GRID",
+        BuildPhase::LayoutAxes,
+        300.0,
+        6.0,
+        300.0,
+        132.0,
+        false,
+        0.75,
+    );
+    add_line(
+        &mut e,
+        "LAYOUT_GRID",
+        BuildPhase::LayoutAxes,
+        405.0,
+        6.0,
+        405.0,
+        132.0,
+        false,
+        0.75,
+    );
 
     // Coordinate ticks along top & bottom frame
     for i in 1..12 {
         let x = 6.0 + i as f32 * (548.0 / 12.0);
-        add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, x, 334.0, x, 340.0, false, 0.7);
-        add_line(&mut e, "LAYOUT_GRID", BuildPhase::LayoutAxes, x, 0.0, x, 6.0, false, 0.7);
+        add_line(
+            &mut e,
+            "LAYOUT_GRID",
+            BuildPhase::LayoutAxes,
+            x,
+            334.0,
+            x,
+            340.0,
+            false,
+            0.7,
+        );
+        add_line(
+            &mut e,
+            "LAYOUT_GRID",
+            BuildPhase::LayoutAxes,
+            x,
+            0.0,
+            x,
+            6.0,
+            false,
+            0.7,
+        );
     }
 
     // Main assembly centerline (View 01)
-    add_line(&mut e, "AXES", BuildPhase::LayoutAxes, 18.0, 232.0, 330.0, 232.0, true, 0.85);
+    add_line(
+        &mut e,
+        "AXES",
+        BuildPhase::LayoutAxes,
+        18.0,
+        232.0,
+        330.0,
+        232.0,
+        true,
+        0.85,
+    );
     // Lower shaft detail centerline
-    add_line(&mut e, "AXES", BuildPhase::LayoutAxes, 16.0, 68.0, 174.0, 68.0, true, 0.85);
+    add_line(
+        &mut e,
+        "AXES",
+        BuildPhase::LayoutAxes,
+        16.0,
+        68.0,
+        174.0,
+        68.0,
+        true,
+        0.85,
+    );
     // End flange B-B crosshairs
-    add_line(&mut e, "AXES", BuildPhase::LayoutAxes, 365.0, 232.0, 535.0, 232.0, true, 0.85);
-    add_line(&mut e, "AXES", BuildPhase::LayoutAxes, 450.0, 148.0, 450.0, 316.0, true, 0.85);
+    add_line(
+        &mut e,
+        "AXES",
+        BuildPhase::LayoutAxes,
+        365.0,
+        232.0,
+        535.0,
+        232.0,
+        true,
+        0.85,
+    );
+    add_line(
+        &mut e,
+        "AXES",
+        BuildPhase::LayoutAxes,
+        450.0,
+        148.0,
+        450.0,
+        316.0,
+        true,
+        0.85,
+    );
     // Splined hub D-D crosshairs
-    add_line(&mut e, "AXES", BuildPhase::LayoutAxes, 200.0, 68.0, 286.0, 68.0, true, 0.85);
-    add_line(&mut e, "AXES", BuildPhase::LayoutAxes, 243.0, 25.0, 243.0, 111.0, true, 0.85);
+    add_line(
+        &mut e,
+        "AXES",
+        BuildPhase::LayoutAxes,
+        200.0,
+        68.0,
+        286.0,
+        68.0,
+        true,
+        0.85,
+    );
+    add_line(
+        &mut e,
+        "AXES",
+        BuildPhase::LayoutAxes,
+        243.0,
+        25.0,
+        243.0,
+        111.0,
+        true,
+        0.85,
+    );
 
     // ------------------------------------------------------------------
     // PHASE 2: SOLIDS / FEATURES
@@ -70,7 +208,14 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
         Pt::new(82.0, 208.0),
         Pt::new(52.0, 208.0),
     ];
-    add_polyline(&mut e, "HOUSING", BuildPhase::SolidsFeatures, housing_top, true, 1.5);
+    add_polyline(
+        &mut e,
+        "HOUSING",
+        BuildPhase::SolidsFeatures,
+        housing_top,
+        true,
+        1.5,
+    );
 
     // Housing inner bore wall
     let housing_inner = vec![
@@ -87,17 +232,69 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
         Pt::new(86.0, 214.0),
         Pt::new(60.0, 214.0),
     ];
-    add_polyline(&mut e, "HOUSING", BuildPhase::SolidsFeatures, housing_inner, true, 1.15);
+    add_polyline(
+        &mut e,
+        "HOUSING",
+        BuildPhase::SolidsFeatures,
+        housing_inner,
+        true,
+        1.15,
+    );
 
     // Mounting base plate & bolt slots
-    add_rect(&mut e, "HOUSING", BuildPhase::SolidsFeatures, 78.0, 174.0, 196.0, 12.0, 1.35);
-    add_rect(&mut e, "HOUSING", BuildPhase::SolidsFeatures, 92.0, 177.0, 22.0, 6.0, 1.0);
-    add_rect(&mut e, "HOUSING", BuildPhase::SolidsFeatures, 238.0, 177.0, 22.0, 6.0, 1.0);
+    add_rect(
+        &mut e,
+        "HOUSING",
+        BuildPhase::SolidsFeatures,
+        78.0,
+        174.0,
+        196.0,
+        12.0,
+        1.35,
+    );
+    add_rect(
+        &mut e,
+        "HOUSING",
+        BuildPhase::SolidsFeatures,
+        92.0,
+        177.0,
+        22.0,
+        6.0,
+        1.0,
+    );
+    add_rect(
+        &mut e,
+        "HOUSING",
+        BuildPhase::SolidsFeatures,
+        238.0,
+        177.0,
+        22.0,
+        6.0,
+        1.0,
+    );
 
     // Top flange bolts (4 bosses)
     for &bx in &[96.0_f32, 142.0, 198.0, 242.0] {
-        add_rect(&mut e, "FASTENERS", BuildPhase::SolidsFeatures, bx - 4.0, 278.0, 8.0, 7.0, 1.1);
-        add_rect(&mut e, "FASTENERS", BuildPhase::SolidsFeatures, bx - 2.0, 270.0, 4.0, 8.0, 0.9);
+        add_rect(
+            &mut e,
+            "FASTENERS",
+            BuildPhase::SolidsFeatures,
+            bx - 4.0,
+            278.0,
+            8.0,
+            7.0,
+            1.1,
+        );
+        add_rect(
+            &mut e,
+            "FASTENERS",
+            BuildPhase::SolidsFeatures,
+            bx - 2.0,
+            270.0,
+            4.0,
+            8.0,
+            0.9,
+        );
     }
 
     // Stepped drive shaft (symmetric about y = 232)
@@ -127,21 +324,83 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
     // Deep-groove ball bearings (left & right seats)
     for &bx in &[102.0_f32, 222.0] {
         // Upper bearing race + 3 balls
-        add_rect(&mut e, "BEARINGS", BuildPhase::SolidsFeatures, bx, 251.0, 22.0, 16.0, 1.2);
-        add_rect(&mut e, "BEARINGS", BuildPhase::SolidsFeatures, bx, 197.0, 22.0, 16.0, 1.2);
+        add_rect(
+            &mut e,
+            "BEARINGS",
+            BuildPhase::SolidsFeatures,
+            bx,
+            251.0,
+            22.0,
+            16.0,
+            1.2,
+        );
+        add_rect(
+            &mut e,
+            "BEARINGS",
+            BuildPhase::SolidsFeatures,
+            bx,
+            197.0,
+            22.0,
+            16.0,
+            1.2,
+        );
         for k in 0..3 {
             let cx = bx + 4.5 + k as f32 * 6.5;
-            add_circle(&mut e, "BEARINGS", BuildPhase::SolidsFeatures, cx, 259.0, 2.7, 1.0);
-            add_circle(&mut e, "BEARINGS", BuildPhase::SolidsFeatures, cx, 205.0, 2.7, 1.0);
+            add_circle(
+                &mut e,
+                "BEARINGS",
+                BuildPhase::SolidsFeatures,
+                cx,
+                259.0,
+                2.7,
+                1.0,
+            );
+            add_circle(
+                &mut e,
+                "BEARINGS",
+                BuildPhase::SolidsFeatures,
+                cx,
+                205.0,
+                2.7,
+                1.0,
+            );
         }
     }
 
     // Main gear Z42 & Pinion Z36 profiles inside housing
-    add_rect(&mut e, "GEARS", BuildPhase::SolidsFeatures, 134.0, 200.0, 26.0, 64.0, 1.35);
-    add_rect(&mut e, "GEARS", BuildPhase::SolidsFeatures, 174.0, 204.0, 24.0, 56.0, 1.35);
+    add_rect(
+        &mut e,
+        "GEARS",
+        BuildPhase::SolidsFeatures,
+        134.0,
+        200.0,
+        26.0,
+        64.0,
+        1.35,
+    );
+    add_rect(
+        &mut e,
+        "GEARS",
+        BuildPhase::SolidsFeatures,
+        174.0,
+        204.0,
+        24.0,
+        56.0,
+        1.35,
+    );
     // Gear tooth pitch lines
     for y in [204.0_f32, 260.0] {
-        add_line(&mut e, "GEARS", BuildPhase::SolidsFeatures, 134.0, y, 160.0, y, true, 0.9);
+        add_line(
+            &mut e,
+            "GEARS",
+            BuildPhase::SolidsFeatures,
+            134.0,
+            y,
+            160.0,
+            y,
+            true,
+            0.9,
+        );
     }
 
     // Lower-left View: Input Shaft Machining Detail (2:1)
@@ -176,30 +435,116 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
         let a = (i as f32) * TAU / 12.0;
         let hx = fx + 62.0 * a.cos();
         let hy = fy + 62.0 * a.sin();
-        add_circle(&mut e, "FLANGE", BuildPhase::SolidsFeatures, hx, hy, 3.2, 1.05);
+        add_circle(
+            &mut e,
+            "FLANGE",
+            BuildPhase::SolidsFeatures,
+            hx,
+            hy,
+            3.2,
+            1.05,
+        );
     }
     // Internal gear teeth ring (42 teeth between r = 46 and r = 53)
-    add_gear_ring(&mut e, "FLANGE_TEETH", BuildPhase::SolidsFeatures, fx, fy, 46.0, 53.0, 42);
+    add_gear_ring(
+        &mut e,
+        "FLANGE_TEETH",
+        BuildPhase::SolidsFeatures,
+        fx,
+        fy,
+        46.0,
+        53.0,
+        42,
+    );
     // Keyway slot at top of inner bore
-    add_rect(&mut e, "FLANGE", BuildPhase::SolidsFeatures, fx - 4.0, fy + 16.0, 8.0, 6.0, 1.1);
+    add_rect(
+        &mut e,
+        "FLANGE",
+        BuildPhase::SolidsFeatures,
+        fx - 4.0,
+        fy + 16.0,
+        8.0,
+        6.0,
+        1.1,
+    );
 
     // View 05: Splined Hub D-D (center 243, 68)
     let (sx, sy) = (243.0_f32, 68.0_f32);
     for &r in &[28.0_f32, 21.0, 13.0] {
-        add_circle(&mut e, "SPLINED_HUB", BuildPhase::SolidsFeatures, sx, sy, r, 1.25);
+        add_circle(
+            &mut e,
+            "SPLINED_HUB",
+            BuildPhase::SolidsFeatures,
+            sx,
+            sy,
+            r,
+            1.25,
+        );
     }
-    add_gear_ring(&mut e, "SPLINED_HUB", BuildPhase::SolidsFeatures, sx, sy, 31.0, 36.5, 36);
+    add_gear_ring(
+        &mut e,
+        "SPLINED_HUB",
+        BuildPhase::SolidsFeatures,
+        sx,
+        sy,
+        31.0,
+        36.5,
+        36,
+    );
 
     // View 06: Bearing Seat C-C (box at 316..388, 36..98)
-    add_rect(&mut e, "BEARING_SEAT", BuildPhase::SolidsFeatures, 316.0, 36.0, 72.0, 62.0, 1.35);
-    add_rect(&mut e, "BEARING_SEAT", BuildPhase::SolidsFeatures, 321.0, 41.0, 62.0, 52.0, 1.05);
-    add_rect(&mut e, "BEARING_SEAT", BuildPhase::SolidsFeatures, 326.0, 46.0, 52.0, 42.0, 1.0);
+    add_rect(
+        &mut e,
+        "BEARING_SEAT",
+        BuildPhase::SolidsFeatures,
+        316.0,
+        36.0,
+        72.0,
+        62.0,
+        1.35,
+    );
+    add_rect(
+        &mut e,
+        "BEARING_SEAT",
+        BuildPhase::SolidsFeatures,
+        321.0,
+        41.0,
+        62.0,
+        52.0,
+        1.05,
+    );
+    add_rect(
+        &mut e,
+        "BEARING_SEAT",
+        BuildPhase::SolidsFeatures,
+        326.0,
+        46.0,
+        52.0,
+        42.0,
+        1.0,
+    );
     for row in 0..2 {
         for col in 0..4 {
             let rx = 334.0 + col as f32 * 12.0;
             let ry = 56.0 + row as f32 * 22.0;
-            add_circle(&mut e, "BEARING_SEAT", BuildPhase::SolidsFeatures, rx, ry, 4.6, 1.1);
-            add_circle(&mut e, "BEARING_SEAT", BuildPhase::SolidsFeatures, rx, ry, 1.6, 0.85);
+            add_circle(
+                &mut e,
+                "BEARING_SEAT",
+                BuildPhase::SolidsFeatures,
+                rx,
+                ry,
+                4.6,
+                1.1,
+            );
+            add_circle(
+                &mut e,
+                "BEARING_SEAT",
+                BuildPhase::SolidsFeatures,
+                rx,
+                ry,
+                1.6,
+                0.85,
+            );
         }
     }
 
@@ -242,8 +587,22 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
         5.0,
         "01 / PRECISION DRIVE ASSEMBLY — LONGITUDINAL SECTION A-A",
     );
-    add_text(&mut e, "TITLE", 355.0, 320.0, 5.0, "02 / END FLANGE — SECTION B-B");
-    add_text(&mut e, "TITLE", 14.0, 118.0, 4.5, "04 / INPUT SHAFT — MACHINING DETAIL (2:1)");
+    add_text(
+        &mut e,
+        "TITLE",
+        355.0,
+        320.0,
+        5.0,
+        "02 / END FLANGE — SECTION B-B",
+    );
+    add_text(
+        &mut e,
+        "TITLE",
+        14.0,
+        118.0,
+        4.5,
+        "04 / INPUT SHAFT — MACHINING DETAIL (2:1)",
+    );
     add_text(&mut e, "TITLE", 194.0, 118.0, 4.5, "05 / SPLINED HUB D-D");
     add_text(&mut e, "TITLE", 308.0, 118.0, 4.5, "06 / BEARING SEAT C-C");
 
@@ -255,13 +614,29 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
 
     // Dimension lines on Flange B-B
     add_dim_h(&mut e, fx - 74.0, fx + 74.0, 146.0, fy - 74.0, "Ø280 ±0.04");
-    add_text(&mut e, "DIM", 355.0, 304.0, 4.0, "12 x Ø12 EQ SP / PCD Ø248");
+    add_text(
+        &mut e,
+        "DIM",
+        355.0,
+        304.0,
+        4.0,
+        "12 x Ø12 EQ SP / PCD Ø248",
+    );
     add_text(&mut e, "DIM", 488.0, 304.0, 4.0, "KEY 12 x 8");
     add_text(&mut e, "DIM", 204.0, 16.0, 3.8, "Z36 x M1.25 / Ø102 ±0.02");
     add_text(&mut e, "DIM", 316.0, 16.0, 3.8, "2 x 6208 / C3  B=32 ±0.02");
 
     // BOM Table (bottom-right: x = 412..548, y = 12..124)
-    add_rect(&mut e, "BOM", BuildPhase::DimensionsBom, 412.0, 12.0, 136.0, 112.0, 1.1);
+    add_rect(
+        &mut e,
+        "BOM",
+        BuildPhase::DimensionsBom,
+        412.0,
+        12.0,
+        136.0,
+        112.0,
+        1.1,
+    );
     let bom_rows = [
         ("NO", "COMPONENT", "QTY"),
         ("01", "DRIVE SHAFT H48", "1"),
@@ -290,12 +665,46 @@ pub fn generate_precision_drive_h48() -> Vec<CadEntity> {
         add_text(&mut e, "BOM", 432.0, y, 3.5, name);
         add_text(&mut e, "BOM", 531.0, y, 3.5, qty);
     }
-    add_line(&mut e, "BOM", BuildPhase::DimensionsBom, 429.0, 36.0, 429.0, 124.0, false, 0.75);
-    add_line(&mut e, "BOM", BuildPhase::DimensionsBom, 526.0, 36.0, 526.0, 124.0, false, 0.75);
+    add_line(
+        &mut e,
+        "BOM",
+        BuildPhase::DimensionsBom,
+        429.0,
+        36.0,
+        429.0,
+        124.0,
+        false,
+        0.75,
+    );
+    add_line(
+        &mut e,
+        "BOM",
+        BuildPhase::DimensionsBom,
+        526.0,
+        36.0,
+        526.0,
+        124.0,
+        false,
+        0.75,
+    );
 
     // Title block footer
-    add_text(&mut e, "TITLE", 416.0, 26.0, 4.4, "PRECISION DRIVE ASSEMBLY");
-    add_text(&mut e, "TITLE", 416.0, 16.0, 3.8, "H-48 / SHAFT & GEAR   REV C.02   1:2");
+    add_text(
+        &mut e,
+        "TITLE",
+        416.0,
+        26.0,
+        4.4,
+        "PRECISION DRIVE ASSEMBLY",
+    );
+    add_text(
+        &mut e,
+        "TITLE",
+        416.0,
+        16.0,
+        3.8,
+        "H-48 / SHAFT & GEAR   REV C.02   1:2",
+    );
 
     e
 }
@@ -323,6 +732,7 @@ fn add_line(
             y2,
             dashed,
         },
+        linetype: None,
         agent_hint: None,
     });
 }
@@ -341,6 +751,7 @@ fn add_circle(
         phase,
         stroke_width,
         geometry: Geometry::Circle { cx, cy, r },
+        linetype: None,
         agent_hint: None,
     });
 }
@@ -357,7 +768,12 @@ fn add_polyline(
         layer: layer.into(),
         phase,
         stroke_width,
-        geometry: Geometry::Polyline { points, closed },
+        geometry: Geometry::Polyline {
+            points,
+            closed,
+            dashed: false,
+        },
+        linetype: None,
         agent_hint: None,
     });
 }
@@ -374,8 +790,28 @@ fn add_rect(
     stroke_width: f32,
 ) {
     add_line(out, layer, phase, x, y, x + w, y, false, stroke_width);
-    add_line(out, layer, phase, x + w, y, x + w, y + h, false, stroke_width);
-    add_line(out, layer, phase, x + w, y + h, x, y + h, false, stroke_width);
+    add_line(
+        out,
+        layer,
+        phase,
+        x + w,
+        y,
+        x + w,
+        y + h,
+        false,
+        stroke_width,
+    );
+    add_line(
+        out,
+        layer,
+        phase,
+        x + w,
+        y + h,
+        x,
+        y + h,
+        false,
+        stroke_width,
+    );
     add_line(out, layer, phase, x, y + h, x, y, false, stroke_width);
 }
 
@@ -433,7 +869,17 @@ fn add_hatch_box(
             (sx, sy, ex, ey)
         };
         if (x2 - x1).abs() > 0.3 || (y2 - y1).abs() > 0.3 {
-            add_line(out, layer, BuildPhase::SectionHatching, x1, y1, x2, y2, false, 0.65);
+            add_line(
+                out,
+                layer,
+                BuildPhase::SectionHatching,
+                x1,
+                y1,
+                x2,
+                y2,
+                false,
+                0.65,
+            );
         }
         offset += spacing;
     }
@@ -450,20 +896,81 @@ fn add_text(out: &mut Vec<CadEntity>, layer: &str, x: f32, y: f32, height: f32, 
             height,
             content: content.into(),
         },
+        linetype: None,
         agent_hint: None,
     });
 }
 
 fn add_dim_h(out: &mut Vec<CadEntity>, x1: f32, x2: f32, dim_y: f32, ref_y: f32, label: &str) {
-    add_line(out, "DIM", BuildPhase::DimensionsBom, x1, ref_y, x1, dim_y, false, 0.75);
-    add_line(out, "DIM", BuildPhase::DimensionsBom, x2, ref_y, x2, dim_y, false, 0.75);
-    add_line(out, "DIM", BuildPhase::DimensionsBom, x1, dim_y, x2, dim_y, false, 0.85);
+    add_line(
+        out,
+        "DIM",
+        BuildPhase::DimensionsBom,
+        x1,
+        ref_y,
+        x1,
+        dim_y,
+        false,
+        0.75,
+    );
+    add_line(
+        out,
+        "DIM",
+        BuildPhase::DimensionsBom,
+        x2,
+        ref_y,
+        x2,
+        dim_y,
+        false,
+        0.75,
+    );
+    add_line(
+        out,
+        "DIM",
+        BuildPhase::DimensionsBom,
+        x1,
+        dim_y,
+        x2,
+        dim_y,
+        false,
+        0.85,
+    );
     add_text(out, "DIM", (x1 + x2) * 0.5 - 18.0, dim_y + 2.5, 3.8, label);
 }
 
 fn add_dim_v(out: &mut Vec<CadEntity>, dim_x: f32, y1: f32, y2: f32, ref_x: f32, label: &str) {
-    add_line(out, "DIM", BuildPhase::DimensionsBom, ref_x, y1, dim_x, y1, false, 0.75);
-    add_line(out, "DIM", BuildPhase::DimensionsBom, ref_x, y2, dim_x, y2, false, 0.75);
-    add_line(out, "DIM", BuildPhase::DimensionsBom, dim_x, y1, dim_x, y2, false, 0.85);
+    add_line(
+        out,
+        "DIM",
+        BuildPhase::DimensionsBom,
+        ref_x,
+        y1,
+        dim_x,
+        y1,
+        false,
+        0.75,
+    );
+    add_line(
+        out,
+        "DIM",
+        BuildPhase::DimensionsBom,
+        ref_x,
+        y2,
+        dim_x,
+        y2,
+        false,
+        0.75,
+    );
+    add_line(
+        out,
+        "DIM",
+        BuildPhase::DimensionsBom,
+        dim_x,
+        y1,
+        dim_x,
+        y2,
+        false,
+        0.85,
+    );
     add_text(out, "DIM", dim_x + 3.0, (y1 + y2) * 0.5 - 2.0, 3.8, label);
 }
