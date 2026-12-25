@@ -7,11 +7,34 @@ import { createNarrationPlayer, loadVoiceOver } from "./narration";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+function showError(title: string, detail: string, recoverable = true): void {
+  $("viewer-error-title").textContent = title;
+  $("viewer-error-msg").textContent = detail;
+  $<HTMLButtonElement>("retry").hidden = !recoverable;
+  $("viewer-error").hidden = false;
+}
+
+function clearError(): void {
+  $("viewer-error").hidden = true;
+}
+
+function setControlsDisabled(disabled: boolean): void {
+  for (const id of ["play", "prev-step", "next-step", "scrub", "style"]) {
+    const el = document.getElementById(id) as HTMLButtonElement | HTMLInputElement | HTMLSelectElement | null;
+    if (el) el.disabled = disabled;
+  }
+}
+
+$("retry").onclick = () => location.reload();
+
 const params = new URLSearchParams(location.search);
 const parsed = parseProcedure(sample);
 if (!parsed.ok) {
+  const detail = parsed.issues.map((i) => `${i.path}: ${i.message}`).join("; ");
   $("title").textContent = "Sample procedure is invalid";
-  $("subtitle").textContent = parsed.issues.map((i) => `${i.path}: ${i.message}`).join("; ");
+  $("subtitle").textContent = detail;
+  setControlsDisabled(true);
+  showError("Sample procedure is invalid", detail, true);
   throw new Error("invalid sample");
 }
 const vo = await loadVoiceOver(parsed.procedure.id);
@@ -20,14 +43,30 @@ const narration = createNarrationPlayer(timeline.narration, vo.base);
 const gate = decideGate(pacing);
 
 const canvas = $<HTMLCanvasElement>("canvas");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
 let style: Style = styleById(params.get("style"));
-let view: SceneView = createSceneView(timeline, style);
+let renderer: THREE.WebGLRenderer | null = null;
+let view: SceneView | null = null;
 let t = Number(params.get("t") ?? 0) || 0;
 let playing = params.get("play") !== "0" && !params.has("t");
 let last = performance.now();
+let lastActiveStepId: string | undefined;
+
+function initRenderer(): boolean {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    view = createSceneView(timeline, style);
+    clearError();
+    return true;
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    renderer = null;
+    view = null;
+    playing = false;
+    showError("3D renderer unavailable", `${detail}. Steps and findings remain available in the side panel.`, true);
+    return false;
+  }
+}
 
 function fmtProc(tl: Timeline, screen: number): string {
   const min = procedureMinutesAt(tl, screen);
@@ -44,11 +83,16 @@ function setupStatic(): void {
   sel.onchange = () => setStyle(sel.value);
   const ol = $("steps");
   ol.replaceChildren(
-    ...timeline.steps.map((s) => {
+    ...timeline.steps.map((s, idx) => {
       const li = document.createElement("li");
-      li.textContent = `${s.title} (${s.procEnd - s.procStart} min)`;
       li.dataset.id = s.id;
-      li.onclick = () => seek(s.start + 0.001);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "step-btn";
+      btn.textContent = `${s.title} (${s.procEnd - s.procStart} min)`;
+      btn.setAttribute("aria-label", `Step ${idx + 1} of ${timeline.steps.length}: ${s.title}, ${s.procEnd - s.procStart} minutes`);
+      btn.onclick = () => seek(s.start + 0.001);
+      li.append(btn);
       return li;
     }),
   );
@@ -73,78 +117,243 @@ function setupStatic(): void {
   );
   $("assumed").textContent = timeline.assumed.join(", ") || "None";
   $("voiceover").textContent = vo.note;
-  $("play").onclick = () => {
-    narration.unlock();
-    if (t >= timeline.duration) t = 0;
-    playing = !playing;
-    last = performance.now();
-    if (playing) narration.jump(t, true);
-    else narration.pause();
+  $("play").onclick = () => togglePlay();
+  $("prev-step").onclick = () => stepBy(-1);
+  $("next-step").onclick = () => stepBy(1);
+  $("retry").onclick = () => {
+    if (!renderer && initRenderer()) {
+      resize();
+      renderAt(t);
+      return;
+    }
+    location.reload();
   };
   $<HTMLInputElement>("scrub").oninput = (e) => {
     playing = false;
+    narration.pause();
     seek((Number((e.target as HTMLInputElement).value) / 1000) * timeline.duration);
   };
 }
 
+function syncPlayButton(): void {
+  const btn = $<HTMLButtonElement>("play");
+  btn.textContent = playing ? "Pause" : "Play";
+  btn.setAttribute("aria-pressed", String(playing));
+}
+
+function togglePlay(): void {
+  narration.unlock();
+  if (t >= timeline.duration) {
+    t = 0;
+    renderAt(0);
+  }
+  playing = !playing;
+  last = performance.now();
+  if (playing) narration.jump(t, true);
+  else narration.pause();
+  syncPlayButton();
+}
+
+function stepIndexAt(stepId: string | undefined, time: number): number {
+  if (stepId) {
+    const byId = timeline.steps.findIndex((step) => step.id === stepId);
+    if (byId >= 0) return byId;
+  }
+  let idx = -1;
+  for (const [i, step] of timeline.steps.entries()) {
+    if (step.start <= time + 1e-6) idx = i;
+  }
+  return idx;
+}
+
+function stepBy(delta: -1 | 1): void {
+  if (!timeline.steps.length) return;
+  const current = evaluate(timeline, t);
+  const idx = stepIndexAt(current.step?.id, t);
+  if (delta < 0 && idx <= 0) return seek(0);
+  const step = timeline.steps[idx + delta];
+  if (step) seek(step.start + 0.001);
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || target.isContentEditable;
+}
+
+function setupKeyboard(): void {
+  window.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isInteractiveTarget(e.target)) return;
+    if (e.code === "Space") {
+      if (e.target instanceof HTMLButtonElement) return;
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "k" || e.key === "K") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      playing = false;
+      narration.pause();
+      seek(t - (e.shiftKey ? 5 : 1));
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      playing = false;
+      narration.pause();
+      seek(t + (e.shiftKey ? 5 : 1));
+    } else if (e.key === "[" || e.key === "PageUp") {
+      e.preventDefault();
+      stepBy(-1);
+    } else if (e.key === "]" || e.key === "PageDown") {
+      e.preventDefault();
+      stepBy(1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      playing = false;
+      narration.pause();
+      seek(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      playing = false;
+      narration.pause();
+      seek(timeline.duration);
+    }
+  });
+}
+
 function setStyle(id: string): void {
   style = styleById(id);
-  view = createSceneView(timeline, style);
+  $<HTMLSelectElement>("style").value = style.id;
   document.body.classList.toggle("dark", style.id === "blueprint");
-  resize();
+  if (renderer) {
+    view = createSceneView(timeline, style);
+    resize();
+  }
   renderAt(t);
 }
 
 function resize(): void {
+  if (!renderer || !view) return;
   const stage = $("stage");
   const w = stage.clientWidth;
   const h = stage.clientHeight;
+  if (w <= 0 || h <= 0) return;
   renderer.setSize(w, h, false);
   view.resize(w, h);
 }
 
+function revealStep(item: Element | null | undefined): void {
+  const panel = item?.closest("aside");
+  if (!item || !panel || panel.contains(document.activeElement)) return;
+  const bounds = item.getBoundingClientRect();
+  const area = panel.getBoundingClientRect();
+  if (bounds.top < area.top || bounds.bottom > area.bottom) {
+    panel.scrollTop += bounds.top - area.top - (area.height - bounds.height) / 2;
+  }
+}
+
 function updateOverlay(s: SceneState): void {
-  $("caption").textContent = s.caption?.text ?? "";
+  const captionText = s.caption?.text?.trim() ?? "";
+  const captionEl = $("caption");
+  captionEl.textContent = captionText;
+  captionEl.hidden = captionText.length === 0;
+
   const crane = Object.values(s.cranes)[0];
   const load = Object.values(s.loads)[0];
-  $("hud").innerHTML = [
+  const hudLines = [
     crane ? `Hook elevation ${crane.hookElevation.toFixed(1)} m` : "",
     crane ? `Slew ${crane.slew.toFixed(0)}°` : "",
     crane ? `Hook load ${crane.hookLoad.toFixed(0)} t` : "",
     load ? `Jacket base ${load.base.y.toFixed(1)} m` : "",
-  ]
-    .filter(Boolean)
-    .join("<br>");
-  for (const li of $("steps").children) {
-    (li as HTMLElement).classList.toggle("active", (li as HTMLElement).dataset.id === s.step?.id);
-  }
-  $("clock").textContent = `${s.t.toFixed(1)} / ${timeline.duration.toFixed(1)} s · ${fmtProc(timeline, s.t)}`;
-  $<HTMLInputElement>("scrub").value = String(Math.round((s.t / timeline.duration) * 1000));
-  $("play").textContent = playing ? "Pause" : "Play";
+  ].filter(Boolean);
+  const hudEl = $("hud");
+  hudEl.replaceChildren(
+    ...hudLines.map((line) => {
+      const div = document.createElement("div");
+      div.textContent = line;
+      return div;
+    }),
+  );
+  hudEl.hidden = hudLines.length === 0;
 
+  const activeIdx = stepIndexAt(s.step?.id, s.t);
+  const activeStep = activeIdx >= 0 ? timeline.steps[activeIdx] : undefined;
+  const activeId = activeStep?.id;
+  let activeLi: HTMLElement | null = null;
+  for (const child of $("steps").children) {
+    const li = child as HTMLElement;
+    const isActive = li.dataset.id === activeId;
+    li.classList.toggle("active", isActive);
+    const btn = li.querySelector("button");
+    if (btn) {
+      if (isActive) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    }
+    if (isActive) activeLi = li;
+  }
+  if (activeId !== lastActiveStepId) {
+    lastActiveStepId = activeId;
+    revealStep(activeLi);
+  }
+
+  const totalSteps = timeline.steps.length;
+  const stepLabel = activeStep
+    ? `Step ${activeIdx + 1}/${totalSteps} · ${activeStep.title}`
+    : totalSteps > 0
+      ? `Step 0/${totalSteps}`
+      : "No steps";
+  const stepStatus = $("step-status");
+  if (stepStatus.textContent !== stepLabel) stepStatus.textContent = stepLabel;
+  stepStatus.title = stepLabel;
+
+
+  $<HTMLButtonElement>("prev-step").disabled = activeIdx <= 0;
+  $<HTMLButtonElement>("next-step").disabled = totalSteps === 0 || activeIdx >= totalSteps - 1;
+
+  const ratio = timeline.duration > 0 ? s.t / timeline.duration : 0;
+  const pct = Math.round(ratio * 100);
+  $("clock").textContent = `${s.t.toFixed(1)} / ${timeline.duration.toFixed(1)} s (${pct}%) · ${fmtProc(timeline, s.t)}`;
+  const scrub = $<HTMLInputElement>("scrub");
+  scrub.value = String(Math.round(ratio * 1000));
+  scrub.setAttribute("aria-valuetext", `${s.t.toFixed(1)} of ${timeline.duration.toFixed(1)} seconds (${pct}%), ${stepLabel}`);
+  syncPlayButton();
+
+  const labels = $("labels");
+  const activeView = view;
+  if (!activeView) {
+    labels.replaceChildren();
+    return;
+  }
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
-  const labels = $("labels");
-  const anchors = view.anchors();
+  const anchors = activeView.anchors();
   labels.replaceChildren(
-    ...Object.entries(anchors).map(([id, p]) => {
-      const v = p.clone().project(view.camera);
+    ...Object.entries(anchors).flatMap(([id, p]) => {
+      const v = p.clone().project(activeView.camera);
+      if (v.z < -1 || v.z > 1) return [];
+      const x = ((v.x + 1) / 2) * w;
+      const y = ((1 - v.y) / 2) * h;
+      if (x < -40 || x > w + 40 || y < -20 || y > h + 40) return [];
       const el = document.createElement("div");
       el.className = "label";
       el.textContent = timeline.actors[id]?.label ?? id;
-      el.style.left = `${((v.x + 1) / 2) * w}px`;
-      el.style.top = `${((1 - v.y) / 2) * h}px`;
-      return el;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      return [el];
     }),
   );
 }
 
 /** Deterministic: the frame depends only on t, the timeline and the style. Used by capture. */
 function renderAt(time: number): void {
-  t = Math.min(Math.max(time, 0), timeline.duration);
+  const safe = Number.isFinite(time) ? time : 0;
+  t = Math.min(Math.max(safe, 0), timeline.duration);
   const s = evaluate(timeline, t);
-  view.apply(s);
-  renderer.render(view.scene, view.camera);
+  if (renderer && view) {
+    view.apply(s);
+    renderer.render(view.scene, view.camera);
+  }
   updateOverlay(s);
 }
 
@@ -155,7 +364,8 @@ function seek(time: number): void {
 
 function frame(now: number): void {
   if (playing) {
-    t += (now - last) / 1000;
+    const dt = Math.max((now - last) / 1000, 0);
+    t += dt;
     if (t >= timeline.duration) {
       t = timeline.duration;
       playing = false;
@@ -175,11 +385,33 @@ declare global {
 }
 
 setupStatic();
+setupKeyboard();
 document.body.classList.toggle("dark", style.id === "blueprint");
-window.addEventListener("resize", () => {
+canvas.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  playing = false;
+  narration.pause();
+  syncPlayButton();
+  showError("3D view interrupted", "WebGL context was lost. Click Retry to restore the view.", true);
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  if (renderer) {
+    view = createSceneView(timeline, style);
+    clearError();
+    resize();
+    renderAt(t);
+  }
+});
+initRenderer();
+const handleResize = () => {
   resize();
   renderAt(t);
-});
+  revealStep(document.querySelector("#steps li.active"));
+};
+window.addEventListener("resize", handleResize);
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(handleResize).observe($("stage"));
+}
 resize();
 renderAt(t);
 window.methorium = { renderAt, duration: timeline.duration, ready: true };

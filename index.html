@@ -14,7 +14,7 @@
           <h1 id="title">Methorium</h1>
           <p id="subtitle" class="muted"></p>
         </div>
-        <label>Style
+        <label class="style-control">Style
           <select id="style"></select>
         </label>
       </header>
@@ -22,11 +22,16 @@
         <div id="stage">
           <canvas id="canvas"></canvas>
           <div id="labels"></div>
-          <div id="caption"></div>
-          <div id="hud"></div>
+          <div id="caption" aria-live="polite" hidden></div>
+          <div id="hud" aria-label="Engineering telemetry" hidden></div>
+          <div id="viewer-error" role="alert" hidden>
+            <strong id="viewer-error-title"></strong>
+            <span id="viewer-error-msg"></span>
+            <button id="retry" type="button">Retry</button>
+          </div>
           <div id="disclaimer">Illustrative sequence, not an engineering analysis. Fictional sample data.</div>
         </div>
-        <aside>
+        <aside aria-label="Procedure details">
           <h2>Steps</h2>
           <ol id="steps"></ol>
           <h2>Findings</h2>
@@ -38,9 +43,14 @@
           <p id="assumed" class="muted"></p>
         </aside>
       </main>
-      <footer>
-        <button id="play" type="button">Play</button>
-        <input id="scrub" type="range" min="0" max="1000" value="0" step="1" />
+      <footer aria-label="Playback transport">
+        <div class="transport-controls">
+          <button id="prev-step" type="button" title="Previous step ([ or PageUp)" aria-label="Previous step">Prev</button>
+          <button id="play" type="button" aria-pressed="false" title="Play or pause (Space or K)">Play</button>
+          <button id="next-step" type="button" title="Next step (] or PageDown)" aria-label="Next step">Next</button>
+        </div>
+        <span id="step-status" aria-live="polite"></span>
+        <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Timeline scrubber" />
         <span id="clock"></span>
       </footer>
     </div>
