@@ -104,3 +104,7 @@ Apache License 2.0. See `LICENSE` and `NOTICE`.
 ### Engineering workspace
 
 Open `/?mode=cad` to edit the fictional jacket, draft in metres, inspect exchange files, compare analytical screening with saved solver results, and review the linked Procedure. The unlinked viewer remains at `/`. See [CAD, simulation, native CLI and limitations](docs/adr/0011-upstream-cad-simulation.md). No lift approval or design certification is implied.
+
+### Transient CFD and welded-joint solids
+
+In Simulation, select **Wave slam** (two-phase tube impact), **Mudmat entry** (3D air/water entry), or **Joint FEA** (local axial and bending solids). Open a saved run or reproduce all three grids with `npm run sim:physics -- --study --level fine`. See [results, scope, controls and verification](docs/adr/0012-transient-impact-and-local-solids.md). The cases are fictional, uncoupled and not mesh-converged design loads.

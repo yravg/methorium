@@ -62,6 +62,9 @@ try {
   await page.locator('.wv-plot').click({ position: { x: 1, y: 55 } });
   assert.equal(await range.inputValue(), '0');
   await page.evaluate(run => { window.dispose(); window.dispose = window.mount(run); }, plate);
+  assert.equal(await range.inputValue(), '1', 'Open the remounted plate at its recorded peak');
+  assert.match(await page.locator('.wv-plot').getAttribute('aria-label'), /Fx\s+1 N,/);
+  await range.press('Home');
   assert.match(await page.locator('.wv-plot').getAttribute('aria-label'), /Fx\s+0 N,/);
   await page.locator('.wv-play').click();
   await page.evaluate(() => window.dispose());

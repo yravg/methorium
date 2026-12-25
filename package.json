@@ -23,7 +23,9 @@
     "cad:dxf": "node scripts/cad/build.mjs --dxf",
     "sim:run": "node scripts/sim-run.mjs",
     "sim:external": "node scripts/external.mjs",
-    "test:lab": "node scripts/test-lab.mjs"
+    "test:lab": "node scripts/test-lab.mjs",
+    "sim:physics": "node scripts/physics.mjs",
+    "test:physics": "node scripts/test-physics.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",

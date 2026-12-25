@@ -53,14 +53,17 @@ export function mountWave(host: HTMLElement, data: WaveData): () => void {
   const alpha = get('.wv-alpha'), pressure = get('.wv-p'), probeText = get('.wv-probe');
   const last = history.length - 1, start = history[0]!.t, end = history[last]!.t;
   const speed = Math.min(1, (end - start) / 8);
-  let sample = 0, frame = frames[closest(frames, start)]!;
+  let sample = closest(history, peakTime), frame = frames[closest(frames, peakTime)]!;
   let pressureMode = false, pinned = false, raf = 0;
   let probe: { x: number; y: number } | undefined;
   scrub.max = String(last);
   scrub.disabled = play.disabled = !(speed > 0);
-  peak.textContent = `Peak |F| ${seconds(peakTime)}`;
+  peak.textContent = `Peak ${data.plate ? "Fy" : "|F|"} ${seconds(peakTime)}`;
+  peak.title = data.plate ? 'Peak upward load' : 'Peak resultant force';
+  peak.setAttribute('aria-label', 'Jump to '+peak.title.toLowerCase());
+  contact.title=data.plate?'Mean underside water fraction ≥ 0.005':'Maximum wall water fraction ≥ 0.5';
   contact.disabled = firstContactTime === null;
-  contact.textContent = firstContactTime === null ? 'No contact' : `Contact ${seconds(firstContactTime)}`;
+  contact.textContent = firstContactTime === null ? 'No contact' : `Wet ${seconds(firstContactTime)}`;
   get('.wv-end').textContent = seconds(end);
   get('.wv-rate').textContent = `${fmt(speed, 3)}×`;
 
@@ -78,8 +81,8 @@ export function mountWave(host: HTMLElement, data: WaveData): () => void {
     const t = history[sample]!.t;
     const k = closest(frames, t);
     frame = frames[k]!;
-    const geometry = data.plate ? 'Plate' : data.tube ? 'Tube Ø ' + fmt(data.tube.diameter) + ' m' : 'Grid';
-    get('.wv-meta').textContent = geometry + '   ·   ' + frame.nx + ' × ' + frame.ny + ' cells   ·   Frame ' + (k + 1) + ' / ' + frames.length;
+    const geometry = data.plate ? 'Plate ' + fmt(data.plate.xMax-data.plate.xMin)+' m' : data.tube ? 'Tube Ø ' + fmt(data.tube.diameter) + ' m' : 'Grid';
+    get('.wv-meta').textContent = geometry + '   ·   ' + frame.nx + ' × ' + frame.ny + ' raster   ·   Frame ' + (k + 1) + ' / ' + frames.length;
     get('.wv-stamp').textContent = `Field ${seconds(frame.t)}`;
     get('.wv-events span').textContent = `Sample ${seconds(t)}`;
     get('.wv-time').textContent = seconds(t);

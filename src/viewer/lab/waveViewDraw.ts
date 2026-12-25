@@ -87,7 +87,15 @@ export function fieldRenderer(canvas: HTMLCanvasElement, data: WaveData) {
       // Keep the nominal outline exact and bound the seam over the stair-stepped cell mask.
       c.lineWidth = plate ? 1 : Math.min(5, Math.max(1, Math.hypot(dx / f.nx, dy / f.ny) * scale));
       c.stroke();
-      c.strokeStyle = '#ebf6fa'; c.lineWidth = 1.25; c.stroke();
+      if (plate) {
+        // The true thickness is about one pixel on a phone. Mark the two edges outside the metal.
+        const py=y(plate.yMax);
+        c.lineWidth=1.25;
+        for(const edge of [x(plate.xMin),x(plate.xMax)]){
+          line(c,edge,py-9,edge,py-2,ink);
+          line(c,edge-2.5,py-9,edge+2.5,py-9,ink);
+        }
+      } else { c.strokeStyle = '#ebf6fa'; c.lineWidth = 1.25; c.stroke(); }
     }
     const cell = probe && cellAt(f, probe.x, probe.y);
     if (cell) {
@@ -133,7 +141,7 @@ export function historyRenderer(canvas: HTMLCanvasElement, data: WaveData) {
     { unit, lines: [
       { label: 'Fx', values: fx, color: '#275abe' },
       { label: 'Fy', values: fy, color: '#007b6b' },
-      { label: '|F|', values: force, color: '#1d3043' },
+      { label: data.plate?'|Fxy|':'|F|', values: force, color: '#1d3043' },
     ] },
     { unit: 'Pa', lines: [{ label: 'Max gauge pressure', values: pressure, color: '#a03670' }] },
   ].map(chart => {
@@ -216,7 +224,7 @@ export function historyRenderer(canvas: HTMLCanvasElement, data: WaveData) {
       }
       if (!row) {
         const k = closest(samples, peakTime);
-        c.save(); c.translate(x(samples[k]!.t), y(force[k]!)); c.rotate(Math.PI / 4);
+        c.save(); c.translate(x(samples[k]!.t), y(data.plate?fy[k]!:force[k]!)); c.rotate(Math.PI / 4);
         c.fillStyle = '#bd5808'; c.fillRect(-4, -4, 8, 8); c.strokeStyle = '#fff'; c.strokeRect(-4, -4, 8, 8); c.restore();
       }
     });

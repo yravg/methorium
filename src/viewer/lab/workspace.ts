@@ -1,3 +1,6 @@
+import { cases, type PhysicsCase } from "../../../services/solvers/study";
+import { parsePhysics, type Report } from "./physicsData";
+import { mountStudy } from "./studyPanel";
 import { readFields, sampleFields, type External } from "./solvers";
 import { toDxf } from "../../../packages/cad-core";
 import { mountDraft } from "./draft";
@@ -72,6 +75,10 @@ export function mountWorkspace(
       initialStage === "sim" &&
       new URLSearchParams(location.search).get("case") === "solved" &&
       !!sampleFields(initial);
+  const queryCase = new URL(location.href).searchParams.get("case");
+  let study: PhysicsCase | undefined =
+    initialStage === "sim" ? cases.find((k) => k === queryCase) : undefined;
+  const uploaded = new Map<PhysicsCase, { file: unknown; job: Report }>();
   let design = initial,
     stage = initialStage,
     showingDraft = false,
@@ -93,16 +100,18 @@ export function mountWorkspace(
     <div class="lab-toolbar"><strong id="lab-view-name">Jacket assembly</strong>
     <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-2d">2D draft</button></div>
     <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-solved">FEA &amp; CFD</button></div>
+    <div class="study-picks" id="study-picks" hidden role="group" aria-label="Detailed cases">
+    <button data-study="impact">Wave slam</button><button data-study="offshore">Mudmat entry</button><button data-study="joint">Joint FEA</button></div>
     <div class="lab-exports"><button id="lab-undo" title="Undo design edit" aria-label="Undo design edit">↶</button><button id="lab-redo" title="Redo design edit" aria-label="Redo design edit">↷</button>
     <button id="lab-files" aria-haspopup="true" aria-expanded="false">Files ▾</button>
-    <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
-    <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div></div>
+    <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="study-open">Open physics run…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
+    <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="study-canvas" hidden></div></div>
     <div id="lab-metrics"></div></div>
     <div class="lab-panel"><div class="lab-scroll">
     <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
-    <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Symmetric lift and steady current. Axial leg stress is not a von Mises field. No wave slam, buckling, connections or soil capacity analysis. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
+    <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Symmetric lift and steady current. Axial leg stress is not a von Mises field. Separate wave-impact and local-joint studies are available under Simulation. No buckling or soil capacity checks. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
     </div><div class="lab-action"><div role="alert" id="lab-error" hidden></div><button id="lab-next" form="lab-edit"></button></div></div>
-    <input type="file" id="lab-input" accept=".json" hidden>`;
+    <input type="file" id="study-input" accept=".json" hidden><input type="file" id="lab-input" accept=".json" hidden>`;
   const form = el<HTMLFormElement>("lab-edit");
   function error(message = "") {
     el("lab-error").textContent = message;
@@ -113,6 +122,7 @@ export function mountWorkspace(
   }
   const selected = (id: string, value: boolean) => el(id).setAttribute("aria-pressed", String(value));
   function setView(plan: boolean) {
+    el("study-canvas").hidden = true;
     showingDraft = plan;
     selected("lab-2d", plan);
     selected("lab-3d", !plan);
@@ -124,7 +134,9 @@ export function mountWorkspace(
       const field = results
         ? {
             byMember: true,
-            stressMPa: design.cad.members.map((m) => results.fea.members.find((v) => v.id === m.id)!.stressMPa),
+            stressMPa: design.cad.members.map(
+              (m) => results.fea.members.find((v) => v.id === m.id)!.stressMPa,
+            ),
             tensions: [],
           }
         : design.sim;
@@ -192,7 +204,7 @@ export function mountWorkspace(
       <dl><dt>Peak |axial stress|</dt><dd>${number(fea.maxAbsStressMPa, 3)} MPa</dd><dt>Max displacement</dt><dd>${number(fea.maxDisplacementMm, 3)} mm</dd></dl>
       <h3>Steady crossflow</h3><p>OpenFOAM · one Ø${number(flow.diameterM, 2)} m member at ${number(flow.currentMps, 2)} m/s, ${flow.iterations} iterations.</p>
       <dl><dt>Section drag</dt><dd>${number(flow.dragNPerM)} N/m</dd><dt>Drag coefficient</dt><dd>${number(flow.cd, 3)}</dd><dt>Min wall pressure</dt><dd>${number(flow.wallPressureMinPa, 0)} Pa</dd><dt>Max wall pressure</dt><dd>${number(flow.wallPressureMaxPa, 0)} Pa</dd></dl>
-      <p>Gauge pressure relative to outlet. No joint bending, full-jacket flow or wave impact. Procedure checks use the separate screening model.</p>`;
+      <p>Gauge pressure relative to outlet. This global truss and steady section exclude local bending and wave impact. See Joint FEA and Wave slam for separate cases. Procedure checks use the separate screening model.</p>`;
       el("lab-metrics").innerHTML = [
         ["Peak axial", number(fea.maxAbsStressMPa, 2) + " MPa"],
         ["Displacement", number(fea.maxDisplacementMm, 3) + " mm"],
@@ -248,10 +260,40 @@ export function mountWorkspace(
     el("lab-modes").hidden = stage === "sim";
     lab.dataset.external = String(useExternal && stage === "sim");
     el("lab-analysis").hidden = stage !== "sim";
-    el("lab-edit").hidden = stage === "sim" && useExternal;
+    const active = stage === "sim" ? study : undefined;
+    el("study-picks").hidden = stage !== "sim";
+    el("lab-basis").hidden = !!active;
+    el("lab-view-name").hidden = stage === "sim";
+    lab.dataset.study = active ?? "";
+    for (const b of lab.querySelectorAll<HTMLButtonElement>("[data-study]"))
+      b.setAttribute("aria-pressed", String(active === b.dataset.study));
+    el("lab-edit").hidden = stage === "sim" && (useExternal || !!active);
     el<HTMLButtonElement>("lab-solved").disabled = !resultFor();
-    selected("lab-screen", !useExternal);
-    selected("lab-solved", useExternal);
+    selected("lab-screen", !useExternal && !active);
+    selected("lab-solved", useExternal && !active);
+    if (active) {
+      el("lab-draft").hidden = true;
+      el("lab-model").hidden = true;
+      el("study-canvas").hidden = false;
+      primary();
+      clearModel = mountStudy({
+        host: el("study-canvas"),
+        panel: el("lab-result"),
+        metrics: el("lab-metrics"),
+        kind: active,
+        recipe: design.cad.recipe,
+        local: uploaded.get(active),
+        save,
+        restore: () => {
+          uploaded.delete(active);
+          paint();
+          lab.querySelector(".lab-scroll")!.scrollTop = 0;
+          lab.scrollTop = 0;
+        },
+        open: () => el("study-input").click(),
+      });
+      return;
+    }
     el("lab-view-name").textContent =
       stage === "cad" ? "Jacket assembly" : useExternal ? "Member stress" : "Leg stress & reactions";
     el("lab-heading").textContent = stage === "cad" ? "Geometry" : "Screening inputs";
@@ -263,7 +305,8 @@ export function mountWorkspace(
   function address() {
     const url = new URL(location.href);
     updateQuery(url, stage, design);
-    if (stage === "sim" && useExternal) url.searchParams.set("case", "solved");
+    if (stage === "sim" && study) url.searchParams.set("case", study);
+    else if (stage === "sim" && useExternal) url.searchParams.set("case", "solved");
     else url.searchParams.delete("case");
     history.replaceState(null, "", url);
   }
@@ -349,7 +392,8 @@ export function mountWorkspace(
     }
   };
   el("lab-screen").onclick = () => {
-    if (useExternal) {
+    if (useExternal || study) {
+      study = undefined;
       useExternal = false;
       paint();
       address();
@@ -358,10 +402,48 @@ export function mountWorkspace(
   el("lab-solved").onclick = () => {
     if (!commit()) return;
     if (!resultFor()) return error("No matching run for this input. Use Files to open a new solver review.");
+    study = undefined;
     useExternal = true;
     paint();
     address();
     lab.querySelector(".lab-scroll")!.scrollTop = 0;
+  };
+  for (const button of lab.querySelectorAll<HTMLButtonElement>("button[data-study]")) {
+    button.onclick = () => {
+      if (!commit()) return;
+      study = cases.find((v) => v === button.dataset.study);
+      useExternal = false;
+      error();
+      paint();
+      address();
+      lab.scrollTop = 0;
+      lab.querySelector(".lab-scroll")!.scrollTop = 0;
+    };
+  }
+  const studyFile = el<HTMLInputElement>("study-input");
+  el("study-open").onclick = () => {
+    if (commit()) studyFile.click();
+  };
+  studyFile.onchange = async () => {
+    const file = studyFile.files?.[0];
+    studyFile.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 32 * 1024 * 1024) throw Error("Physics file exceeds 32 MiB.");
+      const raw = JSON.parse(await file.text());
+      const job = parsePhysics(raw, design.cad.recipe);
+      study = job.kind;
+      uploaded.set(study, { job, file: raw });
+      useExternal = false;
+      stage = "sim";
+      error();
+      paint();
+      address();
+      lab.scrollTop = 0;
+      lab.querySelector(".lab-scroll")!.scrollTop = 0;
+    } catch (e) {
+      fail(e);
+    }
   };
   el("lab-3d").onclick = () => setView(false);
   el("lab-2d").onclick = () => setView(true);
@@ -398,6 +480,7 @@ export function mountWorkspace(
       if (file.size > 1048576) throw new Error("Select a recipe or review smaller than 1 MiB.");
       const json = JSON.parse(await file.text());
       const next = json?.cad ? parseReview(json) : solveDesign(json, design.sim.settings);
+      study = undefined;
       report = json?.fea || json?.flow ? readFields(next, json) : undefined;
       if (report) {
         stage = "sim";

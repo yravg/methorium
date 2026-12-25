@@ -15,3 +15,12 @@ services:
   flow:
     <<: *worker
     build: ./services/solvers/flow
+  impact:
+    <<: *worker
+    build: ./services/solvers/impact
+  offshore:
+    <<: *worker
+    build: ./services/solvers/offshore
+  joint:
+    <<: *worker
+    build: ./services/solvers/joint
