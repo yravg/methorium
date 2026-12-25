@@ -1,6 +1,19 @@
+import { sampleFields, type External } from "./lab/solvers";
+import { mountWorkspace } from "./lab/workspace";
+import { linkProcedure, readDesign, type Design, type Stage } from "./lab/design";
+import { compileLinked } from "../core/linked";
+import { createEngineeringOverlay } from "../render/engineeringOverlay";
 import * as THREE from "three";
 import sample from "../../samples/jacket-lift.seq.json";
-import { compile, decideGate, evaluate, parseProcedure, procedureMinutesAt, type SceneState, type Timeline } from "../core";
+import {
+  compile,
+  decideGate,
+  evaluate,
+  parseProcedure,
+  procedureMinutesAt,
+  type SceneState,
+  type Timeline,
+} from "../core";
 import { createSceneView, type SceneView } from "../render/scene";
 import { STYLES, styleById, type Style } from "../render/styles";
 import { createNarrationPlayer, loadVoiceOver } from "./narration";
@@ -38,24 +51,68 @@ if (!parsed.ok) {
   throw new Error("invalid sample");
 }
 const vo = await loadVoiceOver(parsed.procedure.id);
-const { timeline, findings, pacing } = compile(parsed.procedure, undefined, vo.manifest ? { voiceOver: vo.manifest } : {});
-const narration = createNarrationPlayer(timeline.narration, vo.base);
-const gate = decideGate(pacing);
+const options = vo.manifest ? { voiceOver: vo.manifest } : {};
+const preview = (d: Design) => compileLinked(linkProcedure(sample, d), d.cad, d.sim, options);
+const original = parsed.procedure;
+let design = readDesign(new URLSearchParams());
+let warning: string | undefined;
+let stageName: Stage =
+  params.get("mode") === "cad" ? "cad" : params.get("mode") === "sim" ? "sim" : "procedure";
+try {
+  design = readDesign(params);
+  const result = preview(design);
+  if (!result.timeline.steps.length) throw new Error(result.findings[0]?.message);
+} catch {
+  design = readDesign(new URLSearchParams());
+  stageName = "cad";
+  warning = "Invalid design link. Showing the fictional example, not the supplied inputs.";
+}
+let linked = params.has("mode") && ["cad", "sim", "procedure"].includes(params.get("mode")!);
+let { timeline, findings, pacing } = linked ? preview(design) : compile(original, undefined, options);
+let narration = createNarrationPlayer(timeline.narration, vo.base);
+let gate = decideGate(pacing);
 
 const canvas = $<HTMLCanvasElement>("canvas");
 let style: Style = styleById(params.get("style"));
 let renderer: THREE.WebGLRenderer | null = null;
 let view: SceneView | null = null;
 let t = Number(params.get("t") ?? 0) || 0;
-let playing = params.get("play") !== "0" && !params.has("t");
+let playing = stageName === "procedure" && params.get("play") !== "0" && !params.has("t");
 let last = performance.now();
 let lastActiveStepId: string | undefined;
 
+let deckLines: number[] = [];
+let external: External | undefined = sampleFields(design);
+let diagnostic: ReturnType<typeof createEngineeringOverlay> | undefined;
+const field = $<HTMLSelectElement>("field-mode");
+field.onchange = () => renderAt(t);
+function rebuild() {
+  diagnostic?.dispose();
+  view?.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
+      obj.geometry.dispose();
+      for (const m of [obj.material].flat()) m.dispose();
+    }
+  });
+  view = createSceneView(timeline, style, linked ? design.cad.recipe : undefined);
+  const results = external;
+  $("field-fea").hidden = !results;
+  if (!results && field.value === "fea") field.value = "off";
+  const members = results
+    ? design.cad.members.map((m) => ({
+        ...m,
+        stressMPa: results.fea.members.find((v) => v.id === m.id)!.stressMPa,
+      }))
+    : undefined;
+  diagnostic = linked
+    ? createEngineeringOverlay(view, design.cad, design.sim, { deckLines, members })
+    : undefined;
+}
 function initRenderer(): boolean {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    view = createSceneView(timeline, style);
+    rebuild();
     clearError();
     return true;
   } catch (err) {
@@ -63,7 +120,11 @@ function initRenderer(): boolean {
     renderer = null;
     view = null;
     playing = false;
-    showError("3D renderer unavailable", `${detail}. Steps and findings remain available in the side panel.`, true);
+    showError(
+      "3D renderer unavailable",
+      `${detail}. Steps and findings remain available in the side panel.`,
+      true,
+    );
     return false;
   }
 }
@@ -76,9 +137,12 @@ function fmtProc(tl: Timeline, screen: number): string {
 }
 
 function setupStatic(): void {
-  $("title").textContent = timeline.title;
-  $("subtitle").textContent = `Water depth ${timeline.site.waterDepth} m · ${timeline.steps.length} steps · ${timeline.procedureDuration} min of work in ${timeline.duration.toFixed(0)} s`;
+  $("overlay-control").hidden = !linked;
+  $("title").textContent = linked ? "Jacket lift · CAD-linked Procedure" : timeline.title;
+  $("subtitle").textContent =
+    `${linked ? design.cad.mass.toFixed(1) + " t gross steel · " : ""}Water depth ${timeline.site.waterDepth} m · ${timeline.steps.length} steps · ${timeline.procedureDuration} min of work in ${timeline.duration.toFixed(0)} s`;
   const sel = $<HTMLSelectElement>("style");
+  sel.replaceChildren();
   for (const s of Object.values(STYLES)) sel.add(new Option(s.name, s.id, false, s.id === style.id));
   sel.onchange = () => setStyle(sel.value);
   const ol = $("steps");
@@ -90,7 +154,10 @@ function setupStatic(): void {
       btn.type = "button";
       btn.className = "step-btn";
       btn.textContent = `${s.title} (${s.procEnd - s.procStart} min)`;
-      btn.setAttribute("aria-label", `Step ${idx + 1} of ${timeline.steps.length}: ${s.title}, ${s.procEnd - s.procStart} minutes`);
+      btn.setAttribute(
+        "aria-label",
+        `Step ${idx + 1} of ${timeline.steps.length}: ${s.title}, ${s.procEnd - s.procStart} minutes`,
+      );
       btn.onclick = () => seek(s.start + 0.001);
       li.append(btn);
       return li;
@@ -108,7 +175,17 @@ function setupStatic(): void {
   badge.textContent = gate.status === "pass" ? "pass" : "blocked";
   badge.className = `badge ${gate.status === "pass" ? "pass" : "blocked"}`;
   $("pacing").replaceChildren(
-    ...(pacing.length ? pacing : [{ severity: "info", ruleId: "none", subject: { id: "" }, message: "No pacing results: every step has lead-in, settle and reading time." }]).map((r) => {
+    ...(pacing.length
+      ? pacing
+      : [
+          {
+            severity: "info",
+            ruleId: "none",
+            subject: { id: "" },
+            message: "No pacing results: every step has lead-in, settle and reading time.",
+          },
+        ]
+    ).map((r) => {
       const li = document.createElement("li");
       li.className = r.severity;
       li.textContent = r.ruleId === "none" ? r.message : `[${r.ruleId} · ${r.subject.id}] ${r.message}`;
@@ -183,7 +260,8 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 
 function setupKeyboard(): void {
   window.addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.body.dataset.stage !== "procedure" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey)
+      return;
     if (isInteractiveTarget(e.target)) return;
     if (e.code === "Space") {
       if (e.target instanceof HTMLButtonElement) return;
@@ -227,7 +305,7 @@ function setStyle(id: string): void {
   $<HTMLSelectElement>("style").value = style.id;
   document.body.classList.toggle("dark", style.id === "blueprint");
   if (renderer) {
-    view = createSceneView(timeline, style);
+    rebuild();
     resize();
   }
   renderAt(t);
@@ -307,16 +385,19 @@ function updateOverlay(s: SceneState): void {
   if (stepStatus.textContent !== stepLabel) stepStatus.textContent = stepLabel;
   stepStatus.title = stepLabel;
 
-
   $<HTMLButtonElement>("prev-step").disabled = activeIdx <= 0;
   $<HTMLButtonElement>("next-step").disabled = totalSteps === 0 || activeIdx >= totalSteps - 1;
 
   const ratio = timeline.duration > 0 ? s.t / timeline.duration : 0;
   const pct = Math.round(ratio * 100);
-  $("clock").textContent = `${s.t.toFixed(1)} / ${timeline.duration.toFixed(1)} s (${pct}%) · ${fmtProc(timeline, s.t)}`;
+  $("clock").textContent =
+    `${s.t.toFixed(1)} / ${timeline.duration.toFixed(1)} s (${pct}%) · ${fmtProc(timeline, s.t)}`;
   const scrub = $<HTMLInputElement>("scrub");
   scrub.value = String(Math.round(ratio * 1000));
-  scrub.setAttribute("aria-valuetext", `${s.t.toFixed(1)} of ${timeline.duration.toFixed(1)} seconds (${pct}%), ${stepLabel}`);
+  scrub.setAttribute(
+    "aria-valuetext",
+    `${s.t.toFixed(1)} of ${timeline.duration.toFixed(1)} seconds (${pct}%), ${stepLabel}`,
+  );
   syncPlayButton();
 
   const labels = $("labels");
@@ -352,6 +433,29 @@ function renderAt(time: number): void {
   const s = evaluate(timeline, t);
   if (renderer && view) {
     view.apply(s);
+    const mode = field.value as "off" | "stress" | "forces" | "plan" | "fea";
+    diagnostic?.apply(s, mode);
+    const key = $("field-key");
+    key.hidden = !linked || mode === "off";
+    if (!key.hidden) {
+      const suspended = Object.values(s.loads).some((l) => l.support === "hook");
+      key.textContent =
+        mode === "plan"
+          ? "Deck · blue / footprint · amber / target · teal" + (deckLines.length ? " / drawing · purple" : "")
+          : !suspended
+            ? "Overlay available while suspended"
+            : mode === "fea" && external
+              ? "Static truss |stress| · blue 0 to red " +
+                external.fea.maxAbsStressMPa.toFixed(2) +
+                " MPa · not a time history"
+              : mode === "stress"
+                ? "Axial estimate " +
+                  Math.max(...design.sim.stressMPa).toFixed(2) +
+                  " MPa · yield ratio: teal <50%, blue <80%, amber <100%, red ≥100%"
+                : "Sling estimate " +
+                  Math.max(...design.sim.tensions).toFixed(1) +
+                  " t max · blue within / red above limit";
+    }
     renderer.render(view.scene, view.camera);
   }
   updateOverlay(s);
@@ -384,6 +488,34 @@ declare global {
   }
 }
 
+mountWorkspace(design, stageName, {
+  preview,
+  document: (d) => linkProcedure(sample, d),
+  warning,
+  pause() {
+    playing = false;
+    narration.pause();
+    syncPlayButton();
+  },
+  show(d, step, lines, results) {
+    deckLines = lines ?? [];
+    external = results;
+    linked = !!d;
+    if (d) design = d;
+    ({ timeline, findings, pacing } = d ? preview(d) : compile(original, undefined, options));
+    gate = decideGate(pacing);
+    narration.pause();
+    narration = createNarrationPlayer(timeline.narration, vo.base);
+    setupStatic();
+    lastActiveStepId = undefined;
+    if (renderer) rebuild();
+    else initRenderer();
+    resize();
+    window.methorium.duration = timeline.duration;
+    const match = timeline.steps.find((s) => s.id === step);
+    seek(match ? (match.motionStart + match.motionEnd) / 2 : 0);
+  },
+});
 setupStatic();
 setupKeyboard();
 document.body.classList.toggle("dark", style.id === "blueprint");
@@ -396,13 +528,13 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 canvas.addEventListener("webglcontextrestored", () => {
   if (renderer) {
-    view = createSceneView(timeline, style);
+    rebuild();
     clearError();
     resize();
     renderAt(t);
   }
 });
-initRenderer();
+if (stageName === "procedure") initRenderer();
 const handleResize = () => {
   resize();
   renderAt(t);

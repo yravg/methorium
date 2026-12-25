@@ -1,5 +1,8 @@
 //! methorium CLI.
+//! Declared manifest references are identifiers, not paths to open implicitly. Supply
+//! --cad <manifest.json> [--sim <manifest.json>] on check, compile and bake.
 //!
+//!   methorium cad <recipe.json>                              fictional CAD manifest as JSON on stdout
 //!   methorium check <file.seq.json> [--vo manifest.json]      findings as text; exit 1 on errors
 //!   methorium compile <file.seq.json> [--vo manifest.json]    timeline + findings as JSON on stdout
 //!   methorium segments <file.seq.json>                         {id, text} list for `yravg-vo render`
@@ -13,7 +16,7 @@ use methorium::pacing::Thresholds;
 use methorium::schema::parse_procedure;
 use methorium::timeline::Severity;
 use methorium::voiceover::{parse_voice_over, voice_over_segments};
-use methorium::{CompileOptions, compile};
+use methorium::{CompileOptions, compile_linked};
 use serde_json::Value;
 
 fn read_json(path: &str) -> Result<Value, String> {
@@ -22,10 +25,22 @@ fn read_json(path: &str) -> Result<Value, String> {
 }
 
 fn run(args: &[String]) -> Result<bool, String> {
-    let usage = "usage: methorium check|compile|segments|bake <file.seq.json> [--vo manifest.json] [--fps N] [-o out]";
+    let usage = "usage: methorium check|compile|segments|bake <file.seq.json> [--cad path] [--sim path] [--vo manifest.json] [--fps N] [-o out] | methorium cad <recipe.json>";
     let cmd = args.first().ok_or(usage)?;
     let file = args.get(1).ok_or(usage)?;
+    if cmd == "cad" && args.len() == 2 {
+        let raw = read_json(file)?;
+        if !raw.is_object() {
+            return Err(format!("{file}: expected a recipe object"));
+        }
+        let recipe = serde_json::from_value(raw).map_err(|e| format!("{file}: {e}"))?;
+        let cad = methorium::cad::build_cad(&recipe)?;
+        println!("{}", serde_json::to_string(&cad).unwrap());
+        return Ok(true);
+    }
     let mut vo_path = None;
+    let mut cad = None;
+    let mut sim = None;
     let mut fps = 30u32;
     let mut out = None;
     let mut i = 2;
@@ -33,6 +48,8 @@ fn run(args: &[String]) -> Result<bool, String> {
         let v = args.get(i + 1).cloned().ok_or(usage)?;
         match args[i].as_str() {
             "--vo" => vo_path = Some(v),
+            "--cad" => cad = Some(v),
+            "--sim" => sim = Some(v),
             "--fps" => fps = v.parse().map_err(|_| "--fps needs a whole number")?,
             "-o" => out = Some(v),
             _ => return Err(usage.into()),
@@ -64,8 +81,22 @@ fn run(args: &[String]) -> Result<bool, String> {
         })?),
     };
     let cfg = Thresholds::default();
-    let r = compile(
+    let cad = p
+        .cad_manifest
+        .as_ref()
+        .and(cad.as_deref())
+        .map(read_json)
+        .transpose()?;
+    let sim = p
+        .sim_manifest
+        .as_ref()
+        .and(sim.as_deref())
+        .map(read_json)
+        .transpose()?;
+    let r = compile_linked(
         &p,
+        cad.as_ref(),
+        sim.as_ref(),
         &cfg,
         &CompileOptions {
             voice_over: manifest.as_ref(),
@@ -95,6 +126,12 @@ fn run(args: &[String]) -> Result<bool, String> {
             println!("{}", serde_json::to_string(&v).unwrap());
         }
         "bake" => {
+            if !ok && r.timeline.steps.is_empty() {
+                for f in &r.findings {
+                    eprintln!("{}: {}", f.code, f.message);
+                }
+                return Ok(false);
+            }
             let out = out.ok_or("bake needs -o bundle.json")?;
             let clip_dir = vo_path
                 .as_ref()

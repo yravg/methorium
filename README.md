@@ -100,3 +100,7 @@ Samples are fictional and say so (`"fictional": true` is required by the schema)
 ## Licence
 
 Apache License 2.0. See `LICENSE` and `NOTICE`.
+
+### Engineering workspace
+
+Open `/?mode=cad` to edit the fictional jacket, draft in metres, inspect exchange files, compare analytical screening with saved solver results, and review the linked Procedure. The unlinked viewer remains at `/`. See [CAD, simulation, native CLI and limitations](docs/adr/0011-upstream-cad-simulation.md). No lift approval or design certification is implied.

@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::schema::{CraneVesselParams, JacketParams, Placement, SlingParams};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Vec3 {
     pub x: f64,
     pub y: f64,

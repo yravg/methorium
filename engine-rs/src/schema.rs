@@ -250,6 +250,10 @@ pub struct Procedure {
     pub pace: f64,
     pub actors: IndexMap<String, Actor>,
     pub steps: Vec<Step>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cad_manifest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sim_manifest: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -428,9 +432,20 @@ impl Check {
             "actors",
             "steps",
         ];
-        let Some(m) = self.object(v, &req, &[]) else {
+        let Some(m) = self.object(v, &req, &["cadManifest", "simManifest"]) else {
             return;
         };
+        for (key, kind) in [("cadManifest", "cad"), ("simManifest", "sim")] {
+            self.sub(m, key, |c, v| {
+                let id = v
+                    .as_str()
+                    .and_then(|s| s.strip_prefix(&format!("{kind}/")))
+                    .and_then(|s| s.strip_suffix("/manifest.json"));
+                if !id.is_some_and(is_id) {
+                    c.issue(None, format!("expected {kind}/<id>/manifest.json"));
+                }
+            });
+        }
         self.literal(m, "schemaVersion", &Value::from(SCHEMA_VERSION));
         self.id(m, "id");
         self.string(m, "title", true);

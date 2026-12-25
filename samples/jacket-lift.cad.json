@@ -1,0 +1,16 @@
+{
+  "fictional": true,
+  "id": "sample-jacket-lift",
+  "height": 44,
+  "topBay": [12, 12],
+  "baseBay": [22, 22],
+  "levels": 4,
+  "legDiameter": 1.6,
+  "legWall": 0.055,
+  "braceDiameter": 0.6,
+  "braceWall": 0.024,
+  "mudmat": 6,
+  "matThickness": 0.055,
+  "density": 7.85,
+  "slingLength": 24
+}

@@ -12,3 +12,5 @@ cad-swarm-player/target/
 
 __pycache__/
 *.pyc
+/public/cad/
+/public/sim/

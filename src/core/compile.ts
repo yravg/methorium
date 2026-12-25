@@ -348,7 +348,22 @@ export interface CompileOptions {
   voiceOver?: VoiceOverManifest;
 }
 
+/** A broken link must never produce a playable Timeline with old Actor parameters. */
+export function blockedCompile(p: Procedure, code: string, message: string): CompileResult {
+  return {
+    timeline: {
+      procedureId: p.id, title: p.title, libraryVersion: LIBRARY_VERSION, site: structuredClone(p.site),
+      duration: 0, procedureDuration: 0, actors: {}, assumed: [], tracks: {}, steps: [], captions: [], narration: [],
+    },
+    findings: [{ severity: "error", code, message }],
+    pacing: [],
+  };
+}
+
 export function compile(p: Procedure, cfg: Thresholds = DEFAULT_THRESHOLDS, options: CompileOptions = {}): CompileResult {
+  if (p.cadManifest !== undefined || p.simManifest !== undefined) {
+    return blockedCompile(p, "manifest-unresolved", "Resolve the declared manifests with compileLinked before playback.");
+  }
   const ctx: Ctx = { p, tracks: {}, findings: [] };
   const vo = options.voiceOver ? matchVoiceOver(p, options.voiceOver) : undefined;
   if (vo) ctx.findings.push(...vo.findings);

@@ -1,0 +1,63 @@
+.ml-model {
+  position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: inline-size;
+  display: flex; flex-direction: column; color: #162730; user-select: none;
+  background: radial-gradient(ellipse at 48% 36%, #fff 0%, #f7f8fa 65%, #edf1f4);
+  font: 13px/1.3 system-ui, sans-serif; --ml-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.ml-model .ml-tools, .ml-model .ml-tools > div, .ml-model .ml-key, .ml-model .ml-info {
+  display: flex; align-items: center; justify-content: center;
+}
+.ml-model .ml-tools { padding: 10px 0 0; gap: 9px; }
+.ml-model .ml-tools > * {
+  border-radius: 8px; border: 1px solid #cfdbdd; background: #ffffffed; padding: 2px;
+  box-shadow: 0 1px 3px #24303c0c;
+}
+.ml-model .ml-tools button {
+  appearance: none; height: 30px; font: 550 12px system-ui,sans-serif; cursor: pointer;
+  color: #28424c; background: transparent; margin: 0; padding: 0 12px; border: none; border-radius: 6px;
+}
+.ml-model .ml-tools > button { height: 36px; border: 1px solid #cfdbdd; background: #fff; }
+.ml-model .ml-tools button[aria-label] { font-size: 17px; }
+.ml-model .ml-tools button:hover { background: #edf5f4; }
+.ml-model .ml-tools button[aria-pressed=true] { background: #007565; color: white; }
+.ml-model :focus-visible { outline: 2px solid #007565; outline-offset: -2px; }
+.ml-model > svg {
+  flex: 1 1 0; display: block; min-height: 0; width: 100%; height: 100%; cursor: grab;
+  touch-action: none; -webkit-tap-highlight-color: transparent; pointer-events: all;
+}
+.ml-model > svg * { pointer-events: none; }
+.ml-model > svg [data-part] > :is(path, polygon, g) { pointer-events: visiblePainted; cursor: pointer; }
+.ml-model > svg:active, .ml-model > svg:active * { cursor: grabbing; }
+.ml-model > svg .ml-pin .ml-edge, .ml-model > svg .ml-over .ml-edge {
+  stroke: #00ba99; filter: drop-shadow(0 0 2px #007565);
+}
+.ml-model > svg .ml-over .ml-edge { stroke: #ea8a16; }
+.ml-model > svg text {
+  font: 600 12px var(--ml-mono); fill: #354f5d; dominant-baseline: central;
+  stroke: #f7f8fa; stroke-width: 4px; paint-order: stroke; stroke-linejoin: round;
+}
+.ml-model .ml-measure { stroke: #718894; stroke-width: .9; }
+.ml-model .ml-measure text { font-weight: 500; }
+.ml-model .ml-lift { stroke: #007565; stroke-width: 1.2; }
+.ml-model .ml-lift text { fill: #006353; }
+.ml-model .ml-cog { stroke: #653f0c; stroke-width: 1.2; }
+.ml-model .ml-cog text { fill: #714304; }
+.ml-model .ml-key, .ml-model .ml-info { font: 12px/1.45 var(--ml-mono); color: #425762; gap: 12px; }
+.ml-model .ml-key { height: 25px; gap: 8px; }
+.ml-model .ml-key i { width: clamp(75px,15cqw,150px); height: 7px; border-radius: 3px; }
+.ml-model .ml-info { background: #ffffffb8; min-height: 36px; border-top: 1px solid #dce4e7; }
+.ml-model .ml-info strong { color: #00695b; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 22%; }
+.ml-model .ml-info.ml-idle span:last-child { font-family: system-ui,sans-serif; }
+@container (max-width: 630px) {
+  .ml-model .ml-info { flex-wrap: wrap; align-content: center; min-height: 46px; gap: 0 8px; }
+  .ml-model .ml-info span:last-child { width: 100%; text-align: center; }
+}
+@container (max-width: 529px) {
+  .ml-model > svg text { font-size: 11px; }
+}
+@container (max-width: 420px) {
+  .ml-model .ml-tools { gap: 4px; padding-top: 5px; }
+  .ml-model .ml-tools button { padding: 0 6px; font-size: 11px; min-width: 30px; }
+  .ml-model .ml-info, .ml-model .ml-key, .ml-model > svg text { font-size: 10px; }
+  .ml-model .ml-info strong { max-width: 35%; }
+}

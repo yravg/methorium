@@ -6,10 +6,12 @@
 //! output on the golden cases written by `tests/golden.test.ts` (ADR 0010).
 
 pub mod bake;
+pub mod cad;
 pub mod compile;
 pub mod evaluate;
 pub mod fmt;
 pub mod geometry;
+mod linked;
 pub mod pacing;
 pub mod schema;
 pub mod timeline;
@@ -17,5 +19,6 @@ pub mod voiceover;
 
 pub use compile::{CompileOptions, CompileResult, compile};
 pub use evaluate::{SceneState, evaluate, procedure_minutes_at};
+pub use linked::compile_linked;
 pub use schema::{Procedure, parse_procedure};
 pub use timeline::{Finding, Severity, Timeline};

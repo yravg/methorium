@@ -9,7 +9,13 @@
   </head>
   <body>
     <div id="app">
-      <header>
+      <header id="workspace-head">
+        <div class="lab-brand"><svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 9L16 2l14 7v14l-14 7-14-7z" fill="#007565"/><path d="M7 22V10l9 5 9-5v12m-9-7v11" stroke="white" stroke-width="2.2" stroke-linejoin="round"/></svg>Methorium</div>
+        <nav aria-label="Engineering stages"><button id="stage-cad"><b>1</b> CAD <span>&amp; drafting</span></button><button id="stage-sim"><b>2</b> Simulation</button><button id="stage-procedure"><b>3</b> Procedure</button></nav>
+        <div id="team-tools"></div>
+      </header>
+      <section id="design-lab" aria-label="Engineering workspace" hidden></section>
+      <div id="procedure-info">
         <div>
           <h1 id="title">Methorium</h1>
           <p id="subtitle" class="muted"></p>
@@ -17,11 +23,12 @@
         <label class="style-control">Style
           <select id="style"></select>
         </label>
-      </header>
-      <main>
+      <label class="style-control" id="overlay-control" hidden>Overlay <select id="field-mode"><option value="off">None</option><option value="stress">Axial stress</option><option value="forces">Sling forces</option><option value="plan">Deck &amp; DXF</option><option id="field-fea" value="fea">FEA · static axial</option></select></label>
+      </div>
+      <main id="procedure-main">
         <div id="stage">
           <canvas id="canvas"></canvas>
-          <div id="labels"></div>
+          <div id="field-key" hidden></div><div id="labels"></div>
           <div id="caption" aria-live="polite" hidden></div>
           <div id="hud" aria-label="Engineering telemetry" hidden></div>
           <div id="viewer-error" role="alert" hidden>
@@ -43,7 +50,7 @@
           <p id="assumed" class="muted"></p>
         </aside>
       </main>
-      <footer aria-label="Playback transport">
+      <footer id="transport" aria-label="Playback transport">
         <div class="transport-controls">
           <button id="prev-step" type="button" title="Previous step ([ or PageUp)" aria-label="Previous step">Prev</button>
           <button id="play" type="button" aria-pressed="false" title="Play or pause (Space or K)">Play</button>

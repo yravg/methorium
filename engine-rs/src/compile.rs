@@ -503,6 +503,13 @@ impl<'a> Ctx<'a> {
 }
 
 pub fn compile(p: &Procedure, cfg: &Thresholds, options: &CompileOptions) -> CompileResult {
+    if p.cad_manifest.is_some() || p.sim_manifest.is_some() {
+        return crate::linked::blocked(
+            p,
+            "manifest-unresolved",
+            "Resolve the declared manifests with compileLinked before playback.",
+        );
+    }
     let mut ctx = Ctx {
         p,
         tracks: IndexMap::new(),

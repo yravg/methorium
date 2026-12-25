@@ -8,3 +8,4 @@ export * from "./units";
 export * from "./easing";
 export * from "./pacing";
 export * from "./voiceover";
+export { compileLinked } from "./linked";

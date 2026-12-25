@@ -1,3 +1,4 @@
+import type { Recipe } from '../../packages/cad-core';
 import * as THREE from "three";
 import type { CargoBargeActor, CraneVesselActor, JacketActor, Timeline } from "../core";
 import { planDirection } from "../core";
@@ -124,7 +125,7 @@ export function buildBarge(a: CargoBargeActor, style: Style, m: Materials): THRE
 }
 
 /** 4-leg battered jacket with X bracing and mudmats. Origin at the centre of the base. */
-export function buildJacket(a: JacketActor, style: Style, m: Materials): THREE.Group {
+export function buildJacket(a: JacketActor, style: Style, m: Materials, geometry?: Recipe): THREE.Group {
   const g = new THREE.Group();
   const { height: H, topBay, baseBay, levels, legDiameter: D, mudmat } = a.params;
   const corner = (y: number, i: number) => {
@@ -138,21 +139,21 @@ export function buildJacket(a: JacketActor, style: Style, m: Materials): THREE.G
   for (let i = 0; i < 4; i++) g.add(strut(m, style.palette.steel, corner(0, i), corner(H, i), D));
   const ys = Array.from({ length: levels }, (_, k) => (H * k) / (levels - 1));
   for (const y of ys) {
-    for (let i = 0; i < 4; i++) g.add(strut(m, style.palette.steel, corner(y, i), corner(y, (i + 1) % 4), D * 0.55));
+    for (let i = 0; i < 4; i++) g.add(strut(m, style.palette.steel, corner(y, i), corner(y, (i + 1) % 4), geometry?.braceDiameter ?? D * 0.55));
   }
   for (let k = 0; k < ys.length - 1; k++) {
     const y0 = ys[k]!;
     const y1 = ys[k + 1]!;
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
-      g.add(strut(m, style.palette.steel, corner(y0, i), corner(y1, j), D * 0.45));
-      g.add(strut(m, style.palette.steel, corner(y0, j), corner(y1, i), D * 0.45));
+      g.add(strut(m, style.palette.steel, corner(y0, i), corner(y1, j), geometry?.braceDiameter ?? D * 0.45));
+      g.add(strut(m, style.palette.steel, corner(y0, j), corner(y1, i), geometry?.braceDiameter ?? D * 0.45));
     }
   }
   for (let i = 0; i < 4; i++) {
     const c = corner(0, i);
-    const mm = box(m, style.palette.mudmat, mudmat, 0.8, mudmat);
-    mm.position.set(c.x, 0.4, c.z);
+    const mm = box(m, style.palette.mudmat, mudmat, geometry?.matThickness ?? 0.8, mudmat);
+    mm.position.set(c.x, (geometry?.matThickness ?? 0.8)/2, c.z);
     g.add(mm);
     const lp = box(m, style.palette.accent, 1.2, 1.6, 1.2);
     lp.position.copy(corner(H, i)).setY(H + 0.8);

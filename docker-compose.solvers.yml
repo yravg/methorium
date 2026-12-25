@@ -1,0 +1,17 @@
+# Only mount a dedicated scratch directory with a copy of the generated cad.json.
+x-worker: &worker
+  working_dir: /work
+  volumes:
+    - ${METHORIUM_WORK:-./renders/solvers}:/work
+  network_mode: none
+  mem_limit: 1g
+  pids_limit: 192
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+services:
+  fea:
+    <<: *worker
+    build: ./services/solvers/fea
+  flow:
+    <<: *worker
+    build: ./services/solvers/flow

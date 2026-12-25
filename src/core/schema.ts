@@ -159,6 +159,8 @@ export const Procedure = z
     title: z.string().min(1),
     fictional: z.literal(true).describe("Samples in this repo must be fictional"),
     units: z.object({ length: z.literal("m"), mass: z.literal("t"), time: z.literal("min") }).strict(),
+    cadManifest: z.string().regex(/^cad\/[a-z][a-z0-9-]*\/manifest\.json$/).optional(),
+    simManifest: z.string().regex(/^sim\/[a-z][a-z0-9-]*\/manifest\.json$/).optional(),
     site: Site,
     pace: z.number().positive().describe("Default screen seconds per procedure minute"),
     actors: z.record(id, Actor),

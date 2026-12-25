@@ -1,3 +1,4 @@
+import type { Recipe } from '../../packages/cad-core';
 import * as THREE from "three";
 import type { SceneState, Timeline } from "../core";
 import { evaluate } from "../core";
@@ -15,7 +16,7 @@ export interface SceneView {
 
 const ENV_EXTENT = 400;
 
-export function createSceneView(tl: Timeline, style: Style): SceneView {
+export function createSceneView(tl: Timeline, style: Style, geometry?: Recipe): SceneView {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(style.palette.background);
   const m = createMaterials(style);
@@ -43,7 +44,7 @@ export function createSceneView(tl: Timeline, style: Style): SceneView {
       barges[id] = buildBarge(a, style, m);
       scene.add(barges[id]);
     } else if (a.asset === "structure.jacket") {
-      loads[id] = buildJacket(a, style, m);
+      loads[id] = buildJacket(a, style, m, geometry);
       scene.add(loads[id]);
     } else if (a.asset === "rigging.sling-4") {
       const geo = new THREE.BufferGeometry();
