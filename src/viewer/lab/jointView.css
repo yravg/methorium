@@ -1,0 +1,98 @@
+.joint-view {
+  position: absolute; inset: 0; overflow: hidden; isolation: isolate; container-type: inline-size;
+  display: flex; flex-direction: column; color: #17313e; user-select: none;
+  font: 12px/1.35 system-ui, sans-serif; --jv-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: radial-gradient(ellipse at 50% 39%, #fff, #f5f8fa 74%, #ecf2f5);
+}
+.joint-view [hidden] { display: none !important; }
+.joint-view .jv-tools, .joint-view .jv-tools > div, .joint-view .jv-key, .joint-view .jv-info {
+  display: flex; align-items: center; justify-content: center;
+}
+.joint-view .jv-tools { flex-wrap: wrap; gap: 6px 12px; padding: 10px 4px 0; }
+.joint-view .jv-tools > div {
+  padding: 2px; gap: 1px; border: 1px solid #cedce2; background: #fff; border-radius: 9px;
+  box-shadow: 0 1px 3px #112c3910;
+}
+.joint-view button {
+  appearance: none; cursor: pointer; font: 560 12px/1 system-ui, sans-serif;
+  white-space: nowrap; margin: 0; padding: 0 11px; background: transparent; border: none;
+  color: #36505d; border-radius: 6px; min-height: 32px; min-width: 32px; touch-action: manipulation;
+}
+.joint-view button[aria-label] { font-size: 17px; font-weight: 450; }
+.joint-view button:hover:not(:disabled) { background: #eaf3f4; color: #13313f; }
+.joint-view button[aria-pressed=true], .joint-view button[aria-pressed=true]:hover:not(:disabled) {
+  color: #fff; background: #006f62;
+}
+.joint-view button:disabled { opacity: .45; cursor: default; }
+.joint-view :focus-visible { outline: 2px solid #008275; outline-offset: -2px; }
+.joint-view .jv-stage {
+  flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none;
+}
+.joint-view .jv-stage > * { position: absolute; pointer-events: none; }
+.joint-view canvas { display: block; inset: 0; width: 100%; height: 100%; }
+.joint-view .jv-stage:active { cursor: grabbing; }
+.joint-view .jv-software::before {
+  position: absolute; top: 8px; left: 10px; font: 11px var(--jv-mono); color: #516777;
+  content: 'CPU view';
+}
+.joint-view .jv-axes {
+  width: 72px; height: 72px; bottom: 6px; left: 8px; color: #59747f; stroke-width: 1.4;
+  text-anchor: middle; dominant-baseline: central; font: 660 13px var(--jv-mono);
+  background: #ffffffc4; border-radius: 50%;
+}
+.joint-view .jv-scale {
+  bottom: 15px; right: 16px; font: 11px/1.7 var(--jv-mono); color: #334e5c; text-align: center;
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff; white-space: nowrap; display: flex; flex-direction: column; align-items: center;
+}
+.joint-view .jv-scale::after { content: ''; height: 4px; border: 1.5px solid; border-top: 0; width: 100%; }
+.joint-view .jv-pin {
+  width: 14px; height: 14px; transform: translate(-50%,-50%); border: 3px solid #fff;
+  box-shadow: 0 0 0 1.5px #132430, 0 1px 5px #07182480; border-radius: 50%; background: #152f40;
+}
+.joint-view .jv-key { gap: 8px; padding: 4px 10px 8px; background: #f8fafbee; border-top: 1px solid #dce5eb; }
+.joint-view .jv-title { font-weight: 620; margin-right: 6px; }
+.joint-view .jv-key button { font: 12px/1.5 var(--jv-mono); text-align: left; color: #516877; padding: 2px 6px; }
+.joint-view .jv-key b { display: block; color: #172f3e; font-size: 13px; }
+.joint-view .jv-key [data-jv=min] { text-align: right; }
+.joint-view .jv-range { flex: 1 1 0; max-width: 550px; font: 12px/1.2 var(--jv-mono); color: #3d5664; }
+.joint-view .jv-range div { height: 10px; border-radius: 3px; margin: 5px 0; }
+.joint-view .jv-range span { display: flex; justify-content: center; }
+.joint-view .jv-range i { text-align: center; width: 25%; font-style: normal; position: relative; }
+.joint-view .jv-range i::before { content: ''; position: absolute; top: -9px; left: 50%; height: 5px; border-left: 1px solid #284355; }
+.joint-view .jv-info {
+  flex-wrap: wrap; gap: 3px 14px; padding: 5px 8px; box-sizing: border-box; min-height: 36px; align-content: center;
+  color: #47616e; background: #fff; border-top: 1px solid #dbe4e8; font: 12px/1.4 var(--jv-mono);
+  text-align: center; user-select: text;
+}
+.joint-view .jv-info b { color: #00695e; }
+.joint-view .jv-info span:only-of-type { font-family: system-ui, sans-serif; }
+@container (max-width: 765px) {
+  .joint-view .jv-tools { gap: 4px; padding-top: 6px; }
+  .joint-view button { padding: 0 7px; }
+  .joint-view .jv-info { font-size: 11px; min-height: 46px; gap: 1px 6px; }
+}
+@container (max-width: 555px) {
+  .joint-view .jv-key { flex-wrap: wrap; gap: 0 3px; padding: 4px 5px; }
+  .joint-view .jv-title { width: 100%; text-align: center; margin: 0; font-size: 11px; }
+  .joint-view .jv-range { font-size: 11px; }
+  .joint-view .jv-range i:nth-child(odd) { display: none; }
+  .joint-view .jv-range i { width: 100%; }
+  .joint-view .jv-key button, .joint-view .jv-key b { font-size: 11px; }
+  .joint-view .jv-axes { width: 55px; height: 55px; left: 3px; }
+  .joint-view .jv-info { min-height: 57px; }
+}
+@container (max-width: 375px) {
+  .joint-view .jv-tools button { font-size: 11px; padding: 0 4px; }
+  .joint-view .jv-tools button[aria-label] { font-size: 16px; }
+  .joint-view .jv-info { font-size: 11px; }
+}
+.joint-view .jv-pin.jv-behind {
+  border-style: dashed; color: #1b3242; font: 600 11px/1 var(--jv-mono); text-indent: 16px;
+  text-shadow: 1px 1px #fff, -1px 1px #fff, 1px -1px #fff, -1px -1px #fff;
+}
+.joint-view .jv-range div { position: relative; }
+.joint-view .jv-range em {
+  position: absolute; transform: translateX(-50%); width: 4px; border-radius: 2px; background: #fff;
+  top: -3px; height: 16px; box-shadow: 0 0 0 1px #193749;
+}
+.joint-view .jv-info b:first-letter { text-transform: uppercase; }
