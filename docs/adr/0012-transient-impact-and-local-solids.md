@@ -39,3 +39,5 @@ npm run sim:physics -- --case offshore --speed 2.4 --no-build
 ```
 
 A fresh study directory is printed. Keep the native mesh, logs, pressure/phase fields, CCX decks and reaction files there. Only `recipe.json` is supplied initially to each isolated job. Runs are serial, network disabled, 1 GiB container limit. Expect roughly 475 MiB for the baseline suite. `--study` computes three levels, `--level` selects the displayed level (default medium). To repack without recomputing, use `npm run sim:physics -- --study --level fine --collect renders/physics/<job>`. Use the original recipe as the positional argument for an edited study. Respect geometry bounds in each solver README. Run `npm test`, `npm run build`, then `npm run test:physics` to check the imports and interaction paths. Deterministic replay on the tested host does not imply cross-platform bitwise identity or physical accuracy.
+
+For the silent private host, use `npm run build:private`. This keeps the same CSP, disables runtime code generation in the validator and skips the request for the absent narration manifest. The regular build still discovers optional voice-over files.

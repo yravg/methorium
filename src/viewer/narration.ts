@@ -6,6 +6,8 @@ import { parseVoiceOver, type TimedNarration, type VoiceOverManifest } from "../
  */
 export async function loadVoiceOver(procedureId: string): Promise<{ manifest?: VoiceOverManifest; base: string; note: string }> {
   const base = `./vo/${procedureId}/`;
+  // The private distribution deliberately ships without narration assets.
+  if (import.meta.env.MODE === "private") return { base, note: "No voice-over rendered" };
   try {
     const res = await fetch(`${base}manifest.json`, { cache: "no-cache" });
     if (!res.ok) return { base, note: "No voice-over rendered" };

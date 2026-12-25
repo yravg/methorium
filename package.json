@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build:private": "tsc --noEmit -p tsconfig.json && vite build --mode private",
     "preview": "vite preview",
     "screenshot": "node scripts/screenshot.mjs",
     "voiceover": "node scripts/voiceover.mjs",

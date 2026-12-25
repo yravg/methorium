@@ -1,3 +1,4 @@
+import "./validation";
 import { sampleFields, type External } from "./lab/solvers";
 import { mountWorkspace } from "./lab/workspace";
 import { linkProcedure, readDesign, type Design, type Stage } from "./lab/design";

@@ -6,7 +6,17 @@ const out = process.env.OUT_DIR ?? "renders/physics-ui";
 mkdirSync(out, { recursive: true });
 const server = process.env.UI_URL
   ? null
-  : await preview({ preview: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
+  : await preview({
+      preview: {
+        host: "127.0.0.1",
+        port: 0,
+        headers: {
+          "Content-Security-Policy":
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        },
+      },
+      logLevel: "error",
+    });
 const base = process.env.UI_URL ?? `http://127.0.0.1:${server.httpServer.address().port}/`;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
