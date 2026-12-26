@@ -381,9 +381,9 @@
       "id": "C048",
       "status": "Research",
       "name": "Native model recovery and 3D projection",
-      "revision": "b925439",
+      "revision": "eea38f3",
       "evidence": "scripts/engineering/native_frame.py",
-      "limit": "Metric structural deck subset and editable DXF review sheets. No member offsets, native print qualification or physical validation."
+      "limit": "Metric global offsets, segmented circular tubes, faceted shells and subset inertia. Local offsets and named sections remain unsupported. No native print qualification or physical validation."
     },
     {
       "id": "C049",

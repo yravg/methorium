@@ -1,7 +1,7 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, start with the private batch replay below. Next validate member offset coordinate systems and document-specific load frames on fictional fixtures. Keep the native inputs and independent workbook comparison separate from historical evidence. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
+> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, start with the private batch replay below. Next add named section and orientation fixtures for cones, wide flanges and angles. Validate against independently prepared geometry before scoring new cases. Keep the native inputs and independent workbook comparison separate from historical evidence. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
 
 ## Status on 26 December 2026
 
@@ -13,6 +13,7 @@
 | Supervised run 001 and package replay | Done for review | `629bb9c` adds the local verifier. The private delivery and synced copy reproduced the same metrics and file checks. See `verify/drive-report.log` and `verify/receipts.json` under the private run. Python 27/27, app tests 289/289 and production build passed. |
 | Run 002 local template inference | Done for review | `e48fed7` checks model hashes and compares the exact generated page strings. Exported adapter replay, private package verification and synced copy verification passed. Python 30/30, app tests 289/289 and production build passed. |
 | Historical models and native geometry | Part open | Run 002 remains without an independent acceptance benchmark. Run 003 tested a different withheld target. The assembly choice, native drawing portability, original solver decks and engineering sign-off remain open. |
+| Global offsets and batch 041–060 | Part open | `eea38f3` adds global offset handling, segment binding, tube shells and inertia. See the private replay below. Earlier member counts omitted offset members. All designs are disclosed. No operational release. |
 | Review engines and batch 021–040 | Part open | `b925439` adds metric joint and tube readers, DXF review sheets, signed component moments, linked calculation books and same-revision collision rejection. Public CLI and synthetic tests passed. Native printing, independent load validation and app integration are open. |
 | Native identity and batch review | Part open | `b3f9ba6` adds a standalone identity filter and fictional regression tests. The private benchmark used it after prediction freeze. Integrating it into source selection remains open. |
 | Run 004 adapter experiment | Part open | The local cycle uses the layout validator at `8b2f897`. Initial labels failed the layout parser. A second training cycle increased the weight of the historical layout family. Independent-family testing, real solver equivalence and technical acceptance remain open. See local evidence below. |
@@ -21,6 +22,34 @@
 | Capability tracking and workflow proposals | Done for the inspected revisions | `8b2f897` adds 52 records, 25 local ticket drafts, an engine assessment and a portable skill. 47 engineering tests, 6 skill tests and 289 app tests passed. The production build passed with the existing chunk warning. No external tickets were opened. |
 | Private title models | Part open | Reload results under `types/` and `pilot/`. Use the linear baseline for suggestions. The routing adapter gave different predictions immediately after training and after reload. Two reloads agreed. No deployment. |
 | Autonomous execution, UI, review decisions and promotion | Open | [Design proposal](../design/engineering-factory.md) at `6edbfb6`. The separate template adapter uses annotated historical examples. The viewer has no model integration or automated release path. |
+
+## Local batch replay for 041–060
+
+Restore Run-041-060.zip from the private Engineering Factory folder prefixed 041-060 if the local archive is missing. Keep all originals, output hashes, private reports, scores and adapters outside Git. The owner’s local verify/cloud.json lists Drive identifiers. Review.html is offline. Read README.txt in a new extraction. The sealed parser predates the supplemental shell writer. Use the topic checkout for the current CLI.
+
+```sh
+root="$HOME/.local/share/methorium/engineering/runs"
+py="$HOME/.unsloth/studio/unsloth_studio/bin/python"
+scratch="$(mktemp -d)"
+unzip -q "$root/041-060/Run-041-060.zip" -d "$scratch"
+(cd "$scratch" && "$py" verify_bundle.py)
+# Optional model replay with other inference services parked
+(cd "$scratch" && ln -s "$root/004-r00/base" base && mkdir -p verify/replay &&
+ "$py" replay.py training/adapter && "$py" verify_bundle.py --replay)
+```
+
+The continuation finished. No unattended training service is active. A checkpoint reload reproduced the model records. A clean extraction passed the bundle verifier. The adapter and A3 prompt changed together. Templates use other disclosed drawings, with each target excluded from its own donor set. Model labels, deterministic transfer and exact pages are distinct measures. The original comparison failed full reproduction. The native conversion raised handle and block warnings. Rounded polyline comparisons differed. Direct coordinate checks are in verify/precision.json. The browser check decoded all pairs and exercised the calculation and inertia tables. No certified CAD print or field use.
+
+### New engine commands
+
+Use a fresh output path and a reviewed metric deck. Shell generation requires NumPy and ezdxf. The inertia command uses the Python standard library.
+
+```sh
+python3 scripts/engineering/review_engines.py shells "$DECK" "$NEW_DXF"
+python3 scripts/engineering/review_engines.py inertia "$DECK" "$NEW_JSON"
+```
+
+The prior reader matched only a space after MEMBER. Metric global offset cards use a 1 there. Recompute any earlier results before reuse. Local axes fail closed. Tests exercise missing and orphan offsets, compact exponents, segment closure, uniform tubes and the parallel axis theorem. Partial material results are additive and omit unknown sections, trimming and attachments. Physical basis and axis assumptions remain unverified. Next test named profiles, then validate actual rigging and marine load histories against independent engineering evidence. Do not promote the adapter from this regression alone.
 
 ## Local batch replay for 021–040
 
@@ -49,7 +78,7 @@ python3 scripts/engineering/review_engines.py mass "$COMPONENT_JSON" "$NEW_XLSX"
 python3 -m unittest discover -s scripts/engineering
 ```
 
-The frame path reads one metric MN deck, returns millimetre model space and three fitted, unscaled paper views. Section boundaries default to linework for unknown or variable diameters. The batch adds experimental drawing templates and DWG conversions with parser warnings. Use the original DXF for inspection. Member offsets, stage kinematics and solids remain unverified. The mass input has rows with row number, name, sheet, gross tonnes, xyz metres and label (BOTH, LIFT_ONLY or SKIP), required row numbers and signs keyed by lift and upend, each +1 or -1 for XY. Z remains unchanged. Recompute after clearing formula caches. Do not rely on stale previews. CLI formula cells were compared to independently recalculated files. A missing source remained on hold.
+The frame path reads one metric MN deck, returns millimetre model space and three fitted, unscaled paper views. Section boundaries default to linework for unknown or variable diameters. The batch adds experimental drawing templates and DWG conversions with parser warnings. Use the original DXF for inspection. That batch omitted offset members. Stage kinematics and solids remain unverified. The mass input has rows with row number, name, sheet, gross tonnes, xyz metres and label (BOTH, LIFT_ONLY or SKIP), required row numbers and signs keyed by lift and upend, each +1 or -1 for XY. Z remains unchanged. Recompute after clearing formula caches. Do not rely on stale previews. CLI formula cells were compared to independently recalculated files. A missing source remained on hold.
 
 Next validate offsets, orientation, cross-section segmentation and case-specific inclusions with reviewed fixtures. Confirm source identity against register and cover before accepting a filename. Keep the prior-only control and require independent engineering review of any marine analysis. No native host print, project sign-off or full simulation demonstrated.
 

@@ -30,3 +30,5 @@ Automate preparation and negative tests. A specialist must validate the underlyi
 ## Evidence on the topic branch
 
 At `b925439` difficulty is 9.0/10 given the source and validation requirements. The metric structural deck reader produces three DXF views. Plot environment restoration and engineering annotation remain open. See the engineering library handoff for tests. UI acceptance remains open.
+
+At `eea38f3`, global offset members and segmented tubes are included in the CAD reader. The review CLI exports a separate shell drawing. The private comparison checks border-relative placement as well as sizes. Named sections, native host printing and stage-specific content remain open. Difficulty stays at 9.0/10 due to the need for object, rendering and source verification.
