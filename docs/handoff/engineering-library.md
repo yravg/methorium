@@ -1,7 +1,7 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on branch `codex/engineering-library`. Read `AGENTS.md`, this handoff and `docs/design/engineering-factory.md`. Verify the run 002 package and replay the local adapter as described below. Check the current register, new native sources and the open input list before creating a separate revision. Keep unseen targets out of training. Separate template text, historical page retrieval, numerical checks and original engineering. Preserve both frozen runs and the UI worktree. No automated issue. Keep operational data and model files outside Git. Run `python3 -m unittest discover -s scripts/engineering`, `npm test` and `npm run build`. Inspect the staged files before pushing the topic branch.
+> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, use the local Run 003 replay below. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
 
 ## Status on 26 December 2026
 
@@ -12,7 +12,10 @@
 | Private Drive snapshot and transfers | Done for the selected wave | The one-off copy and extraction job finished, all selected paths returned Drive IDs and the refreshed master matched the remote checksum. See `transfer-status.json` and `finish-wave.log`. Per-file cloud verification of the wider collection remains open. |
 | Supervised run 001 and package replay | Done for review | `629bb9c` adds the local verifier. The private delivery and synced copy reproduced the same metrics and file checks. See `verify/drive-report.log` and `verify/receipts.json` under the private run. Python 27/27, app tests 289/289 and production build passed. |
 | Run 002 local template inference | Done for review | `e48fed7` checks model hashes and compares the exact generated page strings. Exported adapter replay, private package verification and synced copy verification passed. Python 30/30, app tests 289/289 and production build passed. |
-| Original geometry, numerical analysis and acceptance | Open | No independent current benchmark was available for the requested target. The private record lists evidence gaps. Reproducing historical pages or template text cannot establish design correctness. |
+| Historical models and native geometry | Part open | Run 002 remains without an independent acceptance benchmark. Run 003 tested a different withheld target. The assembly choice, native drawing portability, original solver decks and engineering sign-off remain open. |
+| Run 003 private comparison | Done for the recorded scope | `8b2f897` verifies partition and raster evidence, attachment metadata and ordered layout records. Frozen inputs and private metrics stay in the run directory. See the replays below. |
+| Model transfer and deterministic controls | Part open | `8b2f897` includes the evaluation helpers. The private model archive replayed in a clean directory with the owner's base weights. Predictions can repeat while disagreeing with the target. A control tied the structured layout task. Independent-family validation and any deployment remain open. |
+| Capability tracking and workflow proposals | Done for the inspected revisions | `8b2f897` adds 52 records, 25 local ticket drafts, an engine assessment and a portable skill. 47 engineering tests, 6 skill tests and 289 app tests passed. The production build passed with the existing chunk warning. No external tickets were opened. |
 | Private title models | Part open | Reload results under `types/` and `pilot/`. Use the linear baseline for suggestions. The routing adapter gave different predictions immediately after training and after reload. Two reloads agreed. No deployment. |
 | Autonomous execution, UI, review decisions and promotion | Open | [Design proposal](../design/engineering-factory.md) at `6edbfb6`. The separate template adapter uses annotated historical examples. The viewer has no model integration or automated release path. |
 
@@ -22,6 +25,8 @@ From the checkout, use Python 3.9+ with SQLite FTS5. The synthetic tests use the
 
 ```sh
 python3 -m unittest discover -s scripts/engineering
+python3 -m unittest discover -s skills/methorium/scripts
+python3 skills/methorium/scripts/catalog.py check
 npm test
 npm run build
 ```
@@ -41,6 +46,37 @@ python3 "$S/history.py" "$V" --record "$V/output/Run previews.jsonl" | diff - "$
 ```
 
 The last command performs an idempotent replay into `review-history.sqlite`. For a single input, `python3 scripts/engineering/run.py /absolute/path/to/request.json` accepts an object with `item`, `references` and `conflict`. See `test_run.py` for fictional fields. A hold records missing or contradictory evidence. Review readiness never grants issue authority.
+
+### Run 003 private review and replay
+
+Under the owner directory above, open `runs/003-r00/out/Run-003-Review.html` in an offline browser. It contains issued and predicted content. The benchmark workbook next to it separates prediction, template and arithmetic. Keep both private. The cloud copy is in the owner's Engineering Factory folder for Run 003. Its evidence subfolder holds these archives.
+
+- `Run-003-Evidence.zip` contains the private helper sources, environment versions, manifests, extraction index and hashes. Restore in a new private directory. The exact local base model files are required separately.
+- `Run-003-Source-index.csv` locates project files by ID, parent and member checksum. Recover permitted originals from their private source links. Use `Upstream-native.zip` and `Prior-runs-native.zip` for earlier inputs. Keep `Held-out-issued.zip` and `Run-003C-issued.zip` in a separate evaluation area. Retain the originals and verify their hashes before opening. These archives include active file formats. Do not run macros or resolve external links automatically.
+- `Run-003-FROZEN.json`, `Run-003B-Weights-frozen.json` and `Run-003C-Layout-frozen.json` lock different tests. Use the corresponding comparison files. The drawing count in the first test was supplied. The layout follow-up predicted a stop marker. It used one prior template with repeated labels. The follow-up drawing study is an empty layout compiled after scoring. No new geometry is implied.
+- The optional local skill points to this worktree's `skills/methorium`. Its catalogue checks the recorded Git objects, including two separate feature revisions. A shallow clone can lack those objects. Fetch the relevant history or report the missing evidence. Only the recorded source was inspected on other branches. Their tests and production integration were not certified here.
+
+For replay, use the pinned private base and the same Apple Silicon environment. The commands below create a new local directory and start local inference. Run them when memory is available. They do not start a model server or retrain a model.
+
+```sh
+export V="$HOME/.local/share/methorium/engineering"
+T="$V/runs/003-r00"
+PY="$HOME/.unsloth/studio/unsloth_studio/bin/python"
+A=$(mktemp -d "$T/replay.XXXXXXXX")
+unzip -q "$T/private/Run-003-Local-adapters.zip" -d "$A"
+(
+  set -e
+  cd "$A"
+  export HF_HUB_OFFLINE=1 PYTHONPATH=""
+  "$PY" model_replay.py blind/[A-Z]*.json --base "$V/base"
+  "$PY" weight2.py new-mass.json
+  cmp new-mass.json post/newtest/candidate.json
+  "$PY" replay_layout.py new-layout.json
+  cmp new-layout.json post/layout/prediction.json
+)
+```
+
+A successful replay proves the stored predictions can be repeated. Compare engineering coverage and ordered plots separately. The next benchmark requires a new, unrelated family with a checked configuration, design basis, solver inputs, plot resources, output set and agreed reviewer. A new identifier alone does not make a result independent.
 
 ### Run 002 model replay
 
@@ -81,6 +117,14 @@ Start with the workbook, the source index and the review PDFs. The source index 
 To restore the source index, retrieve the private workbooks from the paths and digests in `output/Register sources.csv`. Recreate the layout with `config.py` and `sources.json` in the private directory. Verify the sheet mappings, including status and revision columns, against each new workbook. Copy `books/`, `layouts.json` and a SQLite backup of `survey.sqlite` to a **new private directory**. Run `python3 "$S/library.py" /absolute/path/to/new-directory` using Python with openpyxl. This replaces that directory's generated index and CSV. Never rebuild over the frozen snapshot. The local model environment is at `~/.unsloth/studio/unsloth_studio/bin/python`. The private `training_scope.py`, `type_model.py`, `pilot.py`, `replay_types.py` and `replay.py` describe filtering, training and evaluation. Use the active versions and avoid superseded runs.
 
 ## Next work
+
+**Product.** Follow the [specification](../engineering/spec.md), [proposed relationships](../engineering/domain.md) and [engine assessment](../engineering/engine.md). Build ticket 01 first in a separate implementation checkout. Join the UI session's work only after confirming its current revision. Use automode on reversible changes and tests. A specialist must own applicability and acceptance. Five scored contributions per ticket are validated against the rated difficulty.
+
+**Spec coverage.** The local proposals cover the first register-to-review path, factory controls and expansion to other disciplines. The first integrated workflow has not been built. Ticket numbers are independent of permanent screen numbers.
+
+**Standards check.** The feature work adds offline benchmark helpers and documentation. No change to Procedure semantics, renderers, viewer or engine parity. The design keeps the editable Procedure separate from benchmark records. The independent presentation and specialist review boundaries remain open.
+
+**Engineering evidence.**
 
 1. Resolve the open evidence list in the run 002 workbook. Obtain the current native geometry, engineering model, unrounded calculation tables and independent target files before scoring original work. Record a source, revision, location and independent reviewer for each resolution in a new copy. Leave absent measurements empty. Reconcile the earlier inventory, survey and transfer holds separately.
 2. Work from `output/Review first.csv` and `output/Read first.md`. Resolve duplicate identities with document control. Review a complete Procedure, its native drawing, the corresponding issued PDF and the current basis. Check title blocks, attachments, units, external references and applicability independently. Keep a new snapshot separate. Do not infer a drawing revision from file dates, a page token or a register status.
