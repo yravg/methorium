@@ -432,6 +432,14 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/coupled.py",
       "limit": "Ideal tension-only links, prescribed anchors and empirical wetting only. No verified trajectories, crane charts, compartment model or load qualification."
+    },
+    {
+      "id": "C055",
+      "status": "Research",
+      "name": "Validate structured draft title, extent and annotation proposals",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/cad_record.py",
+      "limit": "First sheet in the eleven-sheet A3 study only. A valid record does not establish the correct sequence, sheet family, revision authority or engineering adequacy."
     }
   ],
   "proposals": [
