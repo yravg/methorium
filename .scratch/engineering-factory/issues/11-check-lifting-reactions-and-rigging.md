@@ -26,3 +26,7 @@ As a lifting engineer, I want to review lift points, hook geometry, sling topolo
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. No operational release. Require competent review, confirmed constraints, chart basis, component data and factors.
+
+## Research evidence
+
+C054 tests planar moments, equal and opposite reactions, link slackness, wetting bounds and asymmetric projections. Keep signs and frame metadata explicit. Check aligned dimension values after native conversion, including a vertical extent and a rotated nested insert. A converted drawing with a zeroed dimension must fail review. No simulated pose may populate an approved stage history.

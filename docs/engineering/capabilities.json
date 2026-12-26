@@ -424,6 +424,14 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/marine_motion.py",
       "limit": "Prescribed hinge, centreline immersion and linear damping only. No verified flooding, crane coupling, hydrodynamic or structural qualification."
+    },
+    {
+      "id": "C054",
+      "status": "Research",
+      "name": "Project world landmarks and compute planar sling reactions",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/coupled.py",
+      "limit": "Ideal tension-only links, prescribed anchors and empirical wetting only. No verified trajectories, crane charts, compartment model or load qualification."
     }
   ],
   "proposals": [
