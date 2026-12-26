@@ -26,3 +26,7 @@ As a CAD lead, I want to validate layouts, units, Xrefs, fonts, SHX files, block
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Block a parity claim on substitutions or unsupported entities. Preserve the native original untouched.
+
+## Evidence on the topic branch
+
+At `b925439` difficulty is 9.0/10 given the source and validation requirements. The metric structural deck reader produces three DXF views. Plot environment restoration and engineering annotation remain open. See the engineering library handoff for tests. UI acceptance remains open.

@@ -381,17 +381,17 @@
       "id": "C048",
       "status": "Research",
       "name": "Native model recovery and 3D projection",
-      "revision": "HEAD",
-      "evidence": "docs/handoff/engineering-library.md",
-      "limit": "Private isolated experiment. A modified importer and selected groups are not a native CAD product."
+      "revision": "b925439",
+      "evidence": "scripts/engineering/native_frame.py",
+      "limit": "Metric structural deck subset and editable DXF review sheets. No member offsets, native print qualification or physical validation."
     },
     {
       "id": "C049",
       "status": "Research",
       "name": "Native weight classification",
-      "revision": "HEAD",
-      "evidence": "docs/handoff/engineering-library.md",
-      "limit": "A private adapter chooses inclusion codes. Deterministic arithmetic and case conventions remain separate."
+      "revision": "b925439",
+      "evidence": "scripts/engineering/mass_properties.py",
+      "limit": "Model selection remains private. Deterministic signed first moments and linked calculation workbooks support review only."
     },
     {
       "id": "C050",

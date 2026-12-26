@@ -59,4 +59,3 @@ def write_book(path, rows, required, signs, digest):
                 divisor = '' if col == 'C' else f'/$C${end+1}'
                 s.write_formula(f'{col}{end+2}', f'={col}{end+1}{divisor}', total, float(expected))
             s.merge_range(f'A{end+4}:H{end+4}', 'Assumed axes and component selection require review. No dynamics or rigging loads.', hold)
-
