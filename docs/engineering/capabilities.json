@@ -1,0 +1,885 @@
+{
+  "version": 1,
+  "inventory": [
+    {
+      "id": "C001",
+      "status": "Baseline",
+      "name": "Procedure authoring and schema",
+      "revision": "3f6b713",
+      "evidence": "src/core/schema.ts",
+      "limit": "Typed Site, Actors, Assets, Actions, units and assumptions for the installed asset set."
+    },
+    {
+      "id": "C002",
+      "status": "Baseline",
+      "name": "Compile, evaluate and replay",
+      "revision": "3f6b713",
+      "evidence": "tests/compile.test.ts",
+      "limit": "Deterministic timeline and validation. The Procedure is the editable source."
+    },
+    {
+      "id": "C003",
+      "status": "Baseline",
+      "name": "Timeline and scene sampling",
+      "revision": "3f6b713",
+      "evidence": "tests/evaluate.test.ts",
+      "limit": "Playback at a time, geometry and state transitions. No engineering solver implied."
+    },
+    {
+      "id": "C004",
+      "status": "Baseline",
+      "name": "Pacing and export findings",
+      "revision": "3f6b713",
+      "evidence": "src/core/pacing/gate.ts",
+      "limit": "Pacing issues can block export. Passing does not approve an operation."
+    },
+    {
+      "id": "C005",
+      "status": "Baseline",
+      "name": "Three.js review and camera",
+      "revision": "3f6b713",
+      "evidence": "src/viewer/main.ts",
+      "limit": "Browser review, playback, camera and visible findings."
+    },
+    {
+      "id": "C006",
+      "status": "Baseline",
+      "name": "Narration and timing",
+      "revision": "3f6b713",
+      "evidence": "tests/voiceover.test.ts",
+      "limit": "External voice manifest and timings. No bundled voice implementation."
+    },
+    {
+      "id": "C007",
+      "status": "Baseline",
+      "name": "Native engine parity",
+      "revision": "3f6b713",
+      "evidence": "engine-rs/Cargo.toml",
+      "limit": "Rust engine and golden cases. Verify against reference before changing behaviour."
+    },
+    {
+      "id": "C008",
+      "status": "Baseline",
+      "name": "Offline film",
+      "revision": "3f6b713",
+      "evidence": "blender/methorium_render.py",
+      "limit": "Baked frames and Blender rendering. Requires a local render environment."
+    },
+    {
+      "id": "C009",
+      "status": "Baseline",
+      "name": "Parametric jacket CAD",
+      "revision": "3f6b713",
+      "evidence": "packages/cad-core/index.ts",
+      "limit": "Recipe, geometry, quantity and DXF generation on the supported model."
+    },
+    {
+      "id": "C010",
+      "status": "Baseline",
+      "name": "Linked CAD, analysis and Procedure",
+      "revision": "3f6b713",
+      "evidence": "tests/linked.test.ts",
+      "limit": "Explicit manifests with limited symmetric lift assumptions."
+    },
+    {
+      "id": "C011",
+      "status": "Baseline",
+      "name": "Sketch and drafting tools",
+      "revision": "3f6b713",
+      "evidence": "tests/lab-draft.test.ts",
+      "limit": "Session-local drawing commands and study extrusion."
+    },
+    {
+      "id": "C012",
+      "status": "Baseline",
+      "name": "Model editor and drawing",
+      "revision": "3f6b713",
+      "evidence": "tests/lab-model.test.ts",
+      "limit": "Browser model operations. Verify native interchange separately."
+    },
+    {
+      "id": "C013",
+      "status": "Baseline",
+      "name": "File exchange and review restore",
+      "revision": "3f6b713",
+      "evidence": "tests/exchange.test.ts",
+      "limit": "Exchange, saved review, GLB view, STEP metadata and separate sketch export."
+    },
+    {
+      "id": "C014",
+      "status": "Baseline",
+      "name": "Deck overlay",
+      "revision": "3f6b713",
+      "evidence": "tests/engineeringOverlay.test.ts",
+      "limit": "Supported DXF linework only."
+    },
+    {
+      "id": "C015",
+      "status": "Baseline",
+      "name": "Engineering lab workspace",
+      "revision": "3f6b713",
+      "evidence": "tests/engineeringLab.test.ts",
+      "limit": "Switching and coordinating CAD, simulation and Procedure."
+    },
+    {
+      "id": "C016",
+      "status": "Baseline",
+      "name": "Analytical screening",
+      "revision": "3f6b713",
+      "evidence": "tests/lab-sim.test.ts",
+      "limit": "Analytical studies and reduced cases with narrow assumptions."
+    },
+    {
+      "id": "C017",
+      "status": "Baseline",
+      "name": "Optional solid modelling",
+      "revision": "3f6b713",
+      "evidence": "docs/adr/0011-upstream-cad-simulation.md",
+      "limit": "Optional native toolchain. Verify its installation before promising solids."
+    },
+    {
+      "id": "C018",
+      "status": "Baseline",
+      "name": "Offline CFD and FEA studies",
+      "revision": "3f6b713",
+      "evidence": "tests/physicsStudy.test.ts",
+      "limit": "Bounded examples and run provenance, independent of full offshore validation."
+    },
+    {
+      "id": "C019",
+      "status": "Baseline",
+      "name": "Wave impact and water entry",
+      "revision": "3f6b713",
+      "evidence": "tests/waveView.test.ts",
+      "limit": "Transient examples and exported data. No full-structure coupling."
+    },
+    {
+      "id": "C020",
+      "status": "Baseline",
+      "name": "Local joint finite element review",
+      "revision": "3f6b713",
+      "evidence": "tests/jointView.test.ts",
+      "limit": "Isolated weld study and field visualizations."
+    },
+    {
+      "id": "C021",
+      "status": "Branch",
+      "name": "Technical procurement and engineering filters",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/scope.py",
+      "limit": "Opt-in engineering scope. Rules require review for unfamiliar documents."
+    },
+    {
+      "id": "C022",
+      "status": "Branch",
+      "name": "Register library and revision lookup",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/library.py",
+      "limit": "Local SQLite indexing, document retrieval and title conflicts."
+    },
+    {
+      "id": "C023",
+      "status": "Branch",
+      "name": "Page evidence and references",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/evidence.py",
+      "limit": "Read-only page references with provenance."
+    },
+    {
+      "id": "C024",
+      "status": "Branch",
+      "name": "Review preparation",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/run.py",
+      "limit": "Previews with inputs and missing evidence. No automated approval."
+    },
+    {
+      "id": "C025",
+      "status": "Branch",
+      "name": "Review history and deduplication",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/history.py",
+      "limit": "Local change records for reviewed inputs."
+    },
+    {
+      "id": "C026",
+      "status": "Branch",
+      "name": "Package verification",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/verify_package.py",
+      "limit": "Review metrics and hash checks. Input authenticity is a separate control."
+    },
+    {
+      "id": "C027",
+      "status": "Branch",
+      "name": "Local adapter replay",
+      "revision": "97aad8a",
+      "evidence": "scripts/engineering/model_replay.py",
+      "limit": "Exact page annotation text only."
+    },
+    {
+      "id": "C028",
+      "status": "Branch",
+      "name": "Raster and family checks",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/blind.py",
+      "limit": "Page-order comparison and exact-duplicate split checks. Near-duplicates need review."
+    },
+    {
+      "id": "C029",
+      "status": "Branch",
+      "name": "Embedded-file triage",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/native_catalog.py",
+      "limit": "Metadata planning only. No auto-approval of candidate attachments."
+    },
+    {
+      "id": "C030",
+      "status": "Branch",
+      "name": "Workspace shell and parts",
+      "revision": "2fdf6e6",
+      "evidence": "src/viewer/lab/wsShell.ts",
+      "limit": "Linked workspace concepts on the integration branch."
+    },
+    {
+      "id": "C031",
+      "status": "Branch",
+      "name": "Workspace edits and selection",
+      "revision": "2fdf6e6",
+      "evidence": "tests/wsEdits.test.ts",
+      "limit": "Inspect persistence before merging."
+    },
+    {
+      "id": "C032",
+      "status": "Branch",
+      "name": "Review and evidence tools",
+      "revision": "2fdf6e6",
+      "evidence": "tests/wsReview.test.ts",
+      "limit": "Branch work. No acceptance authority inferred."
+    },
+    {
+      "id": "C033",
+      "status": "Branch",
+      "name": "Civil tools",
+      "revision": "2fdf6e6",
+      "evidence": "tests/wsCivil.test.ts",
+      "limit": "Branch-specific studies."
+    },
+    {
+      "id": "C034",
+      "status": "Branch",
+      "name": "Agent suggestions and pointer",
+      "revision": "2fdf6e6",
+      "evidence": "tests/wsAgentPointer.test.ts",
+      "limit": "Inspect agent affordances before proposing a second interaction."
+    },
+    {
+      "id": "C035",
+      "status": "Branch",
+      "name": "Study selection",
+      "revision": "2fdf6e6",
+      "evidence": "tests/wsStudy.test.ts",
+      "limit": "Study provenance and stale-state handling require verification."
+    },
+    {
+      "id": "C036",
+      "status": "Branch",
+      "name": "Deliverable packs and office export",
+      "revision": "2fdf6e6",
+      "evidence": "tests/wsPacks.test.ts",
+      "limit": "Editable pack experiments. Test reopened outputs and layout."
+    },
+    {
+      "id": "C037",
+      "status": "Branch",
+      "name": "Equipment and rigging hardware",
+      "revision": "29585bf",
+      "evidence": "tests/rigHardware.test.ts",
+      "limit": "Fictional visual hardware study."
+    },
+    {
+      "id": "C038",
+      "status": "Branch",
+      "name": "Rigging geometry and transfer",
+      "revision": "29585bf",
+      "evidence": "tests/directRigTransfer.test.ts",
+      "limit": "Scenario-specific transfer and attachment work."
+    },
+    {
+      "id": "C039",
+      "status": "Branch",
+      "name": "Crane capacity screening",
+      "revision": "29585bf",
+      "evidence": "tests/capacityScreening.test.ts",
+      "limit": "Exercise-only screening. Not an approved crane chart."
+    },
+    {
+      "id": "C040",
+      "status": "Branch",
+      "name": "Load profiles and hardware",
+      "revision": "29585bf",
+      "evidence": "tests/loadProfiles.test.ts",
+      "limit": "Check model limitations in the branch."
+    },
+    {
+      "id": "C041",
+      "status": "Branch",
+      "name": "Marine environment",
+      "revision": "29585bf",
+      "evidence": "tests/marineEnvironment.test.ts",
+      "limit": "Fictional presentation studies."
+    },
+    {
+      "id": "C042",
+      "status": "Branch",
+      "name": "Landing and receiving jacket",
+      "revision": "29585bf",
+      "evidence": "tests/receivingJacket.test.ts",
+      "limit": "Fictional receiving geometry and placement tests."
+    },
+    {
+      "id": "C043",
+      "status": "Branch",
+      "name": "Topside module",
+      "revision": "29585bf",
+      "evidence": "tests/topsideModule.test.ts",
+      "limit": "Scenario-specific geometry."
+    },
+    {
+      "id": "C044",
+      "status": "Branch",
+      "name": "DXF scale, labels, title blocks and batches",
+      "revision": "29585bf",
+      "evidence": "tests/batchDxfZip.test.ts",
+      "limit": "Drawing automation on a separate demonstration revision."
+    },
+    {
+      "id": "C045",
+      "status": "Branch",
+      "name": "Inspection camera and film",
+      "revision": "29585bf",
+      "evidence": "tests/inspectionCamera.test.ts",
+      "limit": "Review framing controls."
+    },
+    {
+      "id": "C046",
+      "status": "Branch",
+      "name": "Studio and assistant",
+      "revision": "29585bf",
+      "evidence": "tests/managedStudio.test.ts",
+      "limit": "Local studio policy and assistant experiments."
+    },
+    {
+      "id": "C047",
+      "status": "Branch",
+      "name": "Review record and CLI",
+      "revision": "29585bf",
+      "evidence": "tests/reviewRecord.test.ts",
+      "limit": "Check the review record contract before reuse."
+    },
+    {
+      "id": "C048",
+      "status": "Research",
+      "name": "Native model recovery and 3D projection",
+      "revision": "HEAD",
+      "evidence": "docs/handoff/engineering-library.md",
+      "limit": "Private isolated experiment. A modified importer and selected groups are not a native CAD product."
+    },
+    {
+      "id": "C049",
+      "status": "Research",
+      "name": "Native weight classification",
+      "revision": "HEAD",
+      "evidence": "docs/handoff/engineering-library.md",
+      "limit": "A private adapter chooses inclusion codes. Deterministic arithmetic and case conventions remain separate."
+    },
+    {
+      "id": "C050",
+      "status": "Research",
+      "name": "Blind graphical and numerical comparison",
+      "revision": "HEAD",
+      "evidence": "docs/handoff/engineering-library.md",
+      "limit": "Private run evidence only. Check all missing fields and held-out pages."
+    },
+    {
+      "id": "C051",
+      "status": "Research",
+      "name": "Factory and scheduling UI workshop",
+      "revision": "HEAD",
+      "evidence": "docs/design/engineering-factory.md",
+      "limit": "Concept and handoff only. The UI session runs separately. No release inferred."
+    },
+    {
+      "id": "C052",
+      "status": "Research",
+      "name": "Validate predicted Step and stage assignments",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/layout_record.py",
+      "limit": "One sequential A3 benchmark profile. No Procedure mutation or viewport geometry. A premature END can pass without independent counts."
+    }
+  ],
+  "proposals": [
+    {
+      "id": "01",
+      "title": "Start from a controlled register row",
+      "phase": "Next",
+      "difficulty": 4.6,
+      "automation": "Auto",
+      "blocked_by": [],
+      "path": ".scratch/engineering-factory/issues/01-start-from-a-controlled-register-row.md",
+      "points": [
+        1.2,
+        0.9,
+        0.9,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Inspect native evidence inside containers",
+      "phase": "Next",
+      "difficulty": 6.4,
+      "automation": "Auto",
+      "blocked_by": [
+        "01"
+      ],
+      "path": ".scratch/engineering-factory/issues/02-inspect-native-evidence-inside-containers.md",
+      "points": [
+        1.7,
+        1.2,
+        1.3,
+        1.2,
+        1.0
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Choose one structural variant",
+      "phase": "Next",
+      "difficulty": 7.1,
+      "automation": "Auto",
+      "blocked_by": [
+        "02"
+      ],
+      "path": ".scratch/engineering-factory/issues/03-choose-one-structural-variant.md",
+      "points": [
+        1.8,
+        1.4,
+        1.5,
+        1.6,
+        0.8
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Correct an incomplete Step and stage map",
+      "phase": "Next",
+      "difficulty": 5.8,
+      "automation": "Auto",
+      "blocked_by": [
+        "01"
+      ],
+      "path": ".scratch/engineering-factory/issues/04-correct-an-incomplete-step-and-stage-map.md",
+      "points": [
+        0.9,
+        1.5,
+        1.1,
+        1.4,
+        0.9
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Inspect a held-out run side by side",
+      "phase": "Next",
+      "difficulty": 5.9,
+      "automation": "Auto",
+      "blocked_by": [
+        "01"
+      ],
+      "path": ".scratch/engineering-factory/issues/05-inspect-a-held-out-run-side-by-side.md",
+      "points": [
+        1.1,
+        1.1,
+        1.6,
+        1.2,
+        0.9
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Trace weight and centre of gravity",
+      "phase": "Next",
+      "difficulty": 7.3,
+      "automation": "Auto",
+      "blocked_by": [
+        "02"
+      ],
+      "path": ".scratch/engineering-factory/issues/06-trace-weight-and-centre-of-gravity.md",
+      "points": [
+        1.8,
+        1.3,
+        1.5,
+        1.8,
+        0.9
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Find a source from a drawing object",
+      "phase": "Needed",
+      "difficulty": 6.7,
+      "automation": "Auto",
+      "blocked_by": [
+        "03",
+        "04"
+      ],
+      "path": ".scratch/engineering-factory/issues/07-find-a-source-from-a-drawing-object.md",
+      "points": [
+        1.5,
+        1.7,
+        1.2,
+        1.3,
+        1.0
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Restore a native plotting environment",
+      "phase": "Needed",
+      "difficulty": 8.4,
+      "automation": "Assisted",
+      "blocked_by": [
+        "02"
+      ],
+      "path": ".scratch/engineering-factory/issues/08-restore-a-native-plotting-environment.md",
+      "points": [
+        2.0,
+        1.6,
+        1.8,
+        1.4,
+        1.6
+      ]
+    },
+    {
+      "id": "09",
+      "title": "Edit a linked sheet and dimension",
+      "phase": "Needed",
+      "difficulty": 8.0,
+      "automation": "Assisted",
+      "blocked_by": [
+        "07",
+        "08"
+      ],
+      "path": ".scratch/engineering-factory/issues/09-edit-a-linked-sheet-and-dimension.md",
+      "points": [
+        1.5,
+        1.9,
+        1.6,
+        1.6,
+        1.4
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Bind load cases and solver evidence",
+      "phase": "Needed",
+      "difficulty": 8.3,
+      "automation": "Assisted",
+      "blocked_by": [
+        "03",
+        "06"
+      ],
+      "path": ".scratch/engineering-factory/issues/10-bind-load-cases-and-solver-evidence.md",
+      "points": [
+        1.9,
+        1.6,
+        1.7,
+        1.9,
+        1.2
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Check lifting reactions and rigging",
+      "phase": "Needed",
+      "difficulty": 9.4,
+      "automation": "Assisted",
+      "blocked_by": [
+        "10",
+        "04"
+      ],
+      "path": ".scratch/engineering-factory/issues/11-check-lifting-reactions-and-rigging.md",
+      "points": [
+        2.0,
+        1.8,
+        2.0,
+        2.0,
+        1.6
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Verify upending stage histories",
+      "phase": "Needed",
+      "difficulty": 9.8,
+      "automation": "Assisted",
+      "blocked_by": [
+        "11"
+      ],
+      "path": ".scratch/engineering-factory/issues/12-verify-upending-stage-histories.md",
+      "points": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        1.8
+      ]
+    },
+    {
+      "id": "13",
+      "title": "Review set-down and support transfer",
+      "phase": "Needed",
+      "difficulty": 9.6,
+      "automation": "Assisted",
+      "blocked_by": [
+        "12"
+      ],
+      "path": ".scratch/engineering-factory/issues/13-review-set-down-and-support-transfer.md",
+      "points": [
+        2.0,
+        1.9,
+        2.0,
+        2.0,
+        1.7
+      ]
+    },
+    {
+      "id": "14",
+      "title": "Produce a traceable calculation book",
+      "phase": "Needed",
+      "difficulty": 7.8,
+      "automation": "Auto",
+      "blocked_by": [
+        "06",
+        "10"
+      ],
+      "path": ".scratch/engineering-factory/issues/14-produce-a-traceable-calculation-book.md",
+      "points": [
+        1.7,
+        1.8,
+        1.6,
+        1.5,
+        1.2
+      ]
+    },
+    {
+      "id": "15",
+      "title": "Prepare an engineering procurement pack",
+      "phase": "Needed",
+      "difficulty": 6.9,
+      "automation": "Auto",
+      "blocked_by": [
+        "02"
+      ],
+      "path": ".scratch/engineering-factory/issues/15-prepare-an-engineering-procurement-pack.md",
+      "points": [
+        1.7,
+        1.3,
+        1.3,
+        1.5,
+        1.1
+      ]
+    },
+    {
+      "id": "16",
+      "title": "Review and close a finding",
+      "phase": "Needed",
+      "difficulty": 6.5,
+      "automation": "Auto",
+      "blocked_by": [
+        "04",
+        "05"
+      ],
+      "path": ".scratch/engineering-factory/issues/16-review-and-close-a-finding.md",
+      "points": [
+        1.0,
+        1.6,
+        1.4,
+        1.4,
+        1.1
+      ]
+    },
+    {
+      "id": "17",
+      "title": "Package a controlled issue candidate",
+      "phase": "Needed",
+      "difficulty": 8.6,
+      "automation": "Assisted",
+      "blocked_by": [
+        "09",
+        "14",
+        "16"
+      ],
+      "path": ".scratch/engineering-factory/issues/17-package-a-controlled-issue-candidate.md",
+      "points": [
+        1.7,
+        1.8,
+        1.8,
+        2.0,
+        1.3
+      ]
+    },
+    {
+      "id": "18",
+      "title": "Inspect a multi-output blueprint",
+      "phase": "Needed",
+      "difficulty": 6.8,
+      "automation": "Auto",
+      "blocked_by": [
+        "01",
+        "04"
+      ],
+      "path": ".scratch/engineering-factory/issues/18-inspect-a-multi-output-blueprint.md",
+      "points": [
+        1.1,
+        1.8,
+        1.4,
+        1.1,
+        1.4
+      ]
+    },
+    {
+      "id": "19",
+      "title": "Control factory policies and automations",
+      "phase": "Needed",
+      "difficulty": 7.6,
+      "automation": "Auto",
+      "blocked_by": [
+        "18"
+      ],
+      "path": ".scratch/engineering-factory/issues/19-control-factory-policies-and-automations.md",
+      "points": [
+        1.2,
+        1.7,
+        1.6,
+        1.5,
+        1.6
+      ]
+    },
+    {
+      "id": "20",
+      "title": "Measure runs and investigate scores",
+      "phase": "Needed",
+      "difficulty": 6.3,
+      "automation": "Auto",
+      "blocked_by": [
+        "05",
+        "18"
+      ],
+      "path": ".scratch/engineering-factory/issues/20-measure-runs-and-investigate-scores.md",
+      "points": [
+        1.1,
+        1.4,
+        1.6,
+        1.2,
+        1.0
+      ]
+    },
+    {
+      "id": "21",
+      "title": "Evaluate a proposed model improvement",
+      "phase": "Needed",
+      "difficulty": 8.1,
+      "automation": "Assisted",
+      "blocked_by": [
+        "16",
+        "20"
+      ],
+      "path": ".scratch/engineering-factory/issues/21-evaluate-a-proposed-model-improvement.md",
+      "points": [
+        1.9,
+        1.5,
+        1.9,
+        1.7,
+        1.1
+      ]
+    },
+    {
+      "id": "22",
+      "title": "Work across docked engineering windows",
+      "phase": "Needed",
+      "difficulty": 6.7,
+      "automation": "Auto",
+      "blocked_by": [
+        "01"
+      ],
+      "path": ".scratch/engineering-factory/issues/22-work-across-docked-engineering-windows.md",
+      "points": [
+        0.8,
+        1.8,
+        1.4,
+        1.1,
+        1.6
+      ]
+    },
+    {
+      "id": "23",
+      "title": "Preview the impact on milestones",
+      "phase": "Needed",
+      "difficulty": 6.4,
+      "automation": "Auto",
+      "blocked_by": [
+        "16"
+      ],
+      "path": ".scratch/engineering-factory/issues/23-preview-the-impact-on-milestones.md",
+      "points": [
+        1.3,
+        1.5,
+        1.3,
+        1.2,
+        1.1
+      ]
+    },
+    {
+      "id": "24",
+      "title": "Rehearse a verified Procedure",
+      "phase": "Needed",
+      "difficulty": 7.7,
+      "automation": "Auto",
+      "blocked_by": [
+        "04",
+        "10"
+      ],
+      "path": ".scratch/engineering-factory/issues/24-rehearse-a-verified-procedure.md",
+      "points": [
+        1.4,
+        1.9,
+        1.6,
+        1.6,
+        1.2
+      ]
+    },
+    {
+      "id": "25",
+      "title": "Qualify another discipline and file family",
+      "phase": "Needed",
+      "difficulty": 7.9,
+      "automation": "Auto",
+      "blocked_by": [
+        "02",
+        "10",
+        "20"
+      ],
+      "path": ".scratch/engineering-factory/issues/25-qualify-another-discipline-and-file-family.md",
+      "points": [
+        2.0,
+        1.5,
+        1.6,
+        1.6,
+        1.2
+      ]
+    }
+  ]
+}

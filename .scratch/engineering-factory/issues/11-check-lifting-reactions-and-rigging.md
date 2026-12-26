@@ -1,0 +1,28 @@
+# 11 · Check lifting reactions and rigging
+
+**Location** — Analysis > Lifting
+
+**Story** — 11 in the [proposed specification](../../../docs/engineering/spec.md)
+
+**Blocked by** — 10, 04
+
+**Status** — Needed · local proposal
+
+**Difficulty** — 9.4/10.0. Coupled structural and rigging assumptions are safety critical.
+
+**Contributions** — source uncertainty 2.0, coupling 1.8, verification 2.0, consequence 2.0, operations 1.6.
+
+## What to build
+
+As a lifting engineer, I want to review lift points, hook geometry, sling topology, joint and member checks, CoG cases and governing loads with the design basis attached so that I can challenge each reaction and gear selection independently.
+
+## Acceptance and proof
+
+- [ ] Complete the workflow with a named fixture, a source revision and a visible result in Analysis.
+- [ ] Compare a reviewed benchmark across every reaction, governing case, units and rounding. Remove one required connection and verify withheld results.
+- [ ] Verify failure through the same user action. Record the actual postcondition, fixture, command, environment, revision and remaining limitations.
+- [ ] Check keyboard access, explicit units where applicable and status without relying solely on colour.
+
+## Automation and stop condition
+
+Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. No operational release. Require competent review, confirmed constraints, chart basis, component data and factors.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Methorium"
+  short_description: "Track capabilities, plan work and verify engineering runs"
+  default_prompt: "Use $methorium to audit the current branch, score the next engineering workflow and verify the supporting evidence."
