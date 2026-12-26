@@ -1,7 +1,7 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, start with the private batch replay below. Start by checking the view direction and source frame before placing any vessel block. Require independent flooding and hook histories before dynamic comparison. Then add named section and orientation fixtures for cones, wide flanges and angles. Validate against independently prepared geometry before scoring new cases. Keep the native inputs and independent workbook comparison separate from historical evidence. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
+> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, start with the private batch replay below. Check the end-to-end plotting path for nested rotations and vertical dimensions with a fictional fixture in an independent CAD reader. Require independent flooding and hook histories before dynamic comparison. Then add named section and orientation fixtures for cones, wide flanges and angles. Validate against independently prepared geometry before scoring new cases. Keep the native inputs and independent workbook comparison separate from historical evidence. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
 
 ## Status on 26 December 2026
 
@@ -13,6 +13,7 @@
 | Supervised run 001 and package replay | Done for review | `629bb9c` adds the local verifier. The private delivery and synced copy reproduced the same metrics and file checks. See `verify/drive-report.log` and `verify/receipts.json` under the private run. Python 27/27, app tests 289/289 and production build passed. |
 | Run 002 local template inference | Done for review | `e48fed7` checks model hashes and compares the exact generated page strings. Exported adapter replay, private package verification and synced copy verification passed. Python 30/30, app tests 289/289 and production build passed. |
 | Historical models and native geometry | Part open | Run 002 remains without an independent acceptance benchmark. Run 003 tested a different withheld target. The assembly choice, native drawing portability, original solver decks and engineering sign-off remain open. |
+| Projection and batch 081–100 | Part open | `d835472` adds C054 projection, tension-only and wetting kernels. See private replay below. No production validation. |
 | Planar response and batch 061–080 | Part open | `95af413` adds the research integrator, four tests and C053. No coupled lifting solver or production approval. |
 | Global offsets and batch 041–060 | Part open | `eea38f3` adds global offset handling, segment binding, tube shells and inertia. See the private replay below. Earlier member counts omitted offset members. All designs are disclosed. No operational release. |
 | Review engines and batch 021–040 | Part open | `b925439` adds metric joint and tube readers, DXF review sheets, signed component moments, linked calculation books and same-revision collision rejection. Public CLI and synthetic tests passed. Native printing, independent load validation and app integration are open. |
@@ -23,6 +24,24 @@
 | Capability tracking and workflow proposals | Done for the inspected revisions | `8b2f897` adds 52 records, 25 local ticket drafts, an engine assessment and a portable skill. 47 engineering tests, 6 skill tests and 289 app tests passed. The production build passed with the existing chunk warning. No external tickets were opened. |
 | Private title models | Part open | Reload results under `types/` and `pilot/`. Use the linear baseline for suggestions. The routing adapter gave different predictions immediately after training and after reload. Two reloads agreed. No deployment. |
 | Autonomous execution, UI, review decisions and promotion | Open | [Design proposal](../design/engineering-factory.md) at `6edbfb6`. The separate template adapter uses annotated historical examples. The viewer has no model integration or automated release path. |
+
+## Local batch replay for 081–100
+
+Restore Run-081-100.zip under the matching private directory from the Engineering Factory folder prefixed 081-100. Keep the earlier native evidence in the previous batch. Select Python 3.11 or later. The check reads stored inference replay and verifies the exported evidence without loading a model.
+
+```sh
+root="$HOME/.local/share/methorium/engineering/runs"
+scratch="$(mktemp -d)"
+unzip -q "$root/081-100/Run-081-100.zip" -d "$scratch"
+(cd "$scratch" && python3 verify_bundle.py --replay)
+python3 -m unittest discover -s scripts/engineering
+python3 -m unittest discover -s skills/methorium/scripts
+python3 skills/methorium/scripts/catalog.py check
+npm test
+npm run build
+```
+
+The archive README describes the model checkpoint, original library and independent replay. Open Review.html locally. Native review files live in corrected/. The first converter attempt lost vertical linear dimension values. The aligned representation passed the second read, including nested insert angles. Converter handle and block warnings remain. Independent plotting in the native application is untested. The rendered PDF is separate. Compare dimension anchors, scale and geometry against a fictional native print before extending the template. The synthetic asymmetric control overshoots vertical and has no verified time history. No approval, live Procedure changes or operational integration.
 
 ## Local batch replay for 061–080
 
