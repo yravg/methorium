@@ -1,7 +1,7 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, use the local Run 004 and 003 replay instructions below. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
+> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, start with the private batch replay below. Next add synthetic revision collision tests before selecting any further benchmark. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
 
 ## Status on 26 December 2026
 
@@ -13,12 +13,35 @@
 | Supervised run 001 and package replay | Done for review | `629bb9c` adds the local verifier. The private delivery and synced copy reproduced the same metrics and file checks. See `verify/drive-report.log` and `verify/receipts.json` under the private run. Python 27/27, app tests 289/289 and production build passed. |
 | Run 002 local template inference | Done for review | `e48fed7` checks model hashes and compares the exact generated page strings. Exported adapter replay, private package verification and synced copy verification passed. Python 30/30, app tests 289/289 and production build passed. |
 | Historical models and native geometry | Part open | Run 002 remains without an independent acceptance benchmark. Run 003 tested a different withheld target. The assembly choice, native drawing portability, original solver decks and engineering sign-off remain open. |
+| Native identity and batch review | Part open | `b3f9ba6` adds a standalone identity filter and fictional regression tests. The private benchmark used it after prediction freeze. Integrating it into source selection remains open. |
 | Run 004 adapter experiment | Part open | The local cycle uses the layout validator at `8b2f897`. Initial labels failed the layout parser. A second training cycle increased the weight of the historical layout family. Independent-family testing, real solver equivalence and technical acceptance remain open. See local evidence below. |
 | Run 003 private comparison | Done for the recorded scope | `8b2f897` verifies partition and raster evidence, attachment metadata and ordered layout records. Frozen inputs and private metrics stay in the run directory. See the replays below. |
 | Model transfer and deterministic controls | Part open | `8b2f897` includes the evaluation helpers. The private model archive replayed in a clean directory with the owner's base weights. Predictions can repeat while disagreeing with the target. A control tied the structured layout task. Independent-family validation and any deployment remain open. |
 | Capability tracking and workflow proposals | Done for the inspected revisions | `8b2f897` adds 52 records, 25 local ticket drafts, an engine assessment and a portable skill. 47 engineering tests, 6 skill tests and 289 app tests passed. The production build passed with the existing chunk warning. No external tickets were opened. |
 | Private title models | Part open | Reload results under `types/` and `pilot/`. Use the linear baseline for suggestions. The routing adapter gave different predictions immediately after training and after reload. Two reloads agreed. No deployment. |
 | Autonomous execution, UI, review decisions and promotion | Open | [Design proposal](../design/engineering-factory.md) at `6edbfb6`. The separate template adapter uses annotated historical examples. The viewer has no model integration or automated release path. |
+
+## Local batch replay for 005–020
+
+Start with the private archive in `~/.local/share/methorium/engineering/runs/005-020/Run-005-020.zip`. Restore from the identically named file in the private Methorium Engineering Factory folder prefixed 005-020 if necessary. Review.html opens offline. Never commit or publish the archive, extracted data, model, reports or scores. The adjacent Evidence directory contains evaluation-only native archives. Keep them out of model input. The local verify/cloud.json lists the corresponding Drive file IDs and hashes.
+
+On the owner's Mac, use a new working directory. Check the original frozen hashes before using any scripts. The adapter requires the existing 004 base and the installed Unsloth MLX environment. Follow README.txt for other hosts. Keep other inference services parked and check available memory before replay.
+
+```sh
+root="$HOME/.local/share/methorium/engineering/runs"
+py="$HOME/.unsloth/studio/unsloth_studio/bin/python"
+scratch="$(mktemp -d)"
+unzip -q "$root/005-020/Run-005-020.zip" -d "$scratch"
+cd "$scratch" || exit 1
+"$py" verify_bundle.py
+ln -s "$root/004-r00/base" base
+mkdir -p verify/replay
+"$py" replay.py training/adapter && "$py" verify_bundle.py --replay
+```
+
+The single pooled training cycle ended. No unattended job is active. The local reload reproduced the model records. The archive passed checksum verification after extraction. The browser test exercised every sheet pair. The original source selection included an archived copy and a mismatched attachment. The evidence separates the corrected comparison from the original plan. One supplied family and a historical layout prior limit the result. Output remains on hold. The native export has conversion warnings and the simplified equilibrium diagnostic has no operational validity. No full marine solver, native print test, production integration or independent approval was completed.
+
+Next add a synthetic same-revision, different-bytes test and require explicit source selection before any reference can reach scoring. Keep the template-only comparison. Require reviewed coordinate frames, lifting geometry, analysis cases and an independent holdout before considering another model promotion. All disclosed cases are now regression material.
 
 ## Reproduce
 
