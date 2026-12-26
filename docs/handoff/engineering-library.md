@@ -1,7 +1,7 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on branch `codex/engineering-library`. Read `AGENTS.md`, this handoff and `docs/design/engineering-factory.md`. Verify the private run 001 record as described below. Start with the open configuration and transfer questions in the review register. Look for current evidence before preparing a separate revision. Preserve the original drafts, the UI worktree and the distinction between historical records and current design inputs. No automated issue or training on unchecked results. Keep all operational data outside Git. Run `python3 -m unittest discover -s scripts/engineering`, `npm test` and `npm run build`. Inspect the staged files before pushing the topic branch.
+> Resume Methorium on branch `codex/engineering-library`. Read `AGENTS.md`, this handoff and `docs/design/engineering-factory.md`. Verify the run 002 package and replay the local adapter as described below. Check the current register, new native sources and the open input list before creating a separate revision. Keep unseen targets out of training. Separate template text, historical page retrieval, numerical checks and original engineering. Preserve both frozen runs and the UI worktree. No automated issue. Keep operational data and model files outside Git. Run `python3 -m unittest discover -s scripts/engineering`, `npm test` and `npm run build`. Inspect the staged files before pushing the topic branch.
 
 ## Status on 26 December 2026
 
@@ -11,8 +11,10 @@
 | Review previews and local history | Done for read-only use | `6edbfb6` replays inputs and compares the recorded output, groups identical snapshots, preserves changed inputs and reports coverage. Live checks in `history-r00.json` and `verify-r00.log`. |
 | Private Drive snapshot and transfers | Done for the selected wave | The one-off copy and extraction job finished, all selected paths returned Drive IDs and the refreshed master matched the remote checksum. See `transfer-status.json` and `finish-wave.log`. Per-file cloud verification of the wider collection remains open. |
 | Supervised run 001 and package replay | Done for review | `629bb9c` adds the local verifier. The private delivery and synced copy reproduced the same metrics and file checks. See `verify/drive-report.log` and `verify/receipts.json` under the private run. Python 27/27, app tests 289/289 and production build passed. |
+| Run 002 local template inference | Done for review | `e48fed7` checks model hashes and compares the exact generated page strings. Exported adapter replay, private package verification and synced copy verification passed. Python 30/30, app tests 289/289 and production build passed. |
+| Original geometry, numerical analysis and acceptance | Open | No independent current benchmark was available for the requested target. The private record lists evidence gaps. Reproducing historical pages or template text cannot establish design correctness. |
 | Private title models | Part open | Reload results under `types/` and `pilot/`. Use the linear baseline for suggestions. The routing adapter gave different predictions immediately after training and after reload. Two reloads agreed. No deployment. |
-| Autonomous execution, UI, review decisions and promotion | Open | [Design proposal](../design/engineering-factory.md) at `6edbfb6`. The supervised package was authored separately using private sources. No automatic design, model training on this package, app integration or field release. |
+| Autonomous execution, UI, review decisions and promotion | Open | [Design proposal](../design/engineering-factory.md) at `6edbfb6`. The separate template adapter uses annotated historical examples. The viewer has no model integration or automated release path. |
 
 ## Reproduce
 
@@ -40,7 +42,28 @@ python3 "$S/history.py" "$V" --record "$V/output/Run previews.jsonl" | diff - "$
 
 The last command performs an idempotent replay into `review-history.sqlite`. For a single input, `python3 scripts/engineering/run.py /absolute/path/to/request.json` accepts an object with `item`, `references` and `conflict`. See `test_run.py` for fictional fields. A hold records missing or contradictory evidence. Review readiness never grants issue authority.
 
-### Supervised package
+### Run 002 model replay
+
+Use the owner machine and the private directory above. The record and adapter are separate from the earlier routing experiments. The local base must match the hashes in the bundle. The model script is optional for the app build. It requires the owner's MLX Python environment on Apple silicon.
+
+```sh
+R="$V/runs/002-r00"
+(cd "$R" && shasum -a 256 -c verify/record.sha256)
+python3 "$S/verify_package.py" "$R"/delivery/*record.json
+diff "$R/verify/local-replay.log" "$R/verify/drive-replay.log"
+PY="$HOME/.unsloth/studio/unsloth_studio/bin/python"
+target=$(cat "$R/verify/target.txt")
+cat "$R/bundle/README.md"
+"$PY" "$S/model_replay.py" "$R/bundle/$target" --base "$V/base"
+```
+
+For recovery, download the whole private `Methorium/ENGINEERING FACTORY/002 - *` folder, preserving `Native files and evidence`. Verify the trusted record, then unpack `Run-002-Local-model.zip` outside Git. Follow its README for the target replay. Restore the original base separately from the owner's local backup. A differently quantised base has a different hash.
+
+The template family and page slots are provided. The adapter supplies layout labels, page groupings, captions and review questions. The arranged sheets use historical panels and a separately extracted title frame. The CAD files contain projected linework with sampled curves. The arithmetic uses the displayed source precision and separate deterministic formulas. The historical replay compares selected original pages at 72 dpi, with annotations disabled. The first experiment informed later tuning. Treat the recurring page text as a template test, and reserve genuinely unseen engineering for independent evaluation.
+
+See the private `verify/scores.json`, `verify/final.log`, `verify/cad-audit.log` and `verify/book.log`. The frozen working scripts are `examples.py`, `train.py`, `generate.py`, `replay.py`, `native_read.py`, `extract_views.py`, `drawing.py`, `cad.py`, `calc.py`, `mbl.py`, `technical.py`, `register.mjs` and `package2.py`. Start a fresh private directory for changes. These scripts depend on the private source caches and the prior run. Some paths overwrite outputs. Model replay alone regenerates the page records.
+
+### Run 001 supervised package
 
 The local alias `$V/runs/001-r00` points to the private run. From the checkout, after setting `V` and `S` above, run
 
@@ -59,7 +82,7 @@ To restore the source index, retrieve the private workbooks from the paths and d
 
 ## Next work
 
-1. Review the current asset inventory, survey control and document governing the transfer. Record a source, revision, location and independent reviewer for each resolution in a new copy. Leave absent measurements empty. Use the latest register for changes. The one-off transfer is complete. Verify future waves against separate receipts.
+1. Resolve the open evidence list in the run 002 workbook. Obtain the current native geometry, engineering model, unrounded calculation tables and independent target files before scoring original work. Record a source, revision, location and independent reviewer for each resolution in a new copy. Leave absent measurements empty. Reconcile the earlier inventory, survey and transfer holds separately.
 2. Work from `output/Review first.csv` and `output/Read first.md`. Resolve duplicate identities with document control. Review a complete Procedure, its native drawing, the corresponding issued PDF and the current basis. Check title blocks, attachments, units, external references and applicability independently. Keep a new snapshot separate. Do not infer a drawing revision from file dates, a page token or a register status.
 3. Decide whether to expand review or add a runner first. Prefer reviewed, revision-specific evidence and a frozen human-scored benchmark before enabling worker execution. Compare against the simple classifier. A real reviewer should confirm each correction before training.
 
