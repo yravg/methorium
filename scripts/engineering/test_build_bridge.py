@@ -13,7 +13,7 @@ class BridgeTest(TestCase):
             ("build",dict(parts=[p])), ("build",dict(parts=[p,p])),
             ("balance",dict(links=[[[0,0,0],[0,0,1]]], centroid=[0,0,0], weight=1, tensions=[1])),
             ("viewport",dict(paper=[400,300],window=[0,0,100,100],model_center=[0,0],
-                             view_height=200,anchors=[[0,0]],title=[320,0,80,50]))]
+                             view_height=200,anchors=[[21,30]],target=[11,30],twist_deg=90,title=[320,0,80,50]))]
         data = "".join(json.dumps(dict(jsonrpc="2.0",id=i,method="tools/call",
                                        params=dict(name="methorium_"+key, arguments=args)))+"\n"
                        for i,(key,args) in enumerate(queries,1))
@@ -24,5 +24,5 @@ class BridgeTest(TestCase):
         a,b,c = [json.loads(x["content"][0]["text"]) for x in results if not x["isError"]]
         self.assertEqual(a["parts"],[p])
         self.assertEqual(b["force"],[0,0,0])
-        self.assertEqual(c["paper_points"],[[50,50]])
+        self.assertEqual(c["paper_points"],[[50,55]])
         self.assertFalse(any(x["may_issue"] for x in (a,b,c)))

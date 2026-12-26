@@ -455,7 +455,7 @@
       "name": "Check orthographic paper anchors and reserved title area",
       "revision": "HEAD",
       "evidence": "scripts/engineering/viewport.py",
-      "limit": "Axis aligned only. Rejects clipping at supplied anchors. Native font metrics and plotted title fidelity remain unverified."
+      "limit": "Top view with optional twist and target. Rejects clipping at supplied anchors. Native font metrics and plotted title fidelity remain unverified."
     },
     {
       "id": "C058",

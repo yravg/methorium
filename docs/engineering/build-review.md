@@ -24,7 +24,7 @@ Start the existing bridge with `python3 cad-swarm-player/bridge/freefall_cad_mcp
 | Tool | Inputs and output | Check |
 |---|---|---|
 | methorium_build | Pass the array as parts. Save the returned parts array to JSON. | Reject duplicate IDs and invalid dimensions. |
-| methorium_viewport | Paper width and height, window and title as left, bottom, width, height, model_center, view_height and model XY anchors in mm. | Reject clipping or title overlap. No view twist. |
+| methorium_viewport | Paper width and height, window and title as left, bottom, width, height, model_center, view_height and model XY anchors in mm. | Reject clipping or title overlap. For a top view, optionally supply target XY and twist_deg counterclockwise. model_center is in rotated display coordinates. Tilted cameras are unsupported. |
 | methorium_balance | Link endpoints in metres from attachment to hook, centroid in metres, weight and tensions in kN. Z up. | Return static residuals in kN and kN m. |
 
 Never pass Y-up display coordinates to the Z-up balance tool without a verified transform. All three tools return may_issue false. Run `python3 -m unittest discover -s scripts/engineering` for the bridge and calculation checks.

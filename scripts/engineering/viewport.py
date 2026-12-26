@@ -1,8 +1,10 @@
-"""Axis-aligned paper-space verification in millimetres. No inferred approval."""
+"""Top-view paper-space verification in millimetres. No inferred approval."""
 import math
 
 
-def inspect_window(*, paper, window, model_center, view_height, anchors, title):
+def inspect_window(*, paper, window, model_center, view_height, anchors, title,
+                   twist_deg=0, target=(0, 0)):
+    """Apply DXF top-view twist to target-relative XY before subtracting the DCS centre."""
     def valid(values, size):
         if len(values) != size or not all(type(x) in (int, float) and math.isfinite(x) for x in values):
             raise ValueError("Expected finite coordinates")
@@ -11,7 +13,12 @@ def inspect_window(*, paper, window, model_center, view_height, anchors, title):
     valid(window, 4)
     valid(title, 4)
     valid(model_center, 2)
-    valid([view_height], 1)
+    valid([view_height, twist_deg], 2)
+    valid(target, 2)
+    angle = math.radians(twist_deg % 360)
+    c, s = math.cos(angle), math.sin(angle)
+    if twist_deg % 90 == 0:
+        c, s = round(c), round(s)
     x, y, w, h = window
     u, v, tw, th = title
     if min(w, h, tw, th, view_height) <= 0:
@@ -27,8 +34,9 @@ def inspect_window(*, paper, window, model_center, view_height, anchors, title):
     points = []
     for point in anchors:
         valid(point, 2)
-        px = x + w/2 + (point[0] - model_center[0])*scale
-        py = y + h/2 + (point[1] - model_center[1])*scale
+        dx, dy = point[0]-target[0], point[1]-target[1]
+        px = x + w/2 + (c*dx - s*dy - model_center[0])*scale
+        py = y + h/2 + (s*dx + c*dy - model_center[1])*scale
         if not (x <= px <= x + w and y <= py <= y + h):
             raise ValueError("Clipped anchor")
         points.append([px, py])

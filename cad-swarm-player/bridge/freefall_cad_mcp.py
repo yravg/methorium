@@ -622,22 +622,23 @@ def review_diagnostic(name, args):
     return {"force": values[:3], "moment": values[3:], "may_issue": False}
 
 
-def diagnostic_tool(name, description, fields):
+def diagnostic_tool(name, description, fields, optional=()):
     number = {"type": "number"}
     schemas = [number]
     for _ in range(3):
         schemas.append({"type": "array", "items": schemas[-1], "maxItems": 10000})
     return {
         "name": name, "description": description,
-        "inputSchema": {"type": "object", "additionalProperties": False, "required": list(fields),
+        "inputSchema": {"type": "object", "additionalProperties": False, "required": [k for k in fields if k not in optional],
                         "properties": {key: schemas[depth] for key, depth in fields.items()}},
     }
 
 
 MCP_TOOLS: list[dict[str, Any]] = [
     diagnostic_tool("methorium_viewport",
-                    "Project model XY anchors into an untwisted viewport. All values in mm. Paper [w,h], window and title [left,bottom,w,h]. Reject clipped points.",
-                    dict(paper=1, window=1, model_center=1, view_height=0, anchors=2, title=1)),
+                    "Project model XY anchors into a top viewport. Optional target XY and counterclockwise twist_deg. Subtract model_center in rotated display coordinates. Distances in mm. Paper [w,h], window and title [left,bottom,w,h]. Reject clipped points.",
+                    dict(paper=1, window=1, model_center=1, view_height=0, anchors=2, title=1, target=1, twist_deg=0),
+                    optional=("target", "twist_deg")),
     diagnostic_tool("methorium_balance",
                     "Check static residuals only. Supply attachment-to-hook XYZ pairs and centroid in metres, tensions and gravity weight in kN. Z up. No capacity or approval.",
                     dict(links=3, centroid=1, tensions=1, weight=0)),
