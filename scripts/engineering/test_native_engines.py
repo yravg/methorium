@@ -37,10 +37,10 @@ class NativeTests(unittest.TestCase):
         from native_frame import read_frame
         cards = ['OPTIONS      MN', 'JOINT J001   1.000  2.000  3.000',
                  'JOINT J002   4.000  5.000  6.000', 'MEMBER J001J002 ABC',
-                 'GRUP ABC         50.000 2.000', 'MEMBER OFFSETS']
+                 'GRUP ABC         50.000 2.000']
         data = read_frame('\n'.join(cards))
         self.assertFalse(data['may_issue'])
-        self.assertEqual(data['omitted_offsets'], 1)
+        self.assertEqual(data['omitted_offsets'], 0)
         self.assertEqual(data['diameters'], {'ABC': 0.5})
         for invalid in [cards[1:], cards[:2]+cards[3:], cards+[cards[1]]]:
             with self.assertRaises(ValueError):

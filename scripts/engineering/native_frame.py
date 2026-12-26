@@ -1,9 +1,11 @@
 """Metric fixed-column structural deck subset for review drawings only."""
 import math
+import re
 
 
 def number(field):
-    value = float(field)
+    compact = re.fullmatch(r'([+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+))([+-][0-9]+)', field.strip())
+    value = float('e'.join(compact.groups()) if compact else field)
     if not math.isfinite(value):
         raise ValueError('Nonfinite coordinate')
     return value
@@ -53,15 +55,22 @@ def outline(a, b, diameter):
 
 
 def read_frame(text):
-    """Reject unbound endpoints. Keep unknown and tapered sections as lines."""
+    """Metric structural members with explicit global offsets. Local axes are unsupported."""
+    from tubular import split_member
     lines = text.splitlines()
-    options = [line[13:15] for line in lines if line.startswith('OPTIONS')]
-    if options != ['MN']:
+    if [x[13:15] for x in lines if x.startswith('OPTIONS')] != ['MN']:
         raise ValueError('Require one explicit metric options card')
     nodes, members, groups = {}, [], {}
-    offsets = 0
+    offsets, pending = {}, None
     for line in lines:
-        if line.startswith('JOINT ') and line.strip() != 'JOINT':
+        if pending is not None:
+            if line.startswith('MEMB2'):
+                continue
+            if not line.startswith('MEMBER OFFSETS'):
+                raise ValueError('Missing member offset card')
+            offsets[pending] = [number(line[i:i+6].strip() or '0')/100 for i in range(35,71,6)]
+            pending = None
+        elif line.startswith('JOINT ') and line.strip() != 'JOINT':
             key, pos = joint(line)
             if key in nodes:
                 raise ValueError('Duplicate joint')
@@ -69,19 +78,35 @@ def read_frame(text):
         elif line.startswith('GRUP ') and line.strip() != 'GRUP':
             key = line[5:8].strip()
             try:
-                _, diameter, _ = section(line)
+                _, diameter, wall = section(line)
             except ValueError:
-                diameter = None
-            groups.setdefault(key, set()).add(diameter)
-        elif line.startswith('MEMBER OFFSETS'):
-            offsets += 1
-        elif line.startswith('MEMBER ') and line.strip() != 'MEMBER':
+                diameter = wall = None
+            try:
+                density = number(line[70:76])
+            except ValueError:
+                density = None
+            length = number(line[76:80]) if line[76:80].strip() else None
+            groups.setdefault(key, []).append(dict(diameter=diameter, wall=wall,
+                                                    density=density, length=length))
+        elif line.startswith('MEMBER') and line.strip() != 'MEMBER':
+            if line.startswith('MEMBER OFFSETS') or line[6] not in ' 1':
+                raise ValueError('Orphan offset or unsupported coordinate frame')
+            if line[6] == '1':
+                pending = len(members)
             members.append((line[7:11].strip(), line[11:15].strip(), line[16:19].strip()))
-    if not members or any(u not in nodes or v not in nodes or u == v for u, v, _ in members):
-        raise ValueError('Missing members or invalid endpoints')
-    diameters = {k: next(iter(ds)) for k, ds in groups.items() if len(ds) == 1 and None not in ds}
-    return dict(nodes=nodes, edges=members, diameters=diameters,
-                omitted_offsets=offsets, may_issue=False)
+    if pending is not None or not members or any(u not in nodes or v not in nodes or u == v for u,v,_ in members):
+        raise ValueError('Missing offsets, members or invalid endpoints')
+    parts = []
+    for i, (u,v,k) in enumerate(members):
+        delta = offsets.get(i, [0.0]*6)
+        a = [x+y for x,y in zip(nodes[u],delta[:3])]
+        b = [x+y for x,y in zip(nodes[v],delta[3:])]
+        for part in split_member(a,b,groups.get(k, [])):
+            parts.append(dict(part, member=i, group=k))
+    ds = {k: {g['diameter'] for g in group} for k,group in groups.items()}
+    diameters = {k: next(iter(d)) for k,d in ds.items() if len(d)==1 and None not in d}
+    return dict(nodes=nodes, edges=members, parts=parts, diameters=diameters,
+                offsets=len(offsets), omitted_offsets=0, may_issue=False)
 
 
 def export_review(frame, destination):
@@ -98,8 +123,9 @@ def export_review(frame, destination):
         doc.layers.add(name, color=color)
     nodes = frame['nodes']
     model = doc.modelspace()
-    for u, v, key in frame['edges']:
-        a, b = ([1000*c for c in nodes[node]] for node in (u, v))
+    for part in frame['parts']:
+        u, v, key = frame['edges'][part['member']]
+        a, b = ([1000*c for c in part[n]] for n in ('a', 'b'))
         line = model.add_line(a, b, dxfattribs={'layer': 'FRAME'})
         line.set_xdata('SOURCE', [(1000, name) for name in (u, v, key)])
     for title, i, j in [('Plan', 0, 1), ('Front', 0, 2), ('Side', 1, 2)]:
@@ -108,9 +134,9 @@ def export_review(frame, destination):
         sheet = doc.layouts.get(title) if title == 'Plan' else doc.layouts.new(title)
         sheet.page_setup(size=(420, 297), margins=(0, 0, 0, 0), units='mm', rotation=0)
         segments = []
-        for u, v, key in frame['edges']:
-            a, b = ((nodes[n][i], nodes[n][j]) for n in (u, v))
-            diameter = frame['diameters'].get(key)
+        for part in frame['parts']:
+            a, b = ((part[n][i], part[n][j]) for n in ('a', 'b'))
+            diameter = part['diameter']
             for p, q in outline(a, b, diameter) if diameter else [(a, b)]:
                 if p != q:
                     segments.append((p, q, 'OUTLINES' if diameter else 'UNRESOLVED'))
@@ -123,12 +149,12 @@ def export_review(frame, destination):
         min_x, max_x, min_y, max_y = min(x), max(x), min(y), max(y)
         for a, b, layer in segments:
             sheet.add_line(plot(a), plot(b), dxfattribs={'layer': layer})
-        sheet.add_text(title + ' / HOLD / NTS / Offset cards omitted / Review only',
+        sheet.add_text(title + ' / HOLD / NTS / Metric frame / Review only',
                        height=3, dxfattribs={'layer': 'HOLD'}).set_placement((12, 12))
     doc.layouts.set_active_layout('Plan')
     with path.open('x', encoding=doc.output_encoding) as stream:
         doc.write(stream)
     reopened = ezdxf.readfile(path)
     audit = reopened.audit()
-    if audit.errors or audit.fixes or len(reopened.modelspace()) != len(frame['edges']):
+    if audit.errors or audit.fixes or len(reopened.modelspace()) != len(frame['parts']):
         raise ValueError('Failed DXF reopen check')
