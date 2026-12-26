@@ -36,3 +36,5 @@ At `eea38f3`, global offset members and segmented tubes are included in the CAD 
 ## Structured CAD check
 
 C055 restricts title identity, positive aligned extents and annotation anchors. Derive dimensions from geometry before accepting an echoed value. Check the approved sheet count and view family independently. Retain original media boxes and a separate normalized diagnostic. Render from the reopened CAD, including viewport transforms. A mismatched page box must fail the exact score. Never promote a reference-informed rebuild to a holdout.
+
+C056 checks dated evidence and profile compatibility. Require independent sheet routing and calibrated viewport placement before accepting a layout.

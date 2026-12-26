@@ -440,6 +440,14 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/cad_record.py",
       "limit": "First sheet in the eleven-sheet A3 study only. A valid record does not establish the correct sequence, sheet family, revision authority or engineering adequacy."
+    },
+    {
+      "id": "C056",
+      "status": "Research",
+      "name": "Resolve dated dependencies and validate two drafting profiles",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/revision_profile.py",
+      "limit": "Dates and citations constrain eligible evidence. They cannot establish approval. Profile validation does not verify individual views, geometry or layout."
     }
   ],
   "proposals": [
