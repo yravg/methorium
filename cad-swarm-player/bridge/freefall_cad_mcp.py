@@ -644,10 +644,10 @@ MCP_TOOLS: list[dict[str, Any]] = [
                     dict(links=3, centroid=1, tensions=1, weight=0)),
     {
         "name": "methorium_build",
-        "description": "Validate display parts for 3D Build. Import the returned parts array in the viewer. Metres, Y up. Tube endpoints plus diameter or opposite box corners. No files written.",
+        "description": "Validate display parts for 3D Build. Supply independent source_parts to require exact ordered agreement. Import the returned parts array in the viewer. Metres, Y up. Tube endpoints plus diameter or opposite box corners. No files written.",
         "inputSchema": {
             "type": "object", "additionalProperties": False, "required": ["parts"],
-            "properties": {"parts": {
+            "properties": {field: {
                 "type": "array", "minItems": 1, "maxItems": 2000,
                 "items": {
                     "type": "object", "required": ["id", "shape", "a", "b"], "additionalProperties": False,
@@ -669,7 +669,7 @@ MCP_TOOLS: list[dict[str, Any]] = [
                                  "items": {"type": "number"}} for key in ("a", "b")},
                     },
                 },
-            }},
+            } for field in ("parts", "source_parts")},
         },
     },
     {
@@ -1138,9 +1138,15 @@ class BridgeState:
         if name in ("methorium_viewport", "methorium_balance"):
             return review_diagnostic(name, args)
         if name == "methorium_build":
-            if set(args) != {"parts"}:
-                raise ValueError("Expected only parts")
-            return build_review(args["parts"])
+            if "parts" not in args or set(args) - {"parts", "source_parts"}:
+                raise ValueError("Expected parts and optional source_parts")
+            result = build_review(args["parts"])
+            if "source_parts" in args:
+                source = build_review(args["source_parts"])
+                if source["parts"] != result["parts"]:
+                    raise ValueError("Part order, identity, geometry or hinge differs from source")
+                result["source_matched"] = True
+            return result
 
         if name == "draw_line":
             x1, y1 = float(args["x1"]), float(args["y1"])

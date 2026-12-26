@@ -23,7 +23,7 @@ Start the existing bridge with `python3 cad-swarm-player/bridge/freefall_cad_mcp
 
 | Tool | Inputs and output | Check |
 |---|---|---|
-| methorium_build | Pass the array as parts. Save the returned parts array to JSON. | Reject duplicate IDs and invalid dimensions. |
+| methorium_build | Pass the array as parts. For model output supply source_parts from an independent parser in the same Y-up metres and order. Require source_matched true. Without this optional field the check covers structure only. Save the returned parts array to JSON. | Reject duplicate IDs and invalid dimensions. |
 | methorium_viewport | Paper width and height, window and title as left, bottom, width, height, model_center, view_height and model XY anchors in mm. | Reject clipping or title overlap. For a top view, optionally supply target XY and twist_deg counterclockwise. model_center is in rotated display coordinates. Tilted cameras are unsupported. |
 | methorium_balance | Link endpoints in metres from attachment to hook, centroid in metres, weight and tensions in kN. Z up. | Return static residuals in kN and kN m. |
 
