@@ -338,6 +338,12 @@ export function mountWorkspace(
       return false;
     }
   }
+  el("open-build").onclick = async () => {
+    if (!commit()) return;
+    api.pause();
+    const { openBuild } = await import("./buildReview");
+    openBuild(design.cad);
+  };
   function go(next: Stage, step?: string) {
     if (next === stage || !commit()) return;
     stage = next;

@@ -30,3 +30,5 @@ Automate preparation and negative tests. A specialist must validate the underlyi
 ## Research evidence
 
 C054 tests planar moments, equal and opposite reactions, link slackness, wetting bounds and asymmetric projections. Keep signs and frame metadata explicit. Check aligned dimension values after native conversion, including a vertical extent and a rotated nested insert. A converted drawing with a zeroed dimension must fail review. No simulated pose may populate an approved stage history.
+
+C058 computes static force and moment residuals for supplied link tensions. C060 exposes it over MCP. Require independent coordinates and dynamic evidence before using calculated reactions.

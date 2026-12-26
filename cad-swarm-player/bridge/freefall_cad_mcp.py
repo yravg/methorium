@@ -568,7 +568,90 @@ class SolidCraftBackend:
             self.proc = None
 
 
+def build_review(parts):
+    """Prepare local, display-only solids for the global 3D Build panel."""
+    import math
+
+    def number(value):
+        return type(value) in (float, int) and abs(value) <= 100000 and math.isfinite(value)
+
+    if not isinstance(parts, list) or not 1 <= len(parts) <= 2000:
+        raise ValueError("Expected 1–2000 parts")
+    names = set()
+    for part in parts:
+        if not isinstance(part, dict) or set(part) - {"id", "shape", "diameter", "a", "b"}:
+            raise ValueError("Invalid part")
+        name = part.get("id")
+        if not isinstance(name, str) or not name.strip() or len(name) > 100 or name in names:
+            raise ValueError("Invalid or duplicate id")
+        names.add(name)
+        a, b = part.get("a"), part.get("b")
+        for point in (a, b):
+            if not isinstance(point, list) or len(point) != 3 or not all(map(number, point)):
+                raise ValueError("Invalid coordinate")
+        diameter = part.get("diameter")
+        if part.get("shape") == "tube" and number(diameter) and 0 < diameter <= 10000 and a != b:
+            continue
+        if part.get("shape") == "box" and "diameter" not in part and all(x != y for x, y in zip(a, b)):
+            continue
+        raise ValueError("Invalid geometry")
+    return {"parts": parts, "count": len(parts), "units": "m", "up": "Y", "may_issue": False}
+
+
+def review_diagnostic(name, args):
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    root = Path(__file__).resolve().parents[2] / "scripts" / "engineering"
+    kind = "viewport" if name == "methorium_viewport" else "rigging_balance"
+    spec = spec_from_file_location(kind, root / (kind + ".py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if kind == "viewport":
+        return module.inspect_window(**args)
+    columns = module.wrench_columns(args["links"], args["centroid"])
+    values = module.residual(columns, args["tensions"], args["weight"])
+    return {"force": values[:3], "moment": values[3:], "may_issue": False}
+
+
+def diagnostic_tool(name, description, fields):
+    number = {"type": "number"}
+    schemas = [number]
+    for _ in range(3):
+        schemas.append({"type": "array", "items": schemas[-1], "maxItems": 10000})
+    return {
+        "name": name, "description": description,
+        "inputSchema": {"type": "object", "additionalProperties": False, "required": list(fields),
+                        "properties": {key: schemas[depth] for key, depth in fields.items()}},
+    }
+
+
 MCP_TOOLS: list[dict[str, Any]] = [
+    diagnostic_tool("methorium_viewport",
+                    "Project model XY anchors into an untwisted viewport. All values in mm. Paper [w,h], window and title [left,bottom,w,h]. Reject clipped points.",
+                    dict(paper=1, window=1, model_center=1, view_height=0, anchors=2, title=1)),
+    diagnostic_tool("methorium_balance",
+                    "Check static residuals only. Supply attachment-to-hook XYZ pairs and centroid in metres, tensions and gravity weight in kN. Z up. No capacity or approval.",
+                    dict(links=3, centroid=1, tensions=1, weight=0)),
+    {
+        "name": "methorium_build",
+        "description": "Validate display parts for 3D Build. Import the returned parts array in the viewer. Metres, Y up. Tube endpoints plus diameter or opposite box corners. No files written.",
+        "inputSchema": {
+            "type": "object", "additionalProperties": False, "required": ["parts"],
+            "properties": {"parts": {
+                "type": "array", "minItems": 1, "maxItems": 2000,
+                "items": {
+                    "type": "object", "required": ["id", "shape", "a", "b"], "additionalProperties": False,
+                    "properties": {
+                        "id": {"type": "string", "maxLength": 100},
+                        "shape": {"enum": ["tube", "box"]},
+                        "diameter": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
+                        **{key: {"type": "array", "minItems": 3, "maxItems": 3,
+                                 "items": {"type": "number"}} for key in ("a", "b")},
+                    },
+                },
+            }},
+        },
+    },
     {
         "name": "draw_line",
         "description": "Draw a real line: mirrored to cad-swarm-player and drawn in SolidCraft's sketch (sketch.line).",
@@ -1031,6 +1114,13 @@ class BridgeState:
     def handle(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         backend = self.backend
         notes: list[str] = []
+
+        if name in ("methorium_viewport", "methorium_balance"):
+            return review_diagnostic(name, args)
+        if name == "methorium_build":
+            if set(args) != {"parts"}:
+                raise ValueError("Expected only parts")
+            return build_review(args["parts"])
 
         if name == "draw_line":
             x1, y1 = float(args["x1"]), float(args["y1"])

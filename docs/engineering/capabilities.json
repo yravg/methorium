@@ -448,6 +448,38 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/revision_profile.py",
       "limit": "Dates and citations constrain eligible evidence. They cannot establish approval. Profile validation does not verify individual views, geometry or layout."
+    },
+    {
+      "id": "C057",
+      "status": "Research",
+      "name": "Check orthographic paper anchors and reserved title area",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/viewport.py",
+      "limit": "Axis aligned only. Rejects clipping at supplied anchors. Native font metrics and plotted title fidelity remain unverified."
+    },
+    {
+      "id": "C058",
+      "status": "Research",
+      "name": "Compute a static link wrench residual",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/rigging_balance.py",
+      "limit": "Requires one coordinate convention and known tensions. No load capacity, slack history or dynamic analysis."
+    },
+    {
+      "id": "C059",
+      "status": "Research",
+      "name": "Inspect parts and export assembled geometry from 3D Build",
+      "revision": "HEAD",
+      "evidence": "src/viewer/lab/buildReview.ts",
+      "limit": "Current CAD or a local box and tube list. Display meshes omit bores and joint constraints. Exploded positions have no engineering meaning."
+    },
+    {
+      "id": "C060",
+      "status": "Research",
+      "name": "Validate display parts, paper coordinates and residuals via MCP",
+      "revision": "HEAD",
+      "evidence": "cad-swarm-player/bridge/freefall_cad_mcp.py",
+      "limit": "Three local diagnostic tools verified over stdio. No client registration, automatic execution of designs or issue authority."
     }
   ],
   "proposals": [
