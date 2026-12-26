@@ -1,7 +1,7 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, use the local Run 003 replay below. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
+> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, use the local Run 004 and 003 replay instructions below. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
 
 ## Status on 26 December 2026
 
@@ -13,6 +13,7 @@
 | Supervised run 001 and package replay | Done for review | `629bb9c` adds the local verifier. The private delivery and synced copy reproduced the same metrics and file checks. See `verify/drive-report.log` and `verify/receipts.json` under the private run. Python 27/27, app tests 289/289 and production build passed. |
 | Run 002 local template inference | Done for review | `e48fed7` checks model hashes and compares the exact generated page strings. Exported adapter replay, private package verification and synced copy verification passed. Python 30/30, app tests 289/289 and production build passed. |
 | Historical models and native geometry | Part open | Run 002 remains without an independent acceptance benchmark. Run 003 tested a different withheld target. The assembly choice, native drawing portability, original solver decks and engineering sign-off remain open. |
+| Run 004 adapter experiment | Part open | The local cycle uses the layout validator at `8b2f897`. Initial labels failed the layout parser. A second training cycle increased the weight of the historical layout family. Independent-family testing, real solver equivalence and technical acceptance remain open. See local evidence below. |
 | Run 003 private comparison | Done for the recorded scope | `8b2f897` verifies partition and raster evidence, attachment metadata and ordered layout records. Frozen inputs and private metrics stay in the run directory. See the replays below. |
 | Model transfer and deterministic controls | Part open | `8b2f897` includes the evaluation helpers. The private model archive replayed in a clean directory with the owner's base weights. Predictions can repeat while disagreeing with the target. A control tied the structured layout task. Independent-family validation and any deployment remain open. |
 | Capability tracking and workflow proposals | Done for the inspected revisions | `8b2f897` adds 52 records, 25 local ticket drafts, an engine assessment and a portable skill. 47 engineering tests, 6 skill tests and 289 app tests passed. The production build passed with the existing chunk warning. No external tickets were opened. |
@@ -46,6 +47,23 @@ python3 "$S/history.py" "$V" --record "$V/output/Run previews.jsonl" | diff - "$
 ```
 
 The last command performs an idempotent replay into `review-history.sqlite`. For a single input, `python3 scripts/engineering/run.py /absolute/path/to/request.json` accepts an object with `item`, `references` and `conflict`. See `test_run.py` for fictional fields. A hold records missing or contradictory evidence. Review readiness never grants issue authority.
+
+### Run 004 model replay
+
+On the owner machine, the private location is `~/.local/share/methorium/engineering/runs/004-r00`. Read `PLAN.json`, `FROZEN.json`, `eval/score.json`, `eval/fields.json` and the offline `Run-004-Review.html`. The private Drive copy is under Engineering Factory, Run 004, Evidence. Restore `Run-004-adapter-replay.zip` into an empty directory, with the exact model revision from the plan in `base/`. Do not put the base or examples into Git. On Apple Silicon use the private Unsloth environment with the MLX runtime. From the extracted directory run the following only when memory is available.
+
+```sh
+export HF_HUB_OFFLINE=1
+PY="$HOME/.unsloth/studio/unsloth_studio/bin/python"
+"$PY" inference.py training/adapter replay.json
+cmp replay.json blind/model.json
+```
+
+The runtime uses the adapter's saved target modules and scale. This command compares structured output only. The model receives an explicit method family. The prior sheet template and static views, spreadsheet arithmetic and issued report comparison are separate stages. A few repeated labels provide no evidence of generalisation to new jurisdictions or assembly families.
+
+The first attempt and later checkpoints live under the private training directory. The local controller reads ModelBar's parked state, auto-load preference at launch, the running inference engine and macOS pressure. ModelBar does not own the training job. Checkpoints include optimiser state. Pause and recovery under actual pressure still need a controlled test. Never run a second job into the sealed output folder. An existing cycle is not a scheduled retraining service.
+
+**Next engineering experiment.** Group revisions and related copied models into the same partition. Collect genuinely new reviewed examples with a documented load case and a matching native solver input. Compare the adapter with exact row matching and prior sheet transfer. Keep these revealed targets permanently in the diagnostic cohort. No score authorises engineering issue.
 
 ### Run 003 private review and replay
 
