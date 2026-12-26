@@ -3,7 +3,11 @@ from math import isfinite, sin
 from coupled import reaction
 
 
-def integrate(rate, initial, duration, steps):
+def integrate(rate, initial, duration, steps, *, switch=None):
+    """Optionally bisect up to eight times near sampled changes of a Boolean state.
+
+    A transition shorter than half a step may be missed. No stiffness guarantee.
+    """
     if type(steps) is not int or not 1 <= steps <= 100000 or not isfinite(duration) or duration <= 0:
         raise ValueError("Invalid integration interval")
     y = tuple(initial)
@@ -12,21 +16,32 @@ def integrate(rate, initial, duration, steps):
     h = duration / steps
     history = [y]
 
-    def advance(v, dt):
-        if len(v) != len(y) or not all(map(isfinite,v)):
-            raise ValueError("Invalid derivative")
-        return tuple(a + b*dt for a,b in zip(y,v))
+    def step(t, y, h, depth):
+        def advance(v, dt):
+            if len(v) != len(y) or not all(map(isfinite,v)):
+                raise ValueError("Invalid derivative")
+            return tuple(a + b*dt for a,b in zip(y,v))
 
-    for i in range(steps):
-        t = i*h
         a = rate(t,y)
         b = rate(t+h/2, advance(a,h/2))
-        c = rate(t+h/2, advance(b,h/2))
+        middle = advance(b,h/2)
+        c = rate(t+h/2, middle)
         d = rate(t+h, advance(c,h))
         advance(d,0)
-        y = advance(tuple(w+2*x+2*z+q for w,x,z,q in zip(a,b,c,d)), h/6)
-        if not all(map(isfinite,y)):
+        end = advance(tuple(w+2*x+2*z+q for w,x,z,q in zip(a,b,c,d)), h/6)
+        if not all(map(isfinite,end)):
             raise ValueError("Integration overflow")
+        if switch is not None and depth < 8:
+            flags = (switch(t,y),switch(t+h/2,middle),switch(t+h,end))
+            if not all(type(f) is bool for f in flags):
+                raise ValueError("Expected a Boolean switch")
+            if any(flags) and not all(flags):
+                mid = step(t,y,h/2,depth+1)
+                return step(t+h/2,mid,h/2,depth+1)
+        return end
+
+    for i in range(steps):
+        y = step(i*h,y,h,0)
         history.append(y)
     return history
 

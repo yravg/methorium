@@ -38,3 +38,16 @@ class Dynamics(TestCase):
         e0=9*(1-cos(pi/6))
         for a,v in integrate(rate,(pi/6,0),8.,1600):
             self.assertAlmostEqual(v*v+9*(1-cos(a)),e0,places=8)
+
+    def test_sampled_transition(self):
+        threshold=.317
+        def rate(t,y):
+            return (max(0,t-threshold),)
+        expected=.5*(1-threshold)**2
+        regular=integrate(rate,(0.,),1,4)
+        refined=integrate(rate,(0.,),1,4,switch=lambda t,y:t>threshold)
+        self.assertEqual(len(refined),5)
+        self.assertLess(abs(refined[-1][0]-expected),1.e-7)
+        self.assertGreater(abs(regular[-1][0]-expected),1.e-4)
+        with self.assertRaises(ValueError):
+            integrate(rate,(0.,),1,4,switch=lambda t,y:float('nan'))
