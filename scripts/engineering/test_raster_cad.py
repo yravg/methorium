@@ -1,5 +1,5 @@
 import unittest
-from raster_cad import calibrated,plate
+from raster_cad import calibrated,plate,validate_plate
 
 
 class Raster(unittest.TestCase):
@@ -24,3 +24,11 @@ class Raster(unittest.TestCase):
         m[20:40,130:150]=0
         with self.assertRaises(ValueError):
             plate(m,5)
+
+    def test_topology(self):
+        rec = dict(bounds=[0, 0, 100, 60], units='mm', holes=[[25, 30, 5], [75, 30, 5]])
+        validate_plate(rec)
+        for bore in [[25, 30, 5], [34, 30, 5], [35, 30, 5], [95, 30, 5],
+                     [50, 1, 5], [50, 30, 0], [float('nan'), 10, 1]]:
+            with self.subTest(bore=bore), self.assertRaises(ValueError):
+                validate_plate(dict(rec, holes=[rec['holes'][0], bore]))

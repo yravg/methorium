@@ -65,7 +65,25 @@ def plate(mask, scale):
                 holes=circles,units='mm',may_issue=False)
 
 
+def validate_plate(record):
+    """Require disjoint circular interiors and positive clearance on every side."""
+    x, y, u, v = record['bounds']
+    if (record['units'] != 'mm' or not all(map(math.isfinite, (x, y, u, v)))
+            or x >= u or y >= v):
+        raise ValueError('Invalid plate extent or unit')
+    previous = []
+    for a, b, r in record['holes']:
+        if (not all(map(math.isfinite, (a, b, r))) or r <= 0
+                or min(a-x, u-a, b-y, v-b) <= r):
+            raise ValueError('Invalid bore or edge intersection')
+        for c, d, s in previous:
+            if math.hypot(a-c, b-d) <= r+s:
+                raise ValueError('Bores intersect or touch')
+        previous.append((a, b, r))
+
+
 def export_plate(record, output):
+    validate_plate(record)
     import ezdxf
     doc = ezdxf.new("R2010")
     doc.units = 4
