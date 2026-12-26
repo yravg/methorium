@@ -3,7 +3,7 @@
 Methorium compiles installation procedures (`*.seq.json`) into animations: a three.js viewer for review and a Blender-rendered film. The Procedure is the single source of truth; the timeline, viewer and film are compiled from it. The engine is moving to Rust (`engine-rs/`, ADR 0010); the TypeScript core in `src/core` is the reference until the port is done.
 
 ## Read first
-- For engineering register indexing, replay history and the proposed Engineering Factory, start with [the engineering library handoff](docs/handoff/engineering-library.md). Run `python3 -m unittest discover -s scripts/engineering`. Keep all operational inputs, history and adapters outside Git.
+- For the supervised Engineering Factory run, register search and replay, start with [the engineering library handoff](docs/handoff/engineering-library.md). Run `python3 -m unittest discover -s scripts/engineering` and verify the private run record as described there. Keep operational inputs, outputs, history and adapters outside Git.
 - `docs/GLOSSARY.md`: what each term means. Use these words in code, UI and commits.
 - `docs/DOMAIN_MODEL.md`: how the terms relate and which invariants hold.
 - `docs/ARCHITECTURE.md`: modules, data flow, boundaries.
