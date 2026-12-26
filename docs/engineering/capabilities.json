@@ -480,6 +480,38 @@
       "revision": "HEAD",
       "evidence": "cad-swarm-player/bridge/freefall_cad_mcp.py",
       "limit": "Three local diagnostic tools verified over stdio. No client registration, automatic execution of designs or issue authority."
+    },
+    {
+      "id": "C061",
+      "name": "Inspect an articulated chain and export a posed GLB",
+      "status": "Research",
+      "revision": "HEAD",
+      "evidence": "src/viewer/lab/hinges.ts",
+      "limit": "Common fraction of signed stops. Display only. No joint constraints inferred from images."
+    },
+    {
+      "id": "C062",
+      "name": "Fit a calibrated rectangular plate with circular voids",
+      "status": "Research",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/raster_cad.py",
+      "limit": "Front view only. Requires known scale and contrast. Review DXF only."
+    },
+    {
+      "id": "C063",
+      "name": "Compare a moving hook and damped hinge against a numerical reference",
+      "status": "Research",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/test_dynamics.py",
+      "limit": "Prescribed forcing for one degree of freedom. No field validation."
+    },
+    {
+      "id": "C064",
+      "name": "Check sheet order and isolated foreground colour agreement",
+      "status": "Research",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/sheet_audit.py",
+      "limit": "Requires independent sheet IDs and a body mask. Empty regions have no score."
     }
   ],
   "proposals": [

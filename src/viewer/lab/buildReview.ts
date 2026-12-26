@@ -1,3 +1,4 @@
+import { poses } from "./hinges";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
@@ -21,6 +22,7 @@ export function openBuild(cad: Cad | Part[]) {
     <b>04　Three.js / Blender</b><button data-export>Export assembled GLB</button>
     <b>05　Scroll review</b>
     <label>Explode<input aria-label="Explode" type=range min=0 max=100 value=0></label>
+    <label data-joints hidden>Articulate<input type=range aria-label="Articulate" min=0 max=100 value=0></label>
     <small>Scroll over the model to separate parts. Drag to orbit.</small></aside>
     <article><canvas></canvas><output role=status></output></article></section>`;
   document.body.append(dialog);
@@ -34,6 +36,7 @@ export function openBuild(cad: Cad | Part[]) {
     status = get<HTMLOutputElement>("output");
   const slider = get<HTMLInputElement>("[type=range]"),
     select = get<HTMLSelectElement>("select");
+  const joints = get<HTMLInputElement>("[aria-label=Articulate]");
   const image = get<HTMLImageElement>("img");
   get("[data-close]").onclick = () => dialog.close();
   let renderer: T.WebGLRenderer;
@@ -68,13 +71,18 @@ export function openBuild(cad: Cad | Part[]) {
     group.clear();
     meshes.length = bases.length = 0;
   };
+  const orientations: T.Quaternion[] = [];
   function update() {
+    const frames = poses(parts, Number(joints.value) / 100);
     const focus = select.selectedIndex - 1;
     meshes.forEach((m, i) => {
-      const d = bases[i]!.clone().sub(orbit.target);
+      const frame = frames[i]!;
+      m.quaternion.setFromRotationMatrix(frame).multiply(orientations[i]!);
+      const d = bases[i]!.clone().applyMatrix4(frame).sub(orbit.target);
       if (d.lengthSq() < 1e-10) d.set(0, 1, 0);
       m.position
         .copy(bases[i]!)
+        .applyMatrix4(frame)
         .addScaledVector(d.normalize(), radius * Number(slider.value) * 0.004);
       m.material.color.set(
         i === focus
@@ -91,13 +99,18 @@ export function openBuild(cad: Cad | Part[]) {
       parts.length +
       " parts　/　" +
       slider.value +
-      "% separated　/　Review only";
+      "% separated　/　" +
+      joints.value +
+      "% travel　/　Review only";
     draw();
   }
   function load(input: unknown) {
     const valid = readParts(input);
     clear();
     parts = valid;
+    orientations.length = 0;
+    joints.value = "0";
+    get("[data-joints]").hidden = !valid.some((p) => p.hinge);
     slider.value = "0";
     select.replaceChildren(new Option("All parts"));
     for (const p of parts) {
@@ -125,6 +138,7 @@ export function openBuild(cad: Cad | Part[]) {
       mesh.name = p.id;
       mesh.position.lerpVectors(a, b, 0.5);
       bases.push(mesh.position.clone());
+      orientations.push(mesh.quaternion.clone());
       meshes.push(mesh);
       group.add(mesh);
       select.add(new Option(p.id));
@@ -152,7 +166,7 @@ export function openBuild(cad: Cad | Part[]) {
   }
   const resize = new ResizeObserver(fit);
   resize.observe(canvas);
-  slider.oninput = select.onchange = update;
+  joints.oninput = slider.oninput = select.onchange = update;
   canvas.onwheel = (e) => {
     e.preventDefault();
     slider.value = String(+slider.value + Math.sign(e.deltaY) * 5);
@@ -205,8 +219,9 @@ export function openBuild(cad: Cad | Part[]) {
     save("parts.json", JSON.stringify(parts, null, 2));
   get("[data-export]").onclick = async () => {
     const snapshot = group.clone();
+    const frames = poses(parts, Number(joints.value) / 100);
     snapshot.children.forEach((child, i) => {
-      child.position.copy(bases[i]!);
+      child.position.copy(bases[i]!).applyMatrix4(frames[i]!);
       (child as T.Mesh).material = new T.MeshStandardMaterial({
         color: parts[i]!.shape === "box" ? 0x206f72 : 0x265577,
       });

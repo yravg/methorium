@@ -28,3 +28,5 @@ As an installation lead, I want to compare synchronized equipment positions, cam
 Use automode for local edits and reversible checks inside the current authorization. Block any verified label on stale or unsupported data. Respect pacing and narration requirements.
 
 C059 and C060 enable review of a parts inventory from all three stages. Use the [3D Build workflow](../../../docs/engineering/build-review.md) for local reconstruction, with motion and procedure acceptance still open.
+
+C061 supports articulated display chains. Verify a posed GLB with an independent importer and keep the Procedure unchanged.

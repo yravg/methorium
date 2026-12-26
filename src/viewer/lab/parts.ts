@@ -1,3 +1,4 @@
+import { readHinge, type Hinge } from "./hinges";
 import type { Cad } from "./modelDrawing";
 type Vec = [number, number, number];
 export type Part = {
@@ -6,6 +7,7 @@ export type Part = {
   a: Vec;
   b: Vec;
   diameter?: number;
+  hinge?: Hinge;
 };
 // Tube endpoints or opposing corners in metres. A review representation only.
 export function partsFromCad(cad: Cad): Part[] {
@@ -43,7 +45,7 @@ export function readParts(input: unknown): Part[] {
     if (
       !item ||
       Object.keys(item).some(
-        (k) => !["id", "shape", "a", "b", "diameter"].includes(k),
+        (k) => !["id", "shape", "a", "b", "diameter", "hinge"].includes(k),
       )
     )
       throw Error("Invalid part");
@@ -57,6 +59,7 @@ export function readParts(input: unknown): Part[] {
       !vector(b)
     )
       throw Error("Duplicate part or invalid coordinates");
+    const hinge = readHinge(item.hinge, ids);
     ids.add(id);
     if (
       shape === "tube" &&
@@ -65,13 +68,13 @@ export function readParts(input: unknown): Part[] {
       diameter <= 10000 &&
       a.some((x, i) => x !== b[i])
     )
-      return { id, shape, a, b, diameter };
+      return { id, shape, a, b, diameter, hinge };
     if (
       shape === "box" &&
       !("diameter" in item) &&
       a.every((x, i) => x !== b[i])
     )
-      return { id, shape, a, b };
+      return { id, shape, a, b, hinge };
     throw Error("Invalid part geometry");
   });
 }

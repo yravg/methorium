@@ -8,7 +8,7 @@ from unittest import TestCase
 class BridgeTest(TestCase):
     def test_stdio(self):
         bridge = Path(__file__).resolve().parents[2]/"cad-swarm-player/bridge/freefall_cad_mcp.py"
-        p = dict(id="tube", shape="tube", a=[0,0,0], b=[0,1,0], diameter=1)
+        p = dict(hinge=dict(pivot=[0,0,0],axis="Z",stop=90),id="tube", shape="tube", a=[0,0,0], b=[0,1,0], diameter=1)
         queries = [
             ("build",dict(parts=[p])), ("build",dict(parts=[p,p])),
             ("balance",dict(links=[[[0,0,0],[0,0,1]]], centroid=[0,0,0], weight=1, tensions=[1])),

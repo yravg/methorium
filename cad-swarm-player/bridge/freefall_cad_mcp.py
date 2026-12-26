@@ -579,11 +579,20 @@ def build_review(parts):
         raise ValueError("Expected 1–2000 parts")
     names = set()
     for part in parts:
-        if not isinstance(part, dict) or set(part) - {"id", "shape", "diameter", "a", "b"}:
+        if not isinstance(part, dict) or set(part) - {"id", "shape", "diameter", "a", "b", "hinge"}:
             raise ValueError("Invalid part")
         name = part.get("id")
         if not isinstance(name, str) or not name.strip() or len(name) > 100 or name in names:
             raise ValueError("Invalid or duplicate id")
+        if "hinge" in part:
+            hinge = part["hinge"]
+            if not isinstance(hinge, dict) or set(hinge) - {"axis","pivot","stop","parent"}:
+                raise ValueError("Invalid hinge")
+            pivot, stop = hinge.get("pivot"), hinge.get("stop")
+            if (hinge.get("axis") not in ("X","Y","Z") or not number(stop) or not 0 < abs(stop) <= 180
+                    or not isinstance(pivot,list) or len(pivot)!=3 or not all(map(number,pivot))
+                    or ("parent" in hinge and hinge["parent"] not in names)):
+                raise ValueError("Invalid hinge or parent order")
         names.add(name)
         a, b = part.get("a"), part.get("b")
         for point in (a, b):
@@ -644,6 +653,16 @@ MCP_TOOLS: list[dict[str, Any]] = [
                     "properties": {
                         "id": {"type": "string", "maxLength": 100},
                         "shape": {"enum": ["tube", "box"]},
+                        "hinge": {
+                            "type": "object", "additionalProperties": False,
+                            "required": ["axis","pivot","stop"],
+                            "description": "Bind pose pivot in metres, signed stop in degrees, optional earlier parent ID",
+                            "properties": {
+                                "axis": {"enum": ["X","Y","Z"]}, "parent": {"type":"string"},
+                                "pivot": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+                                "stop": {"type":"number","minimum":-180,"maximum":180,"not":{"const":0}},
+                            },
+                        },
                         "diameter": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
                         **{key: {"type": "array", "minItems": 3, "maxItems": 3,
                                  "items": {"type": "number"}} for key in ("a", "b")},
