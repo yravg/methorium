@@ -416,6 +416,14 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/layout_record.py",
       "limit": "One sequential A3 benchmark profile. No Procedure mutation or viewport geometry. A premature END can pass without independent counts."
+    },
+    {
+      "id": "C053",
+      "status": "Research",
+      "name": "Check planar water entry under alternative displacement assumptions",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/marine_motion.py",
+      "limit": "Prescribed hinge, centreline immersion and linear damping only. No verified flooding, crane coupling, hydrodynamic or structural qualification."
     }
   ],
   "proposals": [

@@ -26,3 +26,7 @@ As a marine engineer, I want to link each stage to a solved attitude, ballast, v
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Stop on an incomplete flooding model, unknown transfer condition or unresolved convergence. No fallback loads.
+
+## Research evidence
+
+C053 tests the wet fraction, first moment, dry energy and reversal guard for an ideal hinge. A solver event must stay separate from an approved Procedure Step. Require a signed mapping between each event and its source time series, coordinates, frame, units and revision before comparing a hook or sling load. Missing vessel motion or tank state keeps the case on hold.
