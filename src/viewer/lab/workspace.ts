@@ -18,6 +18,7 @@ import {
 } from "./design";
 import type { CompileResult, Procedure } from "../../core";
 import "./workspace.css";
+import "./focus.css";
 
 const number = (v: number, digits = 1) =>
   v.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits });
@@ -99,6 +100,12 @@ export function mountWorkspace(
   lab.innerHTML = `<div class="lab-surface">
     <div class="lab-toolbar"><strong id="lab-view-name">Jacket assembly</strong>
     <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-2d">2D draft</button></div>
+    <div id="cad-layout">
+      <button id="lab-focus" type="button" aria-pressed="false" title="Toggle CAD focus mode">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+        <span>Focus</span></button>
+      <button id="cad-geometry" type="button" aria-controls="cad-inspector" aria-expanded="false" hidden>Geometry</button>
+    </div>
     <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-solved">FEA &amp; CFD</button></div>
     <div class="study-picks" id="study-picks" hidden role="group" aria-label="Detailed cases">
     <button data-study="impact">Wave slam</button><button data-study="offshore">Mudmat entry</button><button data-study="joint">Joint FEA</button></div>
@@ -107,15 +114,55 @@ export function mountWorkspace(
     <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="study-open">Open physics run…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
     <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="study-canvas" hidden></div></div>
     <div id="lab-metrics"></div></div>
-    <div class="lab-panel"><div class="lab-scroll">
+    <div class="lab-panel" id="cad-inspector"><div class="lab-scroll">
+    <button type="button" id="cad-close" aria-label="Close geometry" hidden>×</button>
     <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
     <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Symmetric lift and steady current. Axial leg stress is not a von Mises field. Separate wave-impact and local-joint studies are available under Simulation. No buckling or soil capacity checks. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
     </div><div class="lab-action"><div role="alert" id="lab-error" hidden></div><button id="lab-next" form="lab-edit"></button></div></div>
     <input type="file" id="study-input" accept=".json" hidden><input type="file" id="lab-input" accept=".json" hidden>`;
   const form = el<HTMLFormElement>("lab-edit");
+  // Layout changes never remount the model or recreate the draft and form.
+  const focus = el("lab-focus"), geometry = el("cad-geometry"), close = el("cad-close");
+  const inspector = el("cad-inspector");
+  let focused = new URL(location.href).searchParams.get("focus") === "1";
+  function layout(open: boolean) {
+    const active = stage === "cad" && focused;
+    lab.classList.toggle("cad-focus", active);
+    el("cad-layout").hidden = stage !== "cad";
+    focus.setAttribute("aria-pressed", String(active));
+    focus.querySelector("span")!.textContent = active ? "Exit focus" : "Focus";
+    geometry.hidden = close.hidden = !active;
+    geometry.setAttribute("aria-expanded", String(active && open));
+    inspector.hidden = active && !open;
+    if (active) lab.scrollTop = 0;
+    if (active && open) lab.querySelector(".lab-scroll")!.scrollTop = 0;
+  }
+  focus.onclick = () => {
+    focused = !focused;
+    layout(dirty || !el("lab-error").hidden);
+    const url = new URL(location.href);
+    if (focused) url.searchParams.set("focus", "1");
+    else url.searchParams.delete("focus");
+    history.replaceState(null, "", url);
+  };
+  geometry.onclick = () => {
+    layout(!!inspector.hidden);
+    if (!inspector.hidden) close.focus({ preventScroll: true });
+  };
+  close.onclick = () => {
+    layout(false);
+    geometry.focus();
+  };
+  inspector.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !close.hidden) {
+      e.preventDefault();
+      close.click();
+    }
+  });
   function error(message = "") {
     el("lab-error").textContent = message;
     el("lab-error").hidden = !message;
+    if (message && inspector.hidden) layout(true);
   }
   function fail(e: unknown) {
     error(e instanceof Error ? e.message.slice(0, 240) : "Unable to read this design.");
@@ -235,6 +282,8 @@ export function mountWorkspace(
     }
   }
   function primary() {
+    geometry.textContent = dirty ? "Geometry •" : "Geometry";
+    geometry.title = dirty ? "Unapplied geometry edits" : "Edit jacket geometry";
     el("lab-next").textContent = dirty
       ? "Apply changes"
       : stage === "cad"
@@ -245,6 +294,7 @@ export function mountWorkspace(
   }
   function paint() {
     document.body.dataset.stage = stage;
+    layout(false);
     lab.hidden = stage === "procedure";
     for (const id of ["procedure-main", "transport", "procedure-info"]) el(id).hidden = !lab.hidden;
     for (const s of ["cad", "sim", "procedure"] as const) {
@@ -327,8 +377,13 @@ export function mountWorkspace(
     paint();
     address();
   }
-  function commit() {
+  function commit(explicit = false) {
     if (!dirty) return true;
+    if (!explicit && focused && stage === "cad") {
+      layout(true);
+      error("Review your geometry edits. Apply changes or undo before continuing.");
+      return false;
+    }
     if (!form.reportValidity()) return false;
     try {
       change(readEdits());
@@ -355,8 +410,9 @@ export function mountWorkspace(
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (dirty) commit();
-    else go(stage === "cad" ? "sim" : "procedure");
+    if (dirty) {
+      if (commit(true) && !geometry.hidden) geometry.focus();
+    } else go(stage === "cad" ? "sim" : "procedure");
   };
   el("lab-reset").onclick = () => {
     const baseline = readDesign(new URLSearchParams());
@@ -471,7 +527,9 @@ export function mountWorkspace(
       fail(e);
     }
   };
-  el("lab-open").onclick = () => input.click();
+  el("lab-open").onclick = () => {
+    if (!focused || stage !== "cad" || commit()) input.click();
+  };
   input.onchange = async () => {
     const file = input.files?.[0];
     input.value = "";

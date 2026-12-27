@@ -1,0 +1,36 @@
+// Make a single offline copy of the viewer. File URLs can change their hash in
+// place, so keep the same search parameters there instead of changing the path.
+import { build } from "vite";
+import { writeFileSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const target = process.argv[2];
+if (!target) throw Error("Provide a new HTML output file");
+const result = await build({
+  logLevel: "error",
+  plugins: [{
+    name: "offline-cad-route",
+    enforce: "pre",
+    transform(text, id) {
+      if (!id.endsWith("/viewer/main.ts") && !id.endsWith("/viewer/lab/workspace.ts")) return;
+      const query = '(location.hash.slice(1) || "mode=cad&focus=1")';
+      return text.replaceAll("location.search", query)
+        .replaceAll("new URL(location.href)", 'new URL("?" + ' + query + ', location.href)')
+        .replaceAll('history.replaceState(null, "", url)', 'history.replaceState(null, "", "#" + url.search.slice(1))');
+    },
+  }],
+  build: { write: false, sourcemap: false, cssCodeSplit: false, modulePreload: false,
+    rolldownOptions: { output: { codeSplitting: false } } },
+});
+const assets = (Array.isArray(result) ? result : [result]).flatMap(item => item.output);
+const chunks = assets.filter(a => a.type === "chunk");
+const css = assets.find(a => a.fileName.endsWith(".css"));
+if (chunks.length !== 1 || !css) throw Error("Expected one script and stylesheet");
+const notices = ["LICENSE", "NOTICE", "node_modules/three/LICENSE", "node_modules/zod/LICENSE"]
+  .map(file => readFileSync(file, "utf8")).join("\n");
+const html = assets.find(a => a.fileName === "index.html").source
+  .replace(/<link [^>]*rel="stylesheet"[^>]*>/, () => "<style>" + css.source + "</style>")
+  .replace(/<script type="module"[^>]*src=[^>]*><\/script>/, () =>
+    '<script type="module">' + chunks[0].code.replace(/<\/script/gi, "<\\/script") + "</script>")
+  .replace("</body>", () => '<pre hidden>' + notices.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</pre></body>");
+writeFileSync(resolve(target), html, { flag: "wx" });

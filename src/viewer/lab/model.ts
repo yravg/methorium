@@ -37,13 +37,26 @@ export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim): () => void {
     ${sim ? `<div class="ml-key">${sim.byMember?"|Axial|":"Leg stress"} · MPa <span>0</span><i style="background:linear-gradient(to right,${stops})"></i><span>${peak.toFixed(2)} peak</span></div>` : ""}
     <div class="ml-info"><strong></strong><span></span><span></span></div>`;
   host.append(root);
+  const picker = document.createElement("select");
+  picker.id = "cad-part";
+  picker.setAttribute("aria-label", "Inspect component");
+  picker.add(new Option("Select part", "-1"));
+  cad.members.forEach((member, i) => picker.add(new Option(member.id, String(i))));
+  for (let i = 0; i < 4; i++) picker.add(new Option(`Mudmat ${i+1}`, String(cad.members.length+i)));
+  root.querySelector(".ml-tools")!.prepend(picker);
   const svg = root.querySelector("svg")!;
   const info = root.querySelector<HTMLElement>(".ml-info")!;
   const buttons = root.querySelectorAll("button");
   const view: Camera = { yaw: presets.Iso[0], pitch: presets.Iso[1], zoom: 1, dx: 0, dy: 0, exploded: false };
   let selected = -1, hover = -1, raf = 0;
 
+  picker.onchange = () => {
+    selected = Number(picker.value);
+    hover = -1;
+    inspect();
+  };
   function inspect() {
+    picker.value = String(selected);
     const active = hover < 0 ? selected : hover;
     for (const g of svg.querySelectorAll<SVGGElement>("[data-part]")) {
       const i = Number(g.dataset.part);

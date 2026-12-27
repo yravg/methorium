@@ -1,0 +1,91 @@
+#cad-layout, #lab-focus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#cad-layout button, #cad-part {
+  height: 32px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 550;
+}
+#cad-layout button:is([aria-pressed=true], [aria-expanded=true]) {
+  color: #005e56;
+  background: #e2f5f0;
+  border-color: #9bcfc6;
+}
+#cad-part { display: none; }
+#design-lab.cad-focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.cad-focus .lab-surface { display: contents; }
+.cad-focus .lab-stage, .cad-focus .lab-panel { grid-area: 2 / 1; }
+.cad-focus #lab-metrics { grid-row: 3; padding-block: 6px; }
+.cad-focus #lab-metrics strong {
+  display: inline;
+  margin-left: 10px;
+  font-size: 14px;
+}
+.cad-focus .ml-model {
+  background: radial-gradient(#d5e0e2 .75px, transparent .9px) center / 18px 18px, #f8fafb;
+}
+.cad-focus #cad-part {
+  display: block;
+  position: absolute;
+  left: 14px;
+  width: 140px;
+  padding-inline: 9px;
+}
+.cad-focus .lab-panel {
+  z-index: 2;
+  justify-self: end;
+  display: grid;
+  width: min(344px, calc(100% - 24px));
+  margin: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 6px 26px #19394522;
+  background: white;
+}
+.cad-focus .lab-scroll { overflow: auto; }
+#cad-close {
+  float: right;
+  margin: 12px;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.cad-focus #lab-fields { display: block; }
+.cad-focus .lab-action { display: block; position: static; }
+.cad-focus .lab-action::before { display: none; }
+.cad-focus #lab-next { width: 100%; }
+@media (max-width: 890px) {
+  .cad-focus .ml-model .ml-tools { flex-wrap: wrap; }
+  .cad-focus #cad-part { position: static; width: 118px; }
+  .cad-focus .lab-toolbar { position: relative; }
+}
+@media (max-width: 590px) {
+  #cad-layout button { padding: 4px 7px; }
+  #cad-layout { margin-left: auto; }
+  .cad-focus #lab-metrics > div { padding: 0 6px; font-size: 11px; }
+  .cad-focus #lab-metrics strong { margin-left: 5px; font-size: 12px; }
+  .cad-focus #lab-metrics { gap: 2px 0; }
+  .cad-focus #cad-part { width: 115px; }
+  .cad-focus .ml-model .ml-tools { gap: 5px; }
+}
+/* Keep every view control and the draft command line clear of the open inspector. */
+@media (min-width: 761px) {
+  .cad-focus:has(#cad-inspector:not([hidden])) .lab-stage { margin-right: 362px; }
+  .cad-focus:has(#cad-inspector:not([hidden])) .ml-tools { flex-wrap: wrap; }
+  .cad-focus:has(#cad-inspector:not([hidden])) #cad-part { position: static; }
+}
+@media (max-width: 760px) {
+  .cad-focus:has(#cad-inspector:not([hidden])) .lab-stage { visibility: hidden; }
+  .cad-focus .lab-panel { justify-self: center; width: calc(100% - 24px); }
+}
+@media (max-height: 620px) {
+  #design-lab.cad-focus { grid-template-rows: auto minmax(390px, 1fr) auto; overflow: auto; }
+}
