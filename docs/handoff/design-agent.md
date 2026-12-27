@@ -2,10 +2,12 @@
 
 ## Continue prompt
 
-> Continue github.com/yravg/Methorium on codex/design-agent. Read AGENTS.md, this handoff, docs/handoff/design-comparison.md, services/designAgent.ts and src/viewer/lab/{agentPanel,designAgent,workspace}.ts. Run the checks below. Next, if extending language support, test ambiguous instructions and mixed units against the local model and reject incomplete patches. Preserve explicit Apply and deterministic solver validation.
+> Continue github.com/yravg/Methorium on codex/design-optimizer. Read AGENTS.md, this handoff, docs/handoff/design-comparison.md, services/designAgent.ts and src/viewer/lab/{agentPanel,designAgent,optimizer,scenarios,workspace}.ts. Run the checks below. Start with Try a goal and compare the fixed-wall and optional minimum-wall searches. If extending language support, test ambiguous instructions and mixed units against the local model and reject incomplete patches. Preserve explicit Apply and deterministic solver validation.
 
 | Scope | Status | Evidence |
 |---|---|---|
+| Sling optimization | Done for bounded fictional study | bdb9953 on 3e38894. 299 tests, build with chunk warning, lab and CAD Focus passed. Mock and live Qwen Chromium checks at 1440 and 390 covered unchanged, infeasible, preview, Apply and Undo. |
+| Wider optimization | Open | Recommend explicit project constraints and verified structural and rigging checks before considering other objectives. |
 | Local preview and comparison | Done | ba5ee2f on 80f8e8d. 295 tests and build passed with existing large chunks. Lab 1440/768/390, Focus 1600/1024/390/360. |
 | Agent interaction | Done for samples | ba5ee2f. Chromium mock and live oMLX at 1440/390. Apply, discard, undo, blocked navigation and delayed reply during manual edits. Cross-origin request returned 403. |
 | Model interpretation | Part open | Numeric values are checked against request, fields and unit labels against the allowlist. Semantics can still be wrong and model notes sometimes repeat or misdescribe explicit units. Review actual changes before applying. |
@@ -18,3 +20,11 @@ Use Node 24+, npm ci if needed, and local oMLX serving /v1/chat/completions on 1
 In Screening use the example and Run comparison. With the fictional opening design, a 400 t sling limit alone yields 54.81% utilization. Adding a 65 mm leg wall gives 59.80%. Also tested increasing the dynamic factor by 10% to 1.265 and setting current to 1 m/s. Each request works against applied inputs. Apply or discard before another request. Apply is one undoable change. The baseline is session-only. The model proposes linked Procedure input patches and assumptions. Methorium recomputes both manifests, checks the linked timeline and calculates the comparison.
 
 Run npm test, npm run build, npm run test:lab, node scripts/test-cad-focus.mjs and node scripts/test-design-agent.mjs. Set CHROME_PATH to your Chrome executable if needed. Repeat the last check with LIVE_MODEL=1 and oMLX running. Screenshots land in screenshots/agent/. Browser tests use fictional data. No Rust or Blender changes or tests. The existing untracked .ignore stays local.
+
+## Sling optimization
+
+In Screening choose Try a goal or enter “Keep sling utilization below 50%” and Run comparison. The local model supplies a target patch. The browser verifies the percent and searches from the applied design, independently of the pinned baseline. Search tests 13 lengths from the current sling through +6 m in 0.5 m increments. Limits, environment and DAF are fixed. A blank wall minimum locks the leg wall. An explicit minimum under Optimization bounds permits up to 10 mm of thinning in 1 mm steps plus the endpoint, for one search. These are illustrative bounds only.
+
+Every valid design runs through the analytical solver and linked Procedure checks. Reject warnings, errors, other exceeded hook or axial limits and ratios greater than or equal to the target before rounding. Prefer the thickest wall then shortest sling, keeping the applied design when eligible. Open the scenario count to inspect every outcome. The recommendation is only best in this grid under that ranking. No multi-goal, economic, structural capacity, inventory, crane clearance or engineering approval claims. Only a single explicit upper bound on sling utilization is supported. Model interpretation may miss free-form qualifiers. Use the visible bounds and review the preview.
+
+The opening fixture gives 48.72%. Apply a 400 t sling limit and retry. No fixed-wall scenario meets 50%. For the fictional sensitivity check only, set a 45 mm minimum. 31 of 143 qualify. The first is 30 m and 48 mm at 49.996%, less than 0.01 percentage points below target. No edits are committed until Apply. Check screenshots/agent/optimizer-{1440,390}.png after running the browser checks above.
