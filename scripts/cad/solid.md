@@ -42,3 +42,13 @@ cargo build --release --locked --manifest-path engine-rs/Cargo.toml --bin methor
 The script calls Rust on a snapshot, then uses each member and plate from that result. The manifest records the original variant, resolved dimensions, dry mass in tonnes and centre of gravity in the viewer frame in metres. Only the 44 members and four plates contribute to the default steel total. All 59 solids remain in the export. See [ADR 0013](../../docs/adr/0013-focus-part-variants.md).
 
 For an edited **CAD manifest** from the linked editor, use the ordinary positional input without `--parts`. The same release CLI rebuilds the edits and rejects stale resolved fields before exporting. The OCCT manifest describes geometry only. Retain the separate Procedure and simulation manifests for analysis. See [linked lift](../../docs/handoff/linked-lift.md).
+
+## Build mode
+
+To omit illustrative rigging, boom and barge, use `--jacket-only`. An applied Build manifest contains `edits.frame.edges`. The linked path asks native Rust to regenerate the members and plates, including the drawn connections, and compares them to the incoming geometry before export.
+
+```sh
+"$py" scripts/cad/solid.py screenshots/build/cad.json --jacket-only --out "$work/custom"
+```
+
+The optional [Build host](../../docs/handoff/jacket-build.md) also exposes this export under Files. It serves just the generated app on a random IPv4 loopback port. It accepts same-origin JSON with explicit edits, verifies the source through the same CLI and creates the ZIP in temporary storage. It does not serve files from the working directory. Stop with Control-C.
