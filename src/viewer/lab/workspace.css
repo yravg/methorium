@@ -693,3 +693,35 @@ body:not(.dark) #transport {
   .lab-action:has(#comparison-live:not(:empty))::before { display: none; }
   .sling-picks { grid-column: 1/-1; }
 }
+
+#design-agent {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: white;
+}
+#design-agent label { font-weight: 650; }
+#design-agent small { color: var(--accent); }
+#agent-request {
+  display: block;
+  margin: 8px 0;
+  padding: 8px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  color: var(--text);
+  background: #fbfcfd;
+  border: 1px solid #bccdd1;
+  border-radius: 6px;
+}
+#design-agent button { font-size: 12px; padding: 6px 9px; }
+#design-agent #agent-run { color: white; background: var(--accent); }
+#design-agent #agent-example { padding-inline: 0; border: none; color: var(--accent); }
+#agent-answer:not(:empty) {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  margin: 6px 0;
+}
+#agent-answer::first-line { font-weight: 650; }
+#lab-fields[inert] { opacity: .75; }

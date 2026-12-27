@@ -1,0 +1,64 @@
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+
+const server = await preview({preview:{host:"127.0.0.1",port:0},logLevel:"error"});
+const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
+const live = process.env.LIVE_MODEL === "1";
+const errors = [];
+mkdirSync("screenshots/agent",{recursive:true});
+try {
+  for (const width of [1440,390]) {
+    const page = await browser.newPage({viewport:{width,height:900}});
+    page.setDefaultTimeout(live ? 70000 : 4000);
+    page.on("pageerror", e => errors.push(e.message));
+    const id = key => page.locator("#"+key);
+    const click = key => id(key).click();
+    const reply = {patch:[
+      {field:"slingLimit",op:"set",value:400,unit:"t"},
+      {field:"legWall",op:"set",value:65,unit:"mm"},
+    ],assumptions:[]};
+    if (!live) await page.route("**/api/design-agent", route => route.fulfill({json:reply}));
+    await page.goto(server.resolvedUrls.local[0]+"?mode=sim");
+    await click("agent-example");
+    const before = page.url();
+    await click("agent-run");
+    await page.waitForFunction(()=> document.querySelector("#agent-run").textContent === "Run comparison");
+    console.log(width,await id("agent-answer").innerText());
+    assert.ok(await id("agent-discard").isVisible());
+    assert.equal(page.url(),before);
+    assert.equal(await page.locator("[name=slingLimit]").inputValue(),"400");
+    assert.match(await id("lab-result").innerText(),/2 inputs changed/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    await id("design-agent").evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.screenshot({path:"screenshots/agent/"+width+".png"});
+    await click("stage-procedure");
+    assert.equal(page.url(),before);
+    await click("agent-discard");
+    assert.equal(await page.locator("[name=slingLimit]").inputValue(),"450");
+    await click("agent-run");
+    await id("agent-discard").waitFor();
+    await click("lab-next");
+    const params = new URL(page.url()).searchParams;
+    assert.equal(JSON.parse(params.get("geometry")).legWall,.065);
+    assert.equal(JSON.parse(params.get("loads")).slingLimit,400);
+    await click("lab-undo");
+    assert.equal(await page.locator("[name=slingLimit]").inputValue(),"450");
+    assert.match(await id("lab-result").innerText(),/No changes from baseline/);
+    await page.unroute("**/api/design-agent");
+    let release;
+    const gate = new Promise(resolve=>{release=resolve});
+    await page.route("**/api/design-agent",async route=>{await gate;await route.fulfill({json:reply}).catch(()=>{});});
+    const sent = page.waitForRequest("**/api/design-agent");
+    await click("agent-run");
+    await sent;
+    await page.locator("[name=slingLimit]").fill("375");
+    release();
+    await page.waitForLoadState("networkidle");
+    assert.equal(await page.locator("[name=slingLimit]").inputValue(),"375");
+    assert.ok(await id("agent-discard").isHidden());
+    await page.close();
+  }
+  assert.deepEqual(errors,[]);
+} finally {await browser.close();await server.close();}

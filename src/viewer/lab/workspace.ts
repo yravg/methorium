@@ -1,3 +1,5 @@
+import { mountAgent } from "./agentPanel";
+import { cadFields, simFields } from "./designFields";
 import { cases, type PhysicsCase } from "../../../services/solvers/study";
 import { parsePhysics, type Report } from "./physicsData";
 import { mountStudy } from "./studyPanel";
@@ -36,30 +38,6 @@ function save(name: string, content: unknown) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const cadFields = [
-  ["height", "Height", "m"],
-  ["topX", "Top width", "m"],
-  ["topZ", "Top depth", "m"],
-  ["baseX", "Base width", "m"],
-  ["baseZ", "Base depth", "m"],
-  ["levels", "Ring levels", ""],
-  ["legDiameter", "Leg diameter", "m"],
-  ["legWall", "Leg wall", "mm"],
-  ["braceDiameter", "Brace diameter", "m"],
-  ["braceWall", "Brace wall", "mm"],
-  ["mudmat", "Mudmat side", "m"],
-  ["matThickness", "Plate thickness", "mm"],
-  ["density", "Steel density", "t/m³"],
-  ["slingLength", "Sling length", "m"],
-] as const;
-const simFields = [
-  ["daf", "Dynamic factor", "×"],
-  ["current", "Current", "m/s"],
-  ["hookLimit", "Hook limit", "t"],
-  ["slingLimit", "Limit per sling", "t"],
-  ["yieldMPa", "Yield strength", "MPa"],
-  ["speedLimit", "Splash rate limit", "m/s"],
-] as const;
 const label = { cad: "CAD & drafting", sim: "Simulation", procedure: "Procedure" };
 export function mountWorkspace(
   initial: Design,
@@ -119,11 +97,21 @@ export function mountWorkspace(
     <div id="lab-metrics"></div></div>
     <div class="lab-panel" id="cad-inspector"><div class="lab-scroll">
     <button type="button" id="cad-close" aria-label="Close geometry" hidden>×</button>
-    <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
+    <div id="design-agent" hidden></div><div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
     <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Symmetric lift and steady current. Axial leg stress is not a von Mises field. Separate wave-impact and local-joint studies are available under Simulation. No buckling or soil capacity checks. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
     </div><div class="lab-action"><span id="comparison-live" role="status"></span><div role="alert" id="lab-error" hidden></div><button id="lab-next" form="lab-edit"></button></div></div>
     <input type="file" id="study-input" accept=".json" hidden><input type="file" id="lab-input" accept=".json" hidden>`;
   const form = el<HTMLFormElement>("lab-edit");
+  let agentDraft: Design | undefined;
+  const agent = el("design-agent");
+  const resetAgent = mountAgent(agent, () => !dirty && !agent.hidden ? design : undefined, next => {
+    const result = api.preview(next);
+    if (!result.timeline.steps.length) throw new Error(result.findings[0]?.message || "Cannot link this design.");
+    agentDraft = next;
+    dirty = true;
+    error();
+    paint();
+  }, () => el("lab-undo").click());
   // Layout changes never remount the model or recreate the draft and form.
   const focus = el("lab-focus"), geometry = el("cad-geometry"), close = el("cad-close");
   const inspector = el("cad-inspector");
@@ -172,6 +160,7 @@ export function mountWorkspace(
   }
   const selected = (id: string, value: boolean) => el(id).setAttribute("aria-pressed", String(value));
   function setView(plan: boolean) {
+    const shown = agentDraft ?? design;
     el("study-canvas").hidden = true;
     showingDraft = plan;
     selected("lab-2d", plan);
@@ -189,8 +178,8 @@ export function mountWorkspace(
             ),
             tensions: [],
           }
-        : design.sim;
-      const model = mountModel(el("lab-model"), design.cad, stage === "sim" ? field : undefined);
+        : shown.sim;
+      const model = mountModel(el("lab-model"), shown.cad, stage === "sim" ? field : undefined);
       clearModel = model.dispose;
       if (stage === "sim" && !useExternal) updateScreening = model.updateScreening;
     }
@@ -199,7 +188,7 @@ export function mountWorkspace(
     const r = design.cad.recipe;
     const values: Record<string, unknown> =
       stage === "sim"
-        ? { ...design.sim.settings }
+        ? { ...(agentDraft ?? design).sim.settings }
         : { ...r, topX: r.topBay[0], topZ: r.topBay[1], baseX: r.baseBay[0], baseZ: r.baseBay[1] };
     const fields = stage === "sim" ? simFields : cadFields;
     el("lab-fields").innerHTML = fields
@@ -296,6 +285,7 @@ export function mountWorkspace(
     result.innerHTML = comparisonPanel(baseline, candidate, dirty, [...cadFields, ...simFields]) +
       `<p>Peak axial stress ${number(Math.max(...s.stressMPa), 2)} MPa · ${external ? "Separate FEA &amp; CFD available" : "No matching solver run"}</p><div id="lab-checks"></div>`;
     el("pin-design").onclick = () => {
+      resetAgent();
       baseline = design;
       summary();
     };
@@ -323,6 +313,10 @@ export function mountWorkspace(
     el<HTMLButtonElement>("lab-redo").disabled = dirty || !future.length;
   }
   function paint() {
+    resetAgent();
+    agent.hidden = stage !== "sim" || !!study || useExternal || location.protocol === "file:";
+    el("lab-fields").inert = !!agentDraft;
+    el<HTMLButtonElement>("lab-reset").disabled = !!agentDraft;
     el("comparison-live").textContent = "";
     document.body.dataset.stage = stage;
     layout(false);
@@ -380,7 +374,7 @@ export function mountWorkspace(
       stage === "cad" ? "Jacket assembly" : useExternal ? "Member stress" : "Leg stress & reactions";
     el("lab-heading").textContent = stage === "cad" ? "Geometry" : "Screening inputs";
     inputs();
-    summary();
+    summary(agentDraft ?? design);
     primary();
     setView(stage === "cad" && showingDraft);
   }
@@ -401,6 +395,7 @@ export function mountWorkspace(
       if (historyStack.length > 40) historyStack.shift();
       future.length = 0;
     }
+    agentDraft = undefined;
     design = next;
     dirty = false;
     if (!resultFor()) useExternal = false;
@@ -411,6 +406,10 @@ export function mountWorkspace(
   }
   function commit(explicit = false) {
     if (!dirty) return true;
+    if (agentDraft && !explicit) {
+      error("Apply or discard the AI preview first.");
+      return false;
+    }
     if (!explicit && focused && stage === "cad") {
       layout(true);
       error("Review your geometry edits. Apply changes or undo before continuing.");
@@ -418,7 +417,7 @@ export function mountWorkspace(
     }
     if (!form.reportValidity()) return false;
     try {
-      change(readEdits());
+      change(agentDraft ?? readEdits());
       return true;
     } catch (e) {
       fail(e);
@@ -462,6 +461,7 @@ export function mountWorkspace(
     if (dirty && !compiled) el("lab-result").querySelector(".lab-kicker")!.textContent = "Invalid input · Applied values";
   }
   form.oninput = () => {
+    resetAgent();
     dirty = true;
     error();
     primary();
@@ -488,6 +488,12 @@ export function mountWorkspace(
   el("lab-undo").onclick = () => {
     if (dirty) {
       dirty = false;
+      if (agentDraft) {
+        agentDraft = undefined;
+        error();
+        paint();
+        return;
+      }
       inputs();
       if (stage === "sim") previewScreening();
       error();
@@ -588,6 +594,7 @@ export function mountWorkspace(
     }
   };
   el("lab-open").onclick = () => {
+    if (agentDraft) return error("Apply or discard the AI preview first.");
     if (!focused || stage !== "cad" || commit()) input.click();
   };
   input.onchange = async () => {
@@ -597,6 +604,7 @@ export function mountWorkspace(
     try {
       if (file.size > 1048576) throw new Error("Select a recipe or review smaller than 1 MiB.");
       const json = JSON.parse(await file.text());
+      if (agentDraft) return error("Apply or discard the AI preview first.");
       const next = json?.cad ? parseReview(json) : solveDesign(json, design.sim.settings);
       study = undefined;
       report = json?.fea || json?.flow ? readFields(next, json) : undefined;
