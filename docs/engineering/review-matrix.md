@@ -69,9 +69,9 @@ The independent UI lane reported 24 covered interactions on the standalone build
 
 | Ticket | Engineer action | Related capabilities | Negative test | Stop condition |
 |---|---|---|---|---|
-| 26 | Register → Revision basis | C056 | Unknown requirements and two files with conflicting bytes retain a review hold | Display both sources and request a basis. |
-| 27 | Sheet manager → Block tree | C057 | A cycle or absent definition marks each affected instance unresolved | Show its parent chain and allow relinking. |
-| 28 | Sheet manager → Viewports | C057 C064 | Ambiguous ownership or a missing clip must prevent an exact claim | Show a diagnostic outline and offer source repair. |
+| 26 | Register → Revision basis | C067 C056 | Unknown requirements and two files with conflicting bytes retain a review hold | Display both sources and request a basis. |
+| 27 | Sheet manager → Block tree | C067 C057 | A cycle or absent definition marks each affected instance unresolved | Show its parent chain and allow relinking. |
+| 28 | Sheet manager → Viewports | C067 C057 C064 | Ambiguous ownership or a missing clip must prevent an exact claim | Show a diagnostic outline and offer source repair. |
 | 29 | Sheet manager → Title fields | C055 C064 | Wrong sheet identity, overflow or a substituted font keeps the field unresolved | Never synthesize a signature or approval. |
 | 30 | Calculations → Difference inspector | C065 | Unknown frame, unverified formula or zero total leaves the calculation unresolved | Keep a rounding-compatible difference visible. |
 | 31 | Compare → Rebuild package | C060 C064 C065 | A renamed reference duplicate, late worker, missing page or altered control blocks the affected score | Retain the prior attempt and offer a new review. |

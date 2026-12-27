@@ -31,3 +31,5 @@ Run a fictional integration fixture through Sheet manager → Viewports. Retain 
 C057, C064 in the [catalogue](../../../docs/engineering/capabilities.json). End-to-end UI acceptance is untested.
 
 See the [review matrix](../../../docs/engineering/review-matrix.md) for the rejection case.
+
+C067 at 5b07baa checks fictional inputs at the research boundary. The connected user workflow remains open.

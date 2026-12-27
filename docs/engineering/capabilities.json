@@ -528,6 +528,14 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/section_profiles.py",
       "limit": "Sampled flange roots, reference joints and chord rotations. Taper order depends on neighboring diameters. No angle placement, cone mass or unequal box walls. Caller verifies metric deck and orientation."
+    },
+    {
+      "id": "C067",
+      "name": "Provisional basis, nested insertion and viewport owner checks",
+      "status": "Research",
+      "evidence": "scripts/engineering/reproduction.py",
+      "revision": "5b07baa",
+      "limit": "Explicit reviewed records, vertical normals and unambiguous scoped handles only. No CAD parser, host plotting, interface or issue decision."
     }
   ],
   "proposals": [
