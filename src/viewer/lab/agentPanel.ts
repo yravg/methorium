@@ -24,12 +24,17 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     <label>Each sling (USD/m) <input type="number" step="any" id="sling-rate" value="1500"></label>
     <fieldset id="installed-inputs" hidden><legend>Installed cost · USD</legend>
     ${rateFields.map(([key,label]) => `<label>${label}<input id="rate-${key}" type="number" min="0" step="any" value="${exampleRates[key]}"></label>`).join("")}
-    <p>Fabrication excludes steel. Freight uses dry tonnes and nautical miles. Spread days include Procedure time, extra hours and weather. Enter zero for included allowances.</p></fieldset>
+    <div class="weather-picks" role="group" aria-label="Weather availability examples">
+      <button type="button" data-hours="24">Clear · 24 h</button>
+      <button type="button" data-hours="20">Mixed · 20 h</button>
+      <button type="button" data-hours="12">Limited · 12 h</button>
+    </div>
+    <p>Use forecast workable hours per day for this estimate. Presets are examples. Effective crane capacity cannot exceed the linked crane or hook limits. Fabrication excludes steel.</p></fieldset>
     <p>Illustrative inputs only. Confirm before running.</p></fieldset></details>
     <button id="agent-run">Run comparison</button>
     </form><div id="agent-answer" role="status"></div>
     <div id="agent-scenarios"></div>
-    <button type="button" id="agent-reprice" hidden>Edit rates</button>
+    <button type="button" id="agent-reprice" hidden>Edit rates &amp; conditions</button>
     <button type="button" id="agent-discard" hidden>Discard preview</button>`;
   const form = host.querySelector("form")!;
   const request = host.querySelector("textarea")!;
@@ -68,6 +73,14 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     scenarios.replaceChildren();
   }
   cost.oninput = minimum.oninput = clearResult;
+  const workable = host.querySelector<HTMLInputElement>("#rate-workable")!;
+  workable.max = "24";
+  for (const button of extras.querySelectorAll<HTMLButtonElement>("[data-hours]")) {
+    button.onclick = () => {
+      workable.value = button.dataset.hours!;
+      workable.dispatchEvent(new Event("input", {bubbles:true}));
+    };
+  }
   request.oninput = () => {
     clearResult();
     extras.hidden = extras.disabled = !wantsInstalled(request.value);
@@ -123,8 +136,8 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     const rates = wantsInstalled(prompt) ? {...exampleRates} : undefined;
     if (rates) {
       for (const [key] of rateFields) rates[key] = rate("rate-"+key);
-      try { validateRates(rates); } catch {
-        answer.textContent = "Check installed rates and quantities. Each must be zero or greater.";
+      try { validateRates(rates); } catch (e) {
+        answer.textContent = e instanceof Error ? e.message : "Check installed rates and quantities.";
         return;
       }
     }

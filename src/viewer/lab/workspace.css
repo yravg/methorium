@@ -760,3 +760,6 @@ body:not(.dark) #transport {
 .cost-lines { width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
 .cost-lines th, .cost-lines td { padding: 3px 0; text-align: right; border-bottom: 1px solid var(--border); }
 .cost-lines th:first-child, .cost-lines td:first-child { text-align: left; }
+.weather-picks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+#design-agent .weather-picks button { font-size: 11px; padding: 5px; flex-grow: 1; }
+.duration-detail { font-variant-numeric: tabular-nums; }

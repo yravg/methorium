@@ -1,3 +1,4 @@
+import { referenceLength, referenceUse } from "./installationTime";
 import { percentLabel } from "./comparison";
 import type { Option, Search } from "./optimizer";
 
@@ -17,7 +18,8 @@ export function tradeoffs(result: Search, selected?: Option) {
     return `<button type="button" data-option="${i}" aria-pressed="${selected === r}">
       <span class="lab-row"><b>${i+1} · ${label}</b><b>${money(r.cost)}</b></span>
       <span>${r.mass.toFixed(2)} t · ${r.wall} mm wall · ${r.length} m slings</span>
-      <span>Sling ${percentLabel(r.ratio)} · Axial ${r.stress.toFixed(3)} MPa</span>${delta}
+      <span>Sling ${percentLabel(r.ratio)} · Axial ${r.stress.toFixed(3)} MPa</span>
+      ${r.breakdown ? `<strong>${r.breakdown.time.hours.toFixed(2)} h offshore · ${money(r.breakdown.offshore)}</strong>` : ""}${delta}
     </button>`;
   });
   return `<div class="tradeoffs">
@@ -36,12 +38,25 @@ function installedDetails(result: Search, selected: Option | undefined, money: (
   const study = result.study!;
   const rates = study.rates!;
   if (!b) return "";
+  const t = b.time;
   const lines = [["Steel", b.steel], ["Four slings", b.rigging], ["Fabrication", b.fabrication],
     ["Transportation", b.transport], ["Offshore installation", b.offshore], ["Total installed", b.total]] as const;
   const prior = (result.previous ?? []).map((row, i) => ({row, prior:i+1}))
     .sort((a,b) => a.row.breakdown!.total-b.row.breakdown!.total);
   return `<details open><summary>Selected cost breakdown</summary>
     <table class="cost-lines"><tbody>${lines.map(([label,v]) => `<tr><td>${label}</td><td>${money(v)}</td></tr>`).join("")}</tbody></table>
+    </details>
+    <details class="duration-detail"><summary>Installation time · ${t.hours.toFixed(2)} h</summary>
+    <p>Linked Procedure ${t.procedureMinutes} min. Planning estimate only. Playback stays unchanged.</p>
+    <p>Fixed work and holds ${t.fixedMinutes.toFixed(1)} min<br>
+      Connect and release ${t.riggingMinutes.toFixed(1)} min<br>
+      Loaded crane motion ${t.loadedMinutes.toFixed(1)} min<br>
+      Adjusted sequence ${t.minutes.toFixed(1)} min</p>
+    <p>Extra work ${rates.extraHours} h · Productive ${t.productiveHours.toFixed(2)} h<br>
+      Weather delay ${t.weatherHours.toFixed(2)} h at ${rates.workable} workable h/day<br>
+      Total ${t.hours.toFixed(2)} h · ${b.days.toFixed(4)} spread days</p>
+    <p>Factored hook load ${selected!.design.sim.hookLoad.toFixed(1)} t / ${t.capacity} t effective capacity = ${(t.use*100).toFixed(2)}%. Requested capacity ${rates.crane} t.</p>
+    <p>Illustrative model. Rigging minutes scale with sling length relative to ${referenceLength} m. Half the loaded motion time scales with hook utilization relative to ${(referenceUse*100).toFixed(2)}%. Weather prorates all productive hours by 24 / ${rates.workable}. No forecast feed or continuous weather window check.</p>
     </details>
     <details><summary>Previous three, repriced</summary>
     <p>Weight and supply ranking on this grid, reordered by installed cost.</p>
@@ -50,6 +65,6 @@ function installedDetails(result: Search, selected: Option | undefined, money: (
     <details><summary>Rates and ranking</summary>
     <p>All qualifying options sorted by installed USD, then lighter mass and lower sling utilization. Display rounds each line independently.</p>
     <p>Steel $${study.steel}/t plus fabrication $${rates.fabrication}/t. Four slings at $${study.sling}/m. Freight at $${rates.freight}/t·nmi over ${rates.distance} nmi.</p>
-    <p>Linked Procedure ${b.minutes} min + ${rates.extraHours} h, with ${rates.weather}% extra time = ${b.days.toFixed(4)} spread days at $${rates.spread}/day, plus $${rates.mobilization} mobilization and demobilization.</p>
+    <p>Dynamic installation estimate of ${b.days.toFixed(4)} spread days at $${rates.spread}/day, plus $${rates.mobilization} mobilization and demobilization.</p>
     <p>Fictional screening estimate. No separate allowance for engineering, taxes, contingency or charter minimums.</p></details>`;
 }

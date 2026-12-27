@@ -1,3 +1,4 @@
+import { CapacityError, installationTime } from "./installationTime";
 import { installedCost, validateRates, type Breakdown, type Rates } from "./installedCost";
 import { z } from "zod";
 import type { CompileResult } from "../../core";
@@ -108,7 +109,10 @@ export async function optimize(source: Design, target: number, minimum: number |
         const stress = Math.max(...sim.stressMPa);
         const mass = design.cad.mass;
         const linked = check(design);
-        if (study?.rates) row.breakdown = installedCost(mass, length, linked.timeline.procedureDuration, study, study.rates);
+        if (study?.rates && linked.timeline.steps.length) {
+          const time = installationTime(design, linked.timeline, study.rates);
+          row.breakdown = installedCost(mass, length, time, study, study.rates);
+        }
         const cost = row.breakdown?.total ?? (study ? mass * study.steel + 4 * length * study.sling : 0);
         const issue = linked.findings.find(f => f.severity !== "info");
         if (!linked.timeline.steps.length || issue) row.reason = issue?.code ?? "Invalid Procedure";
@@ -121,7 +125,7 @@ export async function optimize(source: Design, target: number, minimum: number |
           if (study) pool.push(Object.assign(row, { mass, cost, stress, ratio: row.ratio, layer: 0 }));
           else if (!result.best) result.best = Object.assign(row, { design });
         }
-      } catch { row.reason = "Invalid design"; }
+      } catch (e) { row.reason = e instanceof CapacityError ? e.message : "Invalid design"; }
     }
   }
   if (study) {

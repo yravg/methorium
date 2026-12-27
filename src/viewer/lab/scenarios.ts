@@ -23,12 +23,12 @@ export function showScenarios(host: HTMLElement, result: Search, choose?: (optio
     </div>
     <div>Ranked by thickest leg wall, then shortest sling.</div>`;
   host.innerHTML = (result.study ? tradeoffs(result, selected) +
-    (selected ? "" : '<p>No qualifying option. Review the bounds and stress cap.</p>') : summary) + `
+    (selected ? "" : '<p>No qualifying option. Review bounds, crane capacity and stress cap.</p>') : summary) + `
     <details><summary>${passing} of ${rows.length} scenarios qualify</summary>
       <p>Limits and load settings stay fixed. Linked warnings and errors exclude a scenario.</p>
       <p>Sling ${current.length}–${current.length+6} m in 0.5 m steps. ${minimum === current.wall ? "Leg wall fixed." : "Wall down to "+minimum+" mm in 1 mm steps, including the minimum."}</p>
       <div class="search-list" tabindex="0" aria-label="Tested scenarios">
-      <table><thead><tr><th>Sling m</th><th>Wall mm</th><th>Use</th><th>Result</th></tr></thead>
+      <table><thead><tr><th>Sling m</th><th>Wall mm</th><th>Use</th>${result.study?.rates ? "<th>Hours</th>" : ""}<th>Result</th></tr></thead>
       <tbody></tbody></table></div>
     </details><small>Fictional screening only. Check headroom and structural capacity separately.</small>`;
   for (const button of host.querySelectorAll<HTMLButtonElement>("[data-option]")) {
@@ -48,7 +48,7 @@ export function showScenarios(host: HTMLElement, result: Search, choose?: (optio
   for (const row of rows) {
     const tr = body.insertRow();
     if (row === best) tr.className = "search-best";
-    for (const value of [row.length, row.wall, percent(row.ratio), row.reason ?? (row === best ? "Preview" : "Meets")])
+    for (const value of [row.length, row.wall, percent(row.ratio), ...(result.study?.rates ? [row.breakdown?.time.hours.toFixed(2) ?? "—"] : []), row.reason ?? (row === best ? "Preview" : "Meets")])
       tr.insertCell().textContent = String(value);
   }
 }

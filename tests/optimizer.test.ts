@@ -73,11 +73,13 @@ it("recognizes a top three request with a long model explanation but rejects a c
 import { installedCost, exampleRates } from "../src/viewer/lab/installedCost";
 it("prices four slings, net fabrication, freight, and prorated offshore time once", () => {
   const rates = {...exampleRates, fabrication:1200, freight:2, distance:150, spread:240000,
-    extraHours:6, weather:20, mobilization:50000};
-  const cost = installedCost(100,25,360,study,rates);
+    extraHours:6, workable:20, mobilization:50000};
+  const time = installationTime(initial,check(initial).timeline,rates);
+  const cost = installedCost(100,25,time,study,rates);
   expect(cost).toMatchObject({steel:150000,rigging:150000,fabrication:120000,
-    transport:30000,offshore:194000,total:644000});
-  expect(()=>installedCost(100,25,360,study,{...rates,freight:-1})).toThrow();
+    transport:30000,total:642000});
+  expect(cost.offshore).toBeCloseTo(192000);
+  expect(()=>installedCost(100,25,time,study,{...rates,freight:-1})).toThrow();
 });
 it("re-ranks the entire feasible grid by total and reports the prior shortlist", async()=>{
   const run = (rates:typeof exampleRates) => optimize(initial,50,45,check,undefined,{...study,rates});
@@ -85,10 +87,43 @@ it("re-ranks the entire feasible grid by total and reports the prior shortlist",
   const top = result.options!;
   expect(top.map(r=>r.cost)).toEqual(result.rows.filter(r=>!r.reason).map(r=>r.cost!).sort((a,b)=>a-b).slice(0,3));
   expect(result.previous?.map(r=>r.wall)).toEqual([48,49,47]);
-  expect(top.map(r=>[r.wall,r.length])).toEqual([[47,29],[47,29.5],[48,26.5]]);
-  expect(top[0]!.breakdown?.minutes).toBe(check(initial).timeline.procedureDuration);
+  expect(top.map(r=>[r.wall,r.length])).toEqual([[47,29],[48,26.5],[47,29.5]]);
+  expect(new Set(top.map(r=>r.breakdown!.time.hours)).size).toBe(3);
+  for (const row of top) {
+    const b = row.breakdown!;
+    expect(b.offshore).toBeCloseTo(exampleRates.mobilization + b.time.hours / 24 * exampleRates.spread);
+  }
+  expect(top[0]!.breakdown?.time.procedureMinutes).toBe(check(initial).timeline.procedureDuration);
   const fixed = await run({...exampleRates,mobilization:exampleRates.mobilization+5000});
   expect(fixed.options![0]!.cost-top[0]!.cost).toBeCloseTo(5000);
   const lower = await run({...exampleRates,fabrication:1,freight:0});
   expect(lower.options![0]!.wall).toBe(49);
+});
+
+import { installationTime } from "../src/viewer/lab/installationTime";
+it("separates loaded motion and rigging from holds, sailing and empty recovery",()=>{
+  const time = installationTime(initial,check(initial).timeline,exampleRates);
+  expect(time).toMatchObject({procedureMinutes:350,riggingMinutes:105,loadedMinutes:145,fixedMinutes:100,capacity:2500});
+  expect(time.hours).toBeCloseTo(21.4);
+  expect(time.weatherHours).toBeCloseTo(21.4-12-350/60);
+});
+it("responds to weight, length, crane capacity and workable time independently",()=>{
+  const estimate = (legWall=.055,slingLength=24,crane=2500,workable=20) => {
+    const d = solveDesign({...initial.cad.recipe,legWall,slingLength},initial.sim.settings);
+    return installationTime(d,check(d).timeline,{...exampleRates,crane,workable});
+  };
+  const base = estimate();
+  expect(estimate(.060).hours).toBeGreaterThan(base.hours);
+  expect(estimate(.055,30).riggingMinutes).toBeCloseTo(131.25);
+  expect(estimate(.055,24,1500).loadedMinutes).toBeGreaterThan(base.loadedMinutes);
+  expect(estimate(.055,24,3000).capacity).toBe(2500);
+  expect(estimate(.055,24,2500,24).weatherHours).toBe(0);
+  expect(estimate(.055,24,2500,12).hours).toBeCloseTo(base.hours*20/12);
+  expect(()=>estimate(.055,24,2500,0)).toThrow();
+  expect(()=>estimate(.055,24,2500,25)).toThrow();
+});
+it("excludes over-capacity scenarios rather than pricing through overload",async()=>{
+  const result=await optimize(initial,50,45,check,undefined,{...study,rates:{...exampleRates,crane:750}});
+  expect(result.options).toEqual([]);
+  expect(result.rows[0]?.reason).toMatch(/capacity/i);
 });
