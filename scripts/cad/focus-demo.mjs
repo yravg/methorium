@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 
 const target = process.argv[2];
 if (!target) throw Error("Provide a new HTML output file");
+const simulation = process.argv.includes("--comparison");
 const result = await build({
   logLevel: "error",
   plugins: [{
@@ -13,7 +14,11 @@ const result = await build({
     enforce: "pre",
     transform(text, id) {
       if (!id.endsWith("/viewer/main.ts") && !id.endsWith("/viewer/lab/workspace.ts")) return;
-      const query = '(location.hash.slice(1) || "mode=cad&focus=1")';
+      const query = simulation ? '(location.hash.slice(1) || "mode=sim")' : '(location.hash.slice(1) || "mode=cad&focus=1")';
+      if (simulation && id.endsWith("/viewer/main.ts")) {
+        // Wait for workspace initialization, including any top-level awaits.
+        text += '\nif (!location.hash) document.querySelector<HTMLButtonElement>(".sling-picks button:nth-child(2)")?.click();';
+      }
       return text.replaceAll("location.search", query)
         .replaceAll("new URL(location.href)", 'new URL("?" + ' + query + ', location.href)')
         .replaceAll('history.replaceState(null, "", url)', 'history.replaceState(null, "", "#" + url.search.slice(1))');

@@ -4,6 +4,7 @@ import { mountStudy } from "./studyPanel";
 import { readFields, sampleFields, type External } from "./solvers";
 import { toDxf } from "../../../packages/cad-core";
 import { mountDraft } from "./draft";
+import { compareDesigns, comparisonPanel } from "./comparison";
 import { mountModel } from "./model";
 import {
   parseReview,
@@ -80,18 +81,20 @@ export function mountWorkspace(
   let study: PhysicsCase | undefined =
     initialStage === "sim" ? cases.find((k) => k === queryCase) : undefined;
   const uploaded = new Map<PhysicsCase, { file: unknown; job: Report }>();
+  let baseline = initial;
+  let updateScreening: ((next: Design["sim"]) => void) | undefined;
   let design = initial,
     stage = initialStage,
     showingDraft = false,
     dirty = false;
-  const resultFor = () => {
+  const resultFor = (candidate = design) => {
     if (report)
       try {
-        return readFields(design, report);
+        return readFields(candidate, report);
       } catch {
         /* An edit can invalidate a local result. */
       }
-    return sampleFields(design);
+    return sampleFields(candidate);
   };
   const historyStack: Design[] = [],
     future: Design[] = [];
@@ -118,7 +121,7 @@ export function mountWorkspace(
     <button type="button" id="cad-close" aria-label="Close geometry" hidden>×</button>
     <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
     <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Symmetric lift and steady current. Axial leg stress is not a von Mises field. Separate wave-impact and local-joint studies are available under Simulation. No buckling or soil capacity checks. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
-    </div><div class="lab-action"><div role="alert" id="lab-error" hidden></div><button id="lab-next" form="lab-edit"></button></div></div>
+    </div><div class="lab-action"><span id="comparison-live" role="status"></span><div role="alert" id="lab-error" hidden></div><button id="lab-next" form="lab-edit"></button></div></div>
     <input type="file" id="study-input" accept=".json" hidden><input type="file" id="lab-input" accept=".json" hidden>`;
   const form = el<HTMLFormElement>("lab-edit");
   // Layout changes never remount the model or recreate the draft and form.
@@ -187,7 +190,9 @@ export function mountWorkspace(
             tensions: [],
           }
         : design.sim;
-      clearModel = mountModel(el("lab-model"), design.cad, stage === "sim" ? field : undefined);
+      const model = mountModel(el("lab-model"), design.cad, stage === "sim" ? field : undefined);
+      clearModel = model.dispose;
+      if (stage === "sim" && !useExternal) updateScreening = model.updateScreening;
     }
   }
   function inputs() {
@@ -203,6 +208,30 @@ export function mountWorkspace(
           `<label><span>${name}</span><input type="number" name="${key}" aria-label="${name}" required step="${key === "levels" ? 1 : "any"}" min="${key === "levels" ? 2 : key === "current" ? 0 : key === "daf" ? 1 : 0.000001}" value="${Number((Number(values[key]) * (unit === "mm" ? 1000 : 1)).toPrecision(12))}"><small>${unit}</small></label>`,
       )
       .join("");
+    if (stage === "sim") {
+      const sling = form.querySelector<HTMLInputElement>('[name="slingLimit"]')!;
+      const picks = document.createElement("div");
+      picks.className = "sling-picks";
+      picks.setAttribute("role", "group");
+      picks.setAttribute("aria-label", "Example sling limits");
+      for (const tonnes of [450, 400, 200]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = tonnes + " t";
+        button.onclick = () => {
+          sling.value = String(tonnes);
+          sling.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        picks.append(button);
+      }
+      const select = () => {
+        for (const button of picks.children)
+          button.setAttribute("aria-pressed", String(button.textContent === sling.valueAsNumber + " t"));
+      };
+      sling.oninput = select;
+      select();
+      sling.closest("label")!.after(picks);
+    }
   }
   function readEdits() {
     const data = new FormData(form);
@@ -218,8 +247,8 @@ export function mountWorkspace(
     }
     return solveDesign(r, settings);
   }
-  function summary() {
-    const { cad: c, sim: s } = design;
+  function summary(candidate = design, compiled?: CompileResult) {
+    const { cad: c, sim: s } = candidate;
     const sim = stage === "sim";
     const metrics = sim
       ? [
@@ -243,7 +272,8 @@ export function mountWorkspace(
         '<div class="lab-kicker">DESIGN BASIS &nbsp; / &nbsp; SI</div><h3>Four-leg jacket</h3><p>Dimensions drive the model, its mass and the linked lift sequence.</p>';
       return;
     }
-    const external = resultFor();
+    const external = resultFor(candidate);
+    el<HTMLButtonElement>("lab-solved").disabled = !external;
     if (useExternal && external) {
       const { fea, flow } = external;
       result.innerHTML = `<div class="lab-kicker">${report ? "REVIEW" : "SAVED"} SOLVER RUN</div>
@@ -262,13 +292,13 @@ export function mountWorkspace(
         .join("");
       return;
     }
-    const findings = api.preview(design).findings;
-    const factors: [string, number][] = [
-      ["Hook", s.hookLoad / s.settings.hookLimit],
-      ["Max sling", Math.max(...s.tensions) / s.settings.slingLimit],
-      ["Axial stress", s.utilization],
-    ];
-    result.innerHTML = `<div class="lab-kicker">ANALYTICAL ONLY</div><h3>Lift & current</h3><p>Estimated demand / input limit. Dry jacket only, excluding rigging mass. ${external ? "See FEA &amp; CFD for the separate solver cases." : "No matching solver run. Import a new solver review via Files."}</p>${factors.map(([k, v]) => `<div class="lab-ratio" data-over="${v > 1}"><span>${k}</span><strong>${number(v * 100)}%</strong><i><b style="width:${Math.min(100, v * 100)}%"></b></i></div>`).join("")}<p>Peak axial stress ${number(Math.max(...s.stressMPa), 2)} MPa</p><div id="lab-checks"></div>`;
+    const findings = (compiled ?? api.preview(candidate)).findings;
+    result.innerHTML = comparisonPanel(baseline, candidate, dirty, [...cadFields, ...simFields]) +
+      `<p>Peak axial stress ${number(Math.max(...s.stressMPa), 2)} MPa · ${external ? "Separate FEA &amp; CFD available" : "No matching solver run"}</p><div id="lab-checks"></div>`;
+    el("pin-design").onclick = () => {
+      baseline = design;
+      summary();
+    };
     const checks = el("lab-checks");
     if (!findings.length) checks.textContent = "No findings within this screening model.";
     for (const f of findings) {
@@ -293,6 +323,7 @@ export function mountWorkspace(
     el<HTMLButtonElement>("lab-redo").disabled = dirty || !future.length;
   }
   function paint() {
+    el("comparison-live").textContent = "";
     document.body.dataset.stage = stage;
     layout(false);
     lab.hidden = stage === "procedure";
@@ -305,6 +336,7 @@ export function mountWorkspace(
     document.title = `${label[stage]} · Methorium`;
     clearModel?.();
     clearModel = undefined;
+    updateScreening = undefined;
     if (stage === "procedure") return;
     api.pause();
     el("lab-modes").hidden = stage === "sim";
@@ -403,10 +435,37 @@ export function mountWorkspace(
     lab.querySelector(".lab-scroll")!.scrollTop = 0;
     if (stage === "procedure") api.show(design, step, draft?.deckLines() ?? [], resultFor());
   }
+  function previewScreening() {
+    let candidate = design;
+    let compiled: CompileResult | undefined;
+    if (dirty) {
+      try {
+        if (!form.checkValidity()) throw new Error("Check the screening inputs.");
+        const next = readEdits();
+        const result = api.preview(next);
+        if (!result.timeline.steps.length) throw new Error(result.findings[0]?.message || "Invalid design.");
+        candidate = next;
+        compiled = result;
+      } catch (e) {
+        error("Showing applied values. " + (e instanceof Error ? e.message.slice(0, 160) : "Invalid input."));
+      }
+    }
+    summary(candidate, compiled);
+    updateScreening?.(candidate.sim);
+    const live = el("comparison-live");
+    live.textContent = "";
+    if (compiled) {
+      const { rows } = compareDesigns(baseline, candidate);
+      live.textContent = rows.map(r => r.name + " " + (r.ratio * 100).toFixed(2) + "%" +
+        (r.ratio > 1 ? " over limit" : "")).join(" · ");
+    }
+    if (dirty && !compiled) el("lab-result").querySelector(".lab-kicker")!.textContent = "Invalid input · Applied values";
+  }
   form.oninput = () => {
     dirty = true;
     error();
     primary();
+    if (stage === "sim") previewScreening();
   };
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -415,12 +474,12 @@ export function mountWorkspace(
     } else go(stage === "cad" ? "sim" : "procedure");
   };
   el("lab-reset").onclick = () => {
-    const baseline = readDesign(new URLSearchParams());
+    const defaults = readDesign(new URLSearchParams());
     try {
       change(
         stage === "cad"
-          ? solveDesign(baseline.cad.recipe, design.sim.settings)
-          : solveDesign(design.cad.recipe, baseline.sim.settings),
+          ? solveDesign(defaults.cad.recipe, design.sim.settings)
+          : solveDesign(design.cad.recipe, defaults.sim.settings),
       );
     } catch (e) {
       fail(e);
@@ -430,6 +489,7 @@ export function mountWorkspace(
     if (dirty) {
       dirty = false;
       inputs();
+      if (stage === "sim") previewScreening();
       error();
       primary();
       return;

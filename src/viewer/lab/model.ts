@@ -21,7 +21,7 @@ function detail(cad: Cad, sim: Sim | undefined, i: number) {
 }
 
 /** Own only the drawing surface. Disposing leaves the host and sibling controls intact. */
-export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim): () => void {
+export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim) {
   const prefix = `ml-${++sequence}-`;
   const root = document.createElement("div");
   root.className = "ml-model";
@@ -182,9 +182,17 @@ export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim): () => void {
   const observer = new ResizeObserver(schedule);
   observer.observe(svg);
   paint();
-  return () => {
-    observer.disconnect();
-    cancelAnimationFrame(raf);
-    root.remove();
+  return {
+    updateScreening(next: Sim) {
+      sim = next;
+      root.querySelector(".ml-key span:last-child")!.textContent =
+        Math.max(...next.stressMPa.map(Math.abs)).toFixed(2) + " peak";
+      schedule();
+    },
+    dispose() {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+      root.remove();
+    },
   };
 }
