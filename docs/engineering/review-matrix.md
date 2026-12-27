@@ -33,3 +33,34 @@ These are proposed controls and acceptance tests for the [local tickets](spec.md
 ## Integration checks
 
 For each ticket record the permanent screen number, build revision, input fixture, expected state, observed state and evidence location. A workshop interaction establishes only UI behavior. A real binding additionally requires reopening the saved result, verifying a source change invalidates that result and testing cancellation. A direct import has no independent source verification unless the caller supplies the source inventory. Keep unavailable checks marked untested.
+
+## M2 fictional workshop snapshot
+
+The independent UI lane reported 24 covered interactions on the standalone build with digest `5efaccfdc9a6d432554e9fa24feb1b88e88f07b15b64a751895e1dd251fb3699`. Each row maps a workshop control to a local ticket. The N IDs belong to the prototype. They do not allocate application window numbers. Recheck integration in the real application before changing any ticket status. See the engineering handoff for reproduction and location.
+
+| Control | M2 view | Tickets | Workshop interaction |
+|---|---|---|---|
+| N01 | M2 · Run / Register-launch | 01 | Existing MEDR-042 New run opens the same numbered review workspace. |
+| N02 | M2 · Native-sites | 01 / 05 | Select project, date and donor. Inspect disclosed calibration. |
+| N03 | M2 · Native-sources | 02 | Inspect parent digest and member index. Missing history and duplicate digest remain explicit. |
+| N04 | M2 · Sources | 03 | Retain the 42 m configuration and exclude duplicate and superseded inputs. |
+| N05 | M2 · Native-sources | 05 | Four distinct modes. Lock inputs and block cross-mode comparisons. |
+| N06 | M2 · Native-cad | 07 | Pick JOINT MEMBER offset GRUP or SECT line for four sample shapes. |
+| N07 | M2 · Native-profile | 03 | Inspect four metric profiles, source direction, web and flange detail. |
+| N08 | M2 · Native-identity | 07 | Orbit the assembly, pick M13, inspect shared endpoints and trace to DXF. |
+| N09 | M2 · Native-depth | 24 | Inspect depth-tested solids. Orbit, hide, restore, reverse submission order and pick the visible surface. |
+| N10 | M2 · Native-cad | 07 | Isolate M12 correct N4 reject substituted IDs and match independent source_parts. |
+| N11 | M2 · Steps | 04 | Reuse Step and stage checks for S9 Release and S10 Recovery. |
+| N12 | M2 · Native-path-edit | 08 / 09 | Edit a local grid by command or handle. Apply or cancel, undo, redo and restore the original. |
+| N13 | M2 · Native-plot | 05 | Toggle issued candidate overlay and anchors. Verify P1 and P2 independently. Unpaired pages stay ordinal. |
+| N14 | M2 · Native-pixels | 05 / 20 | Inspect issued and candidate rasters, pixel differences and magnified detail. |
+| N15 | M2 · Native-calc | 06 | Select workbook cells and Word component row. Dry buoyancy first moments and frame shown separately. |
+| N16 | M2 · Native-calc | 06 | Compare print controls with exact possible rounding outside bounds and unknown samples. |
+| N17 | M2 · Native-ledger | 06 / 14 | Inspect wet tow and operating row sets and compare buoyant centres to printed controls. |
+| N18 | M2 · Native-history | 11 / 12 | Compare hook, immersion and flooding histories at a shared cursor. |
+| N19 | M2 · Native-run / Factory-worker | 18 | Queue pause resume cancel and retry. Exclude partial attempts and retain checkpoint lineage. |
+| N20 | M2 · Native-run | 20 | Compare three builds against fixed N7 and inspect rejected source substitution. |
+| N21 | M2 · Native-run | 07 | Inspect three MCP previews with units frames and may_issue false. No tool invoked. |
+| N22 | M2 · Native-stale | 16 | Invalidate sheet basis checks and submission after a correction. Preserve the frozen output. |
+| N23 | M2 · Issue4D / Native-run | 17 | Use the existing review path and inspect a blocked release in the new trial. |
+| N24 | M2 · Run | 22 | Reuse permanent M2 screen window favourite and keyboard controls. |

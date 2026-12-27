@@ -524,10 +524,10 @@
     {
       "id": "C066",
       "status": "Research",
-      "name": "Read named metric sections and project default-axis prismatic edges",
+      "name": "Read metric sections, infer taper order and project prismatic edges",
       "revision": "HEAD",
       "evidence": "scripts/engineering/section_profiles.py",
-      "limit": "No fillets, unequal box wall thickness, rotated axes or conical mass calculation. Caller verifies metric deck and orientation."
+      "limit": "Sampled flange roots, reference joints and chord rotations. Taper order depends on neighboring diameters. No angle placement, cone mass or unequal box walls. Caller verifies metric deck and orientation."
     }
   ],
   "proposals": [
