@@ -59,4 +59,10 @@ await bundle.close();
 const assembled = output[0].code;
 mkdirSync("public/part-tools", { recursive: true });
 writeFileSync("public/part-tools/worker.mjs", assembled + "\n/*\n" + notes.join("\n").replaceAll("*/","* /") + "\n*/\n");
-console.log("Prepared CAD part tools");
+// The interactive screening form and URL restoration need a synchronous,
+// pure Rust solver after initialization, independently of the Pali worker.
+const glue = read(join(scratch,"methorium.js"));
+const init = '\nawait __wbg_init({ module_or_path: Uint8Array.from(atob("' +
+  encode("methorium_bg.wasm") + '"), c => c.charCodeAt(0)) });\n';
+writeFileSync("public/part-tools/lift.mjs", glue + init + "\n/*\n" + notes.join("\n").replaceAll("*/","* /") + "\n*/\n");
+console.log("Prepared CAD part tools and Rust lift screening");

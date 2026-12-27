@@ -64,12 +64,20 @@ function checkMotion({ timeline, findings }: CompileResult, jacket: string, sim:
 /** Resolve only declared links. The caller supplies decoded JSON; core never follows a path. */
 export function compileLinked(
   procedure: Procedure, cad: unknown, sim: unknown, options: CompileOptions = {},
+  verifyParts?: (cad: unknown, sim: unknown) => {cad: Cad; sim: Sim},
 ): CompileResult {
   const { id, cadManifest, simManifest } = procedure;
   if (cadManifest === undefined && simManifest === undefined) return compile(procedure, undefined, options);
   const fail = (code: string, message: string) => blockedCompile(procedure, code, message);
   if (!cadManifest || cad == null) return fail("cad-missing", `Missing CAD manifest for ${id}.`);
-  const model = Cad.safeParse(cad);
+  let pair: {cad: Cad; sim: Sim} | undefined;
+  if (typeof cad === "object" && Object.hasOwn(cad,"edits")) {
+    if (!simManifest || sim == null) return fail("sim-missing","Part edits require the matching lift simulation.");
+    if (!verifyParts) return fail("sim-invalid","Rust verification required for part edits.");
+    try { pair = verifyParts(cad,sim); }
+    catch { return fail("sim-stale","Recalculate the simulation for these exact part edits."); }
+  }
+  const model = pair ? {success:true as const,data:pair.cad} : Cad.safeParse(cad);
   if (!model.success) return fail("cad-invalid", `Invalid ${cadManifest}: ${model.error.issues[0]!.message}.`);
   if (cadManifest !== `cad/${id}/manifest.json` || model.data.id !== id || model.data.recipe.id !== id) {
     return fail("cad-mismatch", `CAD path and manifest IDs must match ${id}.`);
@@ -79,7 +87,7 @@ export function compileLinked(
   const resolved = inherit(procedure, model.data);
   if (simManifest === undefined) return compile(resolved, undefined, options);
   if (sim == null) return fail("sim-missing", `Missing simulation manifest for ${id}.`);
-  const analysis = Sim.safeParse(sim);
+  const analysis = pair ? {success:true as const,data:pair.sim} : Sim.safeParse(sim);
   if (!analysis.success) return fail("sim-invalid", `Invalid ${simManifest}: ${analysis.error.issues[0]!.message}.`);
   const data = analysis.data;
   if (simManifest !== `sim/${id}/manifest.json` || data.id !== id || data.recipe.id !== id) {

@@ -1,4 +1,4 @@
-import type { Recipe } from '../../packages/cad-core';
+import type { Cad, Recipe } from '../../packages/cad-core';
 import * as THREE from "three";
 import type { CargoBargeActor, CraneVesselActor, JacketActor, Timeline } from "../core";
 import { planDirection } from "../core";
@@ -124,10 +124,31 @@ export function buildBarge(a: CargoBargeActor, style: Style, m: Materials): THRE
   return g;
 }
 
+export type JacketGeometry = Recipe & {resolved?: Cad & {plates?: {side:number; thickness:number; center:Cad["cog"]}[]}};
+
 /** 4-leg battered jacket with X bracing and mudmats. Origin at the centre of the base. */
-export function buildJacket(a: JacketActor, style: Style, m: Materials, geometry?: Recipe): THREE.Group {
+export function buildJacket(a: JacketActor, style: Style, m: Materials, geometry?: JacketGeometry): THREE.Group {
   const g = new THREE.Group();
   const { height: H, topBay, baseBay, levels, legDiameter: D, mudmat } = a.params;
+  const resolved = geometry?.resolved;
+  if (resolved?.plates) {
+    const point = (p:Cad["cog"]) => new THREE.Vector3(p.x,p.y,p.z);
+    for (const member of resolved.members) {
+      const tube = strut(m, style.palette.steel,point(member.a),point(member.b),member.diameter);
+      tube.name = member.id;
+      g.add(tube);
+    }
+    resolved.plates.forEach(({side,thickness,center},i) => {
+      const mat = box(m,style.palette.mudmat,side,thickness,side);
+      mat.name = "plate-" + (i+1);
+      mat.position.copy(point(center));
+      g.add(mat);
+      const lug = box(m,style.palette.accent,1.2,1.6,1.2);
+      lug.position.copy(point(resolved.liftPoints[i]!)).setY(H+.8);
+      g.add(lug);
+    });
+    return g;
+  }
   const corner = (y: number, i: number) => {
     const u = y / H;
     const hx = (baseBay[0] * (1 - u) + topBay[0] * u) / 2;

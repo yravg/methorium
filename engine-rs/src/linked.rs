@@ -13,16 +13,16 @@ use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::collections::HashSet;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct Settings {
-    daf: f64,
-    current: f64,
-    hook_limit: f64,
-    sling_limit: f64,
+pub(crate) struct Settings {
+    pub daf: f64,
+    pub current: f64,
+    pub hook_limit: f64,
+    pub sling_limit: f64,
     #[serde(rename = "yieldMPa")]
-    yield_mpa: f64,
-    speed_limit: f64,
+    pub yield_mpa: f64,
+    pub speed_limit: f64,
 }
 
 #[derive(Deserialize)]
@@ -180,11 +180,31 @@ pub fn compile_linked(
             compile(p, cfg, options)
         };
     };
+    // Accept overrides only as an exact, independently recomputed pair.
+    let pair = if let Some(c) = cad.filter(|c| c.get("edits").is_some()) {
+        let Some(s) = sim.filter(|_| p.sim_manifest.is_some()) else {
+            return blocked(
+                p,
+                "sim-missing",
+                "Part edits require the matching lift simulation.",
+            );
+        };
+        match crate::lift::verify(c, s) {
+            Ok(v) => Some(v),
+            Err(msg) => return blocked(p, "sim-stale", &msg),
+        }
+    } else {
+        None
+    };
+    let (cad, sim) = match &pair {
+        Some((c, s)) => (Some(c), Some(s)),
+        None => (cad, sim),
+    };
     let cad: Cad = match decode(cad, "cad", path, &p.id) {
         Ok(v) => v,
         Err((code, msg)) => return blocked(p, &code, &msg),
     };
-    if !valid_cad(&cad) {
+    if pair.is_none() && !valid_cad(&cad) {
         return blocked(
             p,
             "cad-invalid",

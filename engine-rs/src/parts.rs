@@ -1,6 +1,6 @@
 //! Single-part CAD variants are intentionally distinct from linked lift manifests.
 use crate::{
-    cad::{Recipe, build_cad},
+    cad::{Cad, Recipe, build_cad},
     geometry::Vec3,
 };
 use serde::{Deserialize, Serialize};
@@ -20,15 +20,25 @@ struct Variant {
     edits: BTreeMap<String, Edit>,
 }
 #[derive(Serialize)]
-struct Plate {
+pub(crate) struct Plate {
     id: String,
-    side: f64,
-    thickness: f64,
+    pub side: f64,
+    pub thickness: f64,
     center: Vec3,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
 pub fn calculate(input: &str) -> Result<String, String> {
+    let (cad, plates, volumes) = resolve(input)?;
+    let mut result = serde_json::to_value(cad).map_err(|e| e.to_string())?;
+    result["plates"] = serde_json::json!(plates);
+    result["volumes"] = serde_json::json!(volumes);
+    result["cadOnly"] = true.into();
+    Ok(result.to_string())
+}
+
+type Resolved = (Cad, Vec<Plate>, BTreeMap<String, f64>);
+pub(crate) fn resolve(input: &str) -> Result<Resolved, String> {
     let Variant {
         format,
         recipe: r,
@@ -136,9 +146,5 @@ pub fn calculate(input: &str) -> Result<String, String> {
     {
         return Err("Part calculation out of range".into());
     }
-    let mut result = serde_json::to_value(cad).map_err(|e| e.to_string())?;
-    result["plates"] = serde_json::json!(plates);
-    result["volumes"] = serde_json::json!(volumes);
-    result["cadOnly"] = true.into();
-    Ok(result.to_string())
+    Ok((cad, plates, volumes))
 }

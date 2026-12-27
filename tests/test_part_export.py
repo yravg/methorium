@@ -61,6 +61,19 @@ class VariantExport(unittest.TestCase):
                 (v, c), = read_step(files / file)
                 self.assertAlmostEqual(v / named[name][0], 1, places=8)
                 self.assertLess(math.dist(c, named[name][1]), 1e-4)
+            linked = files / "lift.cad.json"
+            linked_out = Path(temp) / "linked"
+            subprocess.run([sys.executable, "scripts/cad/solid.py", linked, "--out", linked_out],
+                           check=True, stdout=subprocess.DEVNULL)
+            self.assertEqual(json.loads((linked_out / "manifest.json").read_text()),manifest)
+            stale = json.loads(linked.read_text())
+            stale["plates"][1]["side"] = 6
+            invalid = Path(temp) / "invalid.json"
+            invalid.write_text(json.dumps(stale))
+            rejected = subprocess.run([sys.executable, "scripts/cad/solid.py", invalid, "--out", Path(temp)/"bad"],
+                                      capture_output=True,text=True)
+            self.assertNotEqual(rejected.returncode,0)
+            self.assertIn("stale linked CAD",rejected.stderr)
             print(f"Verified {len(results)} solids, {cad['mass']:.6f} t, CoG {cog}")
         cad["plates"].pop()
         with self.assertRaises(ValueError):

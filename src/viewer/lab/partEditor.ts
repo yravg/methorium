@@ -1,9 +1,10 @@
-import type { Cad, Recipe } from "../../../packages/cad-core";
+import { buildCad, type Cad, type Recipe } from "../../../packages/cad-core";
 import type { Cad as Drawing } from "./modelDrawing";
 import { partMesh, type Mesh } from "./partMesh";
 import "./partEditor.css";
 
-type Edits = Record<string, { diameter: number; wall: number } | { side: number; thickness: number }>;
+import { loadLift, type Edits } from "./lift";
+import type { Design } from "./design";
 type Variant = { format: "methorium-parts-1"; recipe: Recipe; edits: Edits };
 type Result = {
   revision: number;
@@ -30,13 +31,16 @@ function kernel() {
   finally { URL.revokeObjectURL(url); }
 }
 
-export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boolean, restore: () => void) {
+export function partEditor(lab: HTMLElement, current: () => Design, begin: () => boolean, restore: () => void,
+  screen: (edits:Edits) => Design, publish: (next:Design) => void, compare: () => void) {
+  const base = () => buildCad(current().cad.recipe);
+  let checked: Design | undefined;
   const panel = document.createElement("section");
   panel.id = "part-panel";
   panel.hidden = true;
   panel.setAttribute("aria-label", "CAD variant");
   panel.innerHTML = `
-    <div class="part-line"><small>CAD VARIANT</small><button id="part-base">Back to base</button></div>
+    <div class="part-line"><small>LINKED JACKET</small><button id="part-base">Done</button></div>
     <h3 id="part-title"></h3>
     <canvas width="600" height="238" aria-label="Selected solid from Pali Ijo. Drag to orbit."></canvas>
     <div id="part-status" role="status"></div>
@@ -50,6 +54,7 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
     <div class="part-line"><button id="part-undo">Undo</button><button id="part-redo">Redo</button><button id="part-step">Part STEP</button></div>
     <div class="part-line"><button id="part-save">Save variant</button><button id="part-open">Open variant</button></div>
     <input type="file" id="part-file" accept=".json" hidden>
+    <div class="part-line"><button id="part-compare">Compare jackets</button></div>
     <p id="part-note"></p>`;
   lab.append(panel);
   const a = get<HTMLInputElement>("part-a"), b = get<HTMLInputElement>("part-b");
@@ -84,8 +89,10 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
     button("step").disabled = blocked || !candidate;
     button("apply").disabled = !dirty || pending || !candidate;
     button("cancel").disabled = !dirty;
+    button("compare").disabled = blocked || !current().cad.edits;
+    for (const name of ["stage-sim","stage-procedure"]) get<HTMLButtonElement>(name).disabled = blocked;
     const n = Object.keys(edits()).length;
-    get("part-note").textContent = `${n} edited · CAD only. Simulation and Procedure use the base jacket. Save before reloading.`;
+    get("part-note").textContent = `${n} edited · Applied edits update Simulation and Procedure. Save variant to keep a file.`;
   }
   function stop() {
     revision++;
@@ -106,7 +113,7 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
     stop();
     candidate = undefined;
     if (approved) show(approved.cad);
-    else { render(base()); restore(); }
+    else { render(current().cad); restore(); }
     display(undefined, base(), id);
     values.textContent = "";
     status("error", message);
@@ -139,8 +146,10 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
     candidate = undefined;
     status("busy","Building solid…");
     controls();
-    timer = window.setTimeout(() => {
+    timer = window.setTimeout(async () => {
       try {
+        await loadLift();
+        if (token !== revision || !active()) return;
         worker ??= kernel();
         worker.onerror = () => {
           worker?.terminate();
@@ -152,6 +161,10 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
           if (data.error) return fail(data.error);
           clearTimeout(timeout);
           pending = false;
+          try {
+            checked = screen(changes);
+            if (mode === "open" || typeof mode === "number") publish(checked);
+          } catch (e) { return fail(String(e)); }
           if (mode === "open") push(changes);
           if (typeof mode === "number") index = mode;
           if (mode !== "preview") {
@@ -164,7 +177,10 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
           const delta = data.cad.mass - base().mass;
           const {x,y,z} = data.cad.cog;
           values.textContent = `Part  ${data.cad.volumes[id]!.toFixed(4)} m³\nJacket  ${data.cad.mass.toFixed(3)} t  (${delta >= 0 ? "+" : ""}${delta.toFixed(3)} t)\nCoG  ${[x,y,z].map(n=>n.toFixed(3)).join(" / ")} m`;
-          status("ready",dirty ? "Preview · only this part changes" : "Pali Ijo solid · Rust take-off");
+          const sim = checked.sim;
+          values.textContent += "\nHook  " + sim.hookLoad.toFixed(2) + " t · Tilt " + (sim.tiltDeg ?? 0).toFixed(3) +
+            "°\nPeak sling  " + Math.max(...sim.tensions).toFixed(2) + " t";
+          status("ready",dirty ? "Preview · Apply to update the lift" : "Pali Ijo solid · Rust screening");
           controls();
         };
         worker.postMessage({ revision:token, variant:variant(changes), id, verify:mode==="open" });
@@ -173,7 +189,7 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
           worker = undefined;
           fail("Part calculation timed out. Retry the edit.");
         }, 15000);
-      } catch { fail("Cannot start the part worker in this browser."); }
+      } catch (e) { if (token === revision) fail(String(e)); }
     },mode==="preview" ? 110 : 0);
   }
   function draft(): Edits {
@@ -213,6 +229,8 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
   slider.oninput = () => { a.value = slider.value; preview(); };
   button("apply").onclick = () => {
     if (!dirty || !candidate || pending) return;
+    if (!checked) return;
+    try { publish(checked); } catch(e) { return fail(String(e)); }
     push(draft());
     dirty = false;
     approved = candidate;
@@ -246,7 +264,12 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
   button("edit").onclick = () => {
     if (!valid(id) || !begin()) return;
     const next = JSON.stringify(base().recipe);
-    if (next !== key) { key = next; history = [{}]; index = 0; }
+    const saved = current().cad.edits ?? {};
+    if (next !== key || JSON.stringify(saved) !== JSON.stringify(edits())) {
+      key = next;
+      history = Object.keys(saved).length ? [{},saved] : [{}];
+      index = history.length-1;
+    }
     previous = locked.map(el => el.disabled);
     locked.forEach(el => el.disabled = true);
     panel.hidden = false;
@@ -265,16 +288,21 @@ export function partEditor(lab: HTMLElement, base: () => Cad, begin: () => boole
     panel.hidden = true;
     lab.classList.remove("part-active");
     locked.forEach((el,i) => el.disabled = previous[i]!);
-    render(base());
+    render(current().cad);
     restore();
     button("edit").focus();
   }
+  button("compare").onclick = compare;
   button("base").onclick = leave;
   panel.onkeydown = e => {
     if (e.key === "Escape") dirty ? button("cancel").click() : leave();
     if (e.key === "Enter" && (e.target === a || e.target === b)) button("apply").click();
   };
   return {
+    finish() {
+      if (active() && !dirty && !pending) leave();
+      return !active();
+    },
     get active() {return active();},
     connect(draw: typeof render, root: HTMLElement) {
       root.append(handle);

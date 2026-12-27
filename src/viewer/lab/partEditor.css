@@ -21,7 +21,7 @@
 .part-active #cad-part { position:static; }
 .part-active .ml-model .ml-tools { flex-wrap:wrap; }
 .part-active #lab-view-name,.part-active .lab-exports,.part-active #cad-layout { display:none; }
-.part-active .lab-toolbar::after { content:"Part editor   /   CAD only"; color:#00695b; font-weight:600; }
+.part-active .lab-toolbar::after { content:"Part editor   /   Linked lift"; color:#00695b; font-weight:600; }
 #part-panel h3 { font-size:20px; margin:5px 0 10px; }
 #part-panel small { color:#00695b; font-weight:650; letter-spacing:1.3px; }
 #part-panel canvas {

@@ -25,9 +25,14 @@ fn read_json(path: &str) -> Result<Value, String> {
 }
 
 fn run(args: &[String]) -> Result<bool, String> {
-    let usage = "usage: methorium parts <variant.json> | methorium check|compile|segments|bake <file.seq.json> [--cad path] [--sim path] [--vo manifest.json] [--fps N] [-o out] | methorium cad <recipe.json>";
+    let usage = "usage: methorium lift <job.json> | methorium parts <variant.json> | methorium check|compile|segments|bake <file.seq.json> [--cad path] [--sim path] [--vo manifest.json] [--fps N] [-o out] | methorium cad <recipe.json>";
     let cmd = args.first().ok_or(usage)?;
     let file = args.get(1).ok_or(usage)?;
+    if cmd == "lift" && args.len() == 2 {
+        let raw = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
+        println!("{}", methorium::lift::screen(&raw)?);
+        return Ok(true);
+    }
     if cmd == "parts" && args.len() == 2 {
         let raw = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
         println!("{}", methorium::parts::calculate(&raw)?);
@@ -146,7 +151,8 @@ fn run(args: &[String]) -> Result<bool, String> {
                         .map(|d| d.display().to_string())
                         .unwrap_or_default()
                 });
-            let bundle = bake(&r.timeline, &r.findings, fps, clip_dir);
+            let mut bundle = bake(&r.timeline, &r.findings, fps, clip_dir);
+            bundle.jacket_geometry = cad.as_ref().filter(|v| v.get("edits").is_some());
             std::fs::write(&out, serde_json::to_string(&bundle).unwrap())
                 .map_err(|e| format!("{out}: {e}"))?;
             eprintln!(

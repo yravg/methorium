@@ -1,0 +1,42 @@
+#jacket-comparison {
+  width:min(1250px,96vw); max-width:96vw; max-height:94dvh; overflow:auto;
+  padding:0 22px 20px; border:1px solid #cfdddc; border-radius:16px;
+  color:#16313b; background:white; font:14px/1.42 system-ui,sans-serif;
+  box-shadow:0 15px 90px #16313b55; margin:auto;
+}
+#jacket-comparison::backdrop { background:#14293072; }
+#jacket-comparison header,#jacket-comparison section>div:first-child {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+#jacket-comparison header { position:sticky; top:0; z-index:1; padding:14px 0; background:white; }
+#jacket-comparison header small { letter-spacing:.09em; color:#006b60; font-weight:650; }
+#jacket-comparison h2,#jacket-comparison h3 { margin:0; }
+#jacket-comparison button { padding:7px 13px; border:1px solid #cbdadb; border-radius:7px; background:#fff; color:#18434b; cursor:pointer; }
+#jacket-comparison #compare-close,#part-compare,#compare-jackets { background:#006c60; color:white; }
+.part-active #compare-jackets { display:none; }
+.compare-views,.compare-details { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.compare-views section { border:1px solid #d7e3e2; border-radius:12px; overflow:hidden; min-width:0; }
+.compare-views section>div:first-child,.compare-views footer { padding:8px 14px; background:#f2f6f8; }
+.compare-views section+section>div:first-child,.compare-views section+section footer { background:#e0f4ef; color:#005e56; }
+.compare-frame { height:clamp(310px,42vh,470px); position:relative; }
+.compare-details { margin-top:18px; gap:26px; grid-template-columns:minmax(0,4fr) minmax(0,6fr); }
+.compare-details p { margin:6px 0 12px; color:#48606a; }
+.compare-details table { border-collapse:collapse; font-variant-numeric:tabular-nums; text-align:right; }
+.compare-details th:first-child { text-align:left; }
+.compare-details td,.compare-details th { border-bottom:1px solid #e0e7e7; padding:3px 5px; }
+.compare-details td:last-child { color:#006c60; font-weight:600; }
+@media(max-width:800px){
+  #jacket-comparison { padding:0 8px 14px; font-size:12px; }
+  #jacket-comparison header small { display:none; }
+  #jacket-comparison button { padding:6px; }
+  .compare-frame { height:245px; }
+  .compare-views section>div:first-child,.compare-views footer { padding:6px; }
+  .compare-views { gap:5px; }
+  .compare-details { grid-template-columns:100%; gap:8px; }
+  .compare-details table { grid-row:1; }
+  .compare-details td,.compare-details th { padding:4px 2px; }
+}
+#jacket-comparison h2 { font:650 21px/1.25 system-ui,sans-serif; text-transform:none; letter-spacing:-.02em; color:#19353d; }
+#jacket-comparison footer[data-over=true] { color:#953b0b; background:#fff0dd; }
+#jacket-comparison .ml-pin .ml-edge { stroke:#009f87; filter:drop-shadow(0 0 3px #009f87); }
+@media(max-width:800px){ #jacket-comparison h2 { font-size:15px; } }

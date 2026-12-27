@@ -11,6 +11,7 @@ pub mod compile;
 pub mod evaluate;
 pub mod fmt;
 pub mod geometry;
+pub mod lift;
 mod linked;
 pub mod pacing;
 pub mod parts;

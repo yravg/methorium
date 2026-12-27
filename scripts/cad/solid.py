@@ -178,6 +178,20 @@ def export(cad, out):
         Path(temp).rename(out)
 
 
+def equivalent(value, expected):
+    if isinstance(expected, dict):
+        return (isinstance(value, dict) and value.keys() == expected.keys()
+                and all(equivalent(value[k], v) for k, v in expected.items()))
+    if isinstance(expected, list):
+        return (isinstance(value, list) and len(value) == len(expected)
+                and all(equivalent(a, b) for a, b in zip(value, expected)))
+    if isinstance(expected, bool):
+        return value is expected
+    if isinstance(expected, (float, int)):
+        return type(value) in (float, int) and math.isclose(value, expected, rel_tol=1e-10, abs_tol=1e-10)
+    return value == expected
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('cad', type=Path, help='bare Cad object, not a recipe or Procedure')
@@ -186,16 +200,24 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         source = json.loads(args.cad.read_text())
-        if args.parts:
+        linked = not args.parts and isinstance(source, dict) and 'edits' in source
+        if args.parts or linked:
+            variant = (dict(format='methorium-parts-1', recipe=source['recipe'], edits=source['edits'])
+                       if linked else source)
             engine = Path(__file__).resolve().parents[2] / 'engine-rs/target/release/methorium'
             with tempfile.TemporaryDirectory() as tmp:
                 snapshot = Path(tmp) / 'variant.json'
-                snapshot.write_text(json.dumps(source, allow_nan=False))
+                snapshot.write_text(json.dumps(variant, allow_nan=False))
                 job = subprocess.run([engine, 'parts', snapshot], capture_output=True, text=True, timeout=30)
                 if job.returncode:
                     raise ValueError(job.stderr.strip())
                 cad = json.loads(job.stdout)
-            cad['variant'] = source
+            if linked:
+                # Rebuild at the native boundary. Browser and native math can differ by a few ulps.
+                for key in ('fictional', 'id', 'members', 'plates', 'mass', 'cog', 'volume', 'bounds', 'liftPoints'):
+                    if not equivalent(source[key], cad[key]):
+                        raise ValueError(f'stale linked CAD field {key}')
+            cad['variant'] = variant
         else:
             cad = source
         export(cad, args.out)

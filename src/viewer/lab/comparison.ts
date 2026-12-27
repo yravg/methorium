@@ -41,12 +41,16 @@ export function comparisonPanel(base: Design, current: Design, preview: boolean,
     const show = (n: number) => unit === "mm" ? +(n * 1000).toPrecision(12) : n;
     return `${label} · ${show(from)} → ${show(to)} ${unit}`;
   });
+  const original = base.cad.edits ?? {}, currentParts = current.cad.edits ?? {};
+  for (const id of new Set([...Object.keys(original),...Object.keys(currentParts)])) {
+    if (JSON.stringify(original[id]) !== JSON.stringify(currentParts[id])) changes.push(id + " dimensions changed");
+  }
   const summary = changes.length > 1 ? `<details><summary>${changes.length} inputs changed</summary>${changes.join("<br>")}</details>`
     : changes[0] ?? "No changes from baseline";
   return `<div class="lab-kicker">Analytical only · ${preview ? "Preview" : "Applied"}</div>
     <h3>Design comparison</h3>
     <div class="comparison-key"><span>Baseline</span><span>Current</span>
-    <button type="button" id="pin-design" ${preview || !edits.length ? "disabled" : ""} title="Use the applied design as baseline until reload">Set baseline</button></div>
+    <button type="button" id="pin-design" ${preview || !changes.length ? "disabled" : ""} title="Use the applied design as baseline until reload">Set baseline</button></div>
     ${rows.map(({ name, demand, limit, unit, baseline, ratio, delta }) =>
       `<div class="lab-ratio" data-over="${ratio > 1}">
       <span>${name}</span><strong>${(ratio * 100).toFixed(2)}%</strong>

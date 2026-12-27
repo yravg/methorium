@@ -1,4 +1,4 @@
-import type { Recipe } from '../../packages/cad-core';
+import type { JacketGeometry } from "./assets";
 import * as THREE from "three";
 import type { SceneState, Timeline } from "../core";
 import { evaluate } from "../core";
@@ -16,7 +16,7 @@ export interface SceneView {
 
 const ENV_EXTENT = 400;
 
-export function createSceneView(tl: Timeline, style: Style, geometry?: Recipe): SceneView {
+export function createSceneView(tl: Timeline, style: Style, geometry?: JacketGeometry): SceneView {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(style.palette.background);
   const m = createMaterials(style);

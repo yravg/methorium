@@ -8,7 +8,7 @@ export type Cad = {
   members: Tube[]; liftPoints: P[]; cog: P;
 };
 export type Sim = { byMember?: boolean; stressMPa: number[]; tensions: Tonnes[] };
-export type Camera = { yaw: number; pitch: number; zoom: number; dx: number; dy: number; exploded: boolean };
+export type Camera = { yaw: number; pitch: number; zoom: number; dx: number; dy: number; exploded: boolean; fitSides?: number[]; peak?: number };
 
 const n = (v: number) => +v.toFixed(2);
 const xy = (p: P) => `${n(p.x)},${n(p.y)}`;
@@ -107,7 +107,11 @@ export function draw(cad: Cad, sim: Sim | undefined, view: Camera, w: number, h:
     return { i, leg, diameter, a: offset(a,shift), b: offset(b,shift) };
   });
   const camera = basis(view.yaw,view.pitch);
-  const points = [...plates.flat(), ...tubes.flatMap(t => [t.a,t.b])].map(camera);
+  const fit = view.fitSides ? feet.flatMap((p,i) => {
+    const half=view.fitSides![i]!/2;
+    return corners(half,half).map(c=>offset(p,c));
+  }) : plates.flat();
+  const points = [...fit, ...tubes.flatMap(t => [t.a,t.b])].map(camera);
   const margin = narrow ? (sim ? 68 : 46) : (sim ? 104 : 60);
   const top = sim ? 54 : 34, bottom = 42;
   const bounds = frame(points,w - 2 * margin,h - top - bottom);
@@ -115,7 +119,7 @@ export function draw(cad: Cad, sim: Sim | undefined, view: Camera, w: number, h:
   const screen = (p: P) => xyz(w/2 + (p.x - bounds.x) * scale + view.dx,
     (h + top - bottom)/2 + (p.y - bounds.y) * scale + view.dy, p.z * scale);
   const project = (p: P) => screen(camera(p));
-  const peak = Math.max(0, ...sim?.stressMPa.map(Math.abs) ?? []);
+  const peak = view.peak ?? Math.max(0, ...sim?.stressMPa.map(Math.abs) ?? []);
   const parts = plates.map((plate,i) => {
     const ps = plate.map(project);
     const face = ps.map(xy).join(" ");

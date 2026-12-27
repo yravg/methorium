@@ -1,6 +1,6 @@
 // Render a Procedure to an MP4 with Blender (ADR 0010).
 //
-//   node scripts/render-blender.mjs <file.seq.json> [--engine eevee|cycles] [--res 1920x1080]
+//   node scripts/render-blender.mjs <file.seq.json> [--engine eevee|cycles|cycles-cpu] [--cad cad.json --sim sim.json] [--res 1920x1080]
 //        [--samples N] [--stills 0,30,60] [--out renders/<id>]
 //
 // Steps, each a plain command any agent can run by hand:
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const [file, ...rest] = process.argv.slice(2);
 if (!file) {
-  console.error("usage: node scripts/render-blender.mjs <file.seq.json> [--engine eevee|cycles] [--res WxH] [--samples N] [--stills t,t] [--out dir]");
+  console.error("usage: node scripts/render-blender.mjs <file.seq.json> [--engine eevee|cycles|cycles-cpu] [--cad cad.json --sim sim.json] [--res WxH] [--samples N] [--stills t,t] [--out dir]");
   process.exit(2);
 }
 const opts = {};
@@ -40,7 +40,9 @@ mkdirSync(out, { recursive: true });
 run("cargo", ["build", "--release", "-q", "--manifest-path", join(root, "engine-rs", "Cargo.toml")], "cargo build");
 const vo = join(root, "public", "vo", id, "manifest.json");
 const bundle = join(out, "bundle.json");
-run(join(root, "engine-rs", "target", "release", "methorium"), ["bake", file, ...(existsSync(vo) ? ["--vo", vo] : []), "-o", bundle], "bake");
+run(join(root, "engine-rs", "target", "release", "methorium"), ["bake", file,
+  ...["cad","sim"].flatMap(k => opts[k] ? ["--"+k,opts[k]] : []),
+  ...(existsSync(vo) ? ["--vo", vo] : []), "-o", bundle], "bake");
 
 const blender =
   process.env.BLENDER ?? (existsSync("/Applications/Blender.app/Contents/MacOS/Blender") ? "/Applications/Blender.app/Contents/MacOS/Blender" : "blender");

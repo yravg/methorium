@@ -20,6 +20,8 @@ import {
 import type { CompileResult, Procedure } from "../../core";
 import "./workspace.css";
 import "./focus.css";
+import { loadLift } from "./lift";
+import { compareJackets } from "./jacketComparison";
 import { partEditor } from "./partEditor";
 
 const number = (v: number, digits = 1) =>
@@ -82,7 +84,12 @@ export function mountWorkspace(
   let study: PhysicsCase | undefined =
     initialStage === "sim" ? cases.find((k) => k === queryCase) : undefined;
   const uploaded = new Map<PhysicsCase, { file: unknown; job: Report }>();
+  if (initial.cad.edits) study = undefined;
   let baseline = initial;
+  if (initial.cad.edits) {
+    try { baseline = solveDesign(initial.cad.recipe,initial.sim.settings); }
+    catch { /* An edited footprint can pass the landing check when the original cannot. */ }
+  }
   let updateScreening: ((next: Design["sim"]) => void) | undefined;
   let design = initial,
     stage = initialStage,
@@ -112,6 +119,7 @@ export function mountWorkspace(
       <button id="cad-geometry" type="button" aria-controls="cad-inspector" aria-expanded="false" hidden>Geometry</button>
     </div>
     <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-solved">FEA &amp; CFD</button></div>
+    <button id="compare-jackets" hidden>Compare jackets</button>
     <div class="study-picks" id="study-picks" hidden role="group" aria-label="Detailed cases">
     <button data-study="impact">Wave slam</button><button data-study="offshore">Mudmat entry</button><button data-study="joint">Joint FEA</button></div>
     <div class="lab-exports"><button id="lab-undo" title="Undo design edit" aria-label="Undo design edit">↶</button><button id="lab-redo" title="Redo design edit" aria-label="Redo design edit">↷</button>
@@ -122,7 +130,7 @@ export function mountWorkspace(
     <div class="lab-panel" id="cad-inspector"><div class="lab-scroll">
     <button type="button" id="cad-close" aria-label="Close geometry" hidden>×</button>
     <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
-    <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Symmetric lift and steady current. Axial leg stress is not a von Mises field. Separate wave-impact and local-joint studies are available under Simulation. No buckling or soil capacity checks. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
+    <details id="lab-basis"><summary>Basis & limitations</summary><p>Fictional four-leg jacket. Gross steel take-off, flooded tubes, no joint deductions. Dry four-sling lift and steady current. Part edits use Rust with a freely suspended rigid jacket and four equal-length, equally compliant taut slings. Tilt is static. Playback stays level. No skew, slack redistribution or rigging weight. The separate landed case assumes four equal-stiffness supports and full contact. Axial leg stress is not a von Mises field. Separate wave-impact and local-joint studies are available under Simulation. No buckling or soil capacity checks. Limits are inputs, not certified working values.</p><p>External Gmsh, CalculiX and OpenFOAM jobs run separately via the CLI. They do not authorize a lift or replace this estimate.</p></details>
     </div><div class="lab-action"><span id="comparison-live" role="status"></span><div role="alert" id="lab-error" hidden></div><button id="lab-next" form="lab-edit"></button></div></div>
     <input type="file" id="study-input" accept=".json" hidden><input type="file" id="lab-input" accept=".json" hidden>`;
   const form = el<HTMLFormElement>("lab-edit");
@@ -172,14 +180,41 @@ export function mountWorkspace(
   function fail(e: unknown) {
     error(e instanceof Error ? e.message.slice(0, 240) : "Unable to read this design.");
   }
-  const parts = partEditor(lab, () => design.cad, () => {
+  const compare = () => {
+    try { compareJackets(design,api.preview); }
+    catch (e) {
+      const message = "Original jacket comparison unavailable. " + String(e);
+      if (parts.active) el("part-status").textContent = message;
+      else error(message);
+    }
+  };
+  el("compare-jackets").onclick = () => { if (commit()) compare(); };
+  const parts = partEditor(lab, () => design, () => {
     if (dirty) {
       error("Apply or undo your geometry edits first.");
       return false;
     }
     layout(false);
     return true;
-  }, summary);
+  }, () => { summary(); primary(); variantControls(); }, edits => {
+    const next = solveDesign(design.cad.recipe,design.sim.settings,edits);
+    const result = api.preview(next);
+    if (!result.timeline.steps.length) throw Error(result.findings[0]?.message ?? "Cannot link the lift.");
+    return next;
+  }, next => {
+    // Preserve the live drawing and its camera while applying an edit.
+    change(next,true,true);
+  }, compare);
+  function variantControls() {
+    const variant = !!design.cad.edits;
+    el("compare-jackets").hidden = !variant || parts.active;
+    for (const id of ["lab-2d","lab-recipe","lab-dxf","study-open"])
+      el<HTMLButtonElement>(id).disabled = variant;
+    el("study-picks").hidden = stage !== "sim" || variant;
+    el("lab-2d").title = variant ? "Drafting requires the original uniform sections." : "";
+    el("lab-solved").title = variant ? "Saved solver runs exclude edited parts." : "";
+    if (variant) showingDraft = false;
+  }
   const selected = (id: string, value: boolean) => el(id).setAttribute("aria-pressed", String(value));
   function setView(plan: boolean) {
     el("study-canvas").hidden = true;
@@ -256,7 +291,7 @@ export function mountWorkspace(
       for (const [key, , unit] of cadFields)
         if (key in r) Object.assign(r, { [key]: value(key) / (unit === "mm" ? 1000 : 1) });
     }
-    return solveDesign(r, settings);
+    return solveDesign(r, settings, design.cad.edits);
   }
   function summary(candidate = design, compiled?: CompileResult) {
     const { cad: c, sim: s } = candidate;
@@ -304,7 +339,10 @@ export function mountWorkspace(
       return;
     }
     const findings = (compiled ?? api.preview(candidate)).findings;
-    result.innerHTML = comparisonPanel(baseline, candidate, dirty, [...cadFields, ...simFields]) +
+    result.innerHTML = (c.edits ? '<div class="lab-kicker">Rust · Edited jacket</div><h3>Estimated tilt ' +
+      s.tiltDeg!.toFixed(3) + '°</h3><p>Equal compliance · Four taut slings<br>' +
+      s.tensions.map((t,i) => "LP"+(i+1)+" "+t.toFixed(2)+" t").join(" · ") + '</p>' : "") +
+      comparisonPanel(baseline, candidate, dirty, [...cadFields, ...simFields]) +
       `<p>Peak axial stress ${number(Math.max(...s.stressMPa), 2)} MPa · ${external ? "Separate FEA &amp; CFD available" : "No matching solver run"}</p><div id="lab-checks"></div>`;
     el("pin-design").onclick = () => {
       baseline = design;
@@ -354,7 +392,7 @@ export function mountWorkspace(
     lab.dataset.external = String(useExternal && stage === "sim");
     el("lab-analysis").hidden = stage !== "sim";
     const active = stage === "sim" ? study : undefined;
-    el("study-picks").hidden = stage !== "sim";
+    variantControls();
     el("lab-basis").hidden = !!active;
     el("lab-view-name").hidden = stage === "sim";
     lab.dataset.study = active ?? "";
@@ -403,7 +441,7 @@ export function mountWorkspace(
     else url.searchParams.delete("case");
     history.replaceState(null, "", url);
   }
-  function change(next: Design, record = true) {
+  function change(next: Design, record = true, inEditor = false) {
     const result = api.preview(next);
     if (!result.timeline.steps.length)
       throw new Error(result.findings[0]?.message || "Cannot link this design.");
@@ -413,11 +451,12 @@ export function mountWorkspace(
       future.length = 0;
     }
     design = next;
+    if (design.cad.edits) { study = undefined; useExternal = false; }
     dirty = false;
     if (!resultFor()) useExternal = false;
     error();
-    draft?.update(next.cad);
-    paint();
+    if (!design.cad.edits) draft?.update(next.cad);
+    if (!inEditor) paint();
     address();
   }
   function commit(explicit = false) {
@@ -437,14 +476,14 @@ export function mountWorkspace(
     }
   }
   function go(next: Stage, step?: string) {
-    if (parts.active || next === stage || !commit()) return;
+    if (next === stage || !parts.finish() || !commit()) return;
     stage = next;
     error();
     paint();
     address();
     lab.scrollTop = 0;
     lab.querySelector(".lab-scroll")!.scrollTop = 0;
-    if (stage === "procedure") api.show(design, step, draft?.deckLines() ?? [], resultFor());
+    if (stage === "procedure") api.show(design, step, design.cad.edits ? [] : draft?.deckLines() ?? [], resultFor());
   }
   function previewScreening() {
     let candidate = design;
@@ -490,7 +529,7 @@ export function mountWorkspace(
       change(
         stage === "cad"
           ? solveDesign(defaults.cad.recipe, design.sim.settings)
-          : solveDesign(design.cad.recipe, defaults.sim.settings),
+          : solveDesign(design.cad.recipe, defaults.sim.settings, design.cad.edits),
       );
     } catch (e) {
       fail(e);
@@ -559,6 +598,7 @@ export function mountWorkspace(
       if (file.size > 32 * 1024 * 1024) throw Error("Physics file exceeds 32 MiB.");
       const raw = JSON.parse(await file.text());
       if (parts.active) return;
+      if (design.cad.edits) throw Error("Physics cases require the unedited geometry.");
       const job = parsePhysics(raw, design.cad.recipe);
       study = job.kind;
       uploaded.set(study, { job, file: raw });
@@ -609,6 +649,8 @@ export function mountWorkspace(
     try {
       if (file.size > 1048576) throw new Error("Select a recipe or review smaller than 1 MiB.");
       const json = JSON.parse(await file.text());
+      if (parts.active) return;
+      if (json?.cad?.edits) await loadLift();
       if (parts.active) return;
       const next = json?.cad ? parseReview(json) : solveDesign(json, design.sim.settings);
       study = undefined;

@@ -241,3 +241,85 @@ fn json_objects_cannot_be_spoofed_by_positional_arrays() {
     cad["cog"] = json!([0, 12, 0]);
     blocked(linked(&raw, &cad, &sim), "cad-invalid");
 }
+
+fn screened(edits: Value, current: f64) -> Result<Value, String> {
+    let settings = json!({"daf":1.15,"current":current,"hookLimit":2500,"slingLimit":225,"yieldMPa":355,"speedLimit":0.02});
+    let job = json!({"recipe":recipe(),"edits":edits,"settings":settings});
+    methorium::lift::screen(&job.to_string()).map(|v| serde_json::from_str(&v).unwrap())
+}
+#[test]
+fn variants_reject_uplift_slack_and_stale_pairs() {
+    assert!(screened(json!({"plate-2":{"side":7,"thickness":0.06}}), 30.).is_err());
+    assert!(
+        screened(json!({"plate-2":{"side":20,"thickness":8.0}}), 0.)
+            .unwrap_err()
+            .contains("slack")
+    );
+    let (raw, _, _) = inputs();
+    let a = screened(json!({"plate-1":{"side":7,"thickness":0.06}}), 1.2).unwrap();
+    let b = screened(json!({"plate-2":{"side":7,"thickness":0.06}}), 1.2).unwrap();
+    blocked(linked(&raw, &a["cad"], &b["sim"]), "sim-stale");
+    let mut bad = a["sim"].clone();
+    bad["tensions"][0] = json!(1.);
+    blocked(linked(&raw, &a["cad"], &bad), "sim-stale");
+    let mut bad = a["cad"].clone();
+    bad["members"][4]["diameter"] = json!(1.);
+    blocked(linked(&raw, &bad, &a["sim"]), "sim-stale");
+}
+
+#[test]
+fn sling_resultant_passes_through_cog_and_updates_motion_checks() {
+    let (raw, _, _) = inputs();
+    let both =
+        json!({"brace-1-1-a":{"diameter":0.8,"wall":0.032},"plate-2":{"side":7,"thickness":0.06}});
+    for edits in [
+        json!({}),
+        json!({"brace-1-1-a":{"diameter":0.8,"wall":0.032}}),
+        json!({"plate-2":{"side":7,"thickness":0.06}}),
+        both,
+    ] {
+        let pair = screened(edits.clone(), 1.2).unwrap();
+        let (c, s) = (&pair["cad"], &pair["sim"]);
+        let num = |v: &Value| v.as_f64().unwrap();
+        let rise = (24_f64.powi(2) - 72.).sqrt();
+        let mut force = [0.; 3];
+        for i in 0..4 {
+            let p = &c["liftPoints"][i];
+            let t = num(&s["tensions"][i]);
+            force[0] -= t * num(&p["x"]) / 24.;
+            force[1] += t * rise / 24.;
+            force[2] -= t * num(&p["z"]) / 24.;
+        }
+        let arm = [
+            -num(&c["cog"]["x"]),
+            44. + rise - num(&c["cog"]["y"]),
+            -num(&c["cog"]["z"]),
+        ];
+        let norm = |a: [f64; 3]| a[0].hypot(a[1]).hypot(a[2]);
+        for i in 0..3 {
+            assert!((force[i] / norm(force) - arm[i] / norm(arm)).abs() < 1e-12);
+        }
+        assert!((norm(force) - num(&c["mass"]) * 1.15).abs() < 1e-8);
+        let result = linked(&raw, c, s);
+        assert_eq!(result.timeline.steps.len(), 10);
+        let count = result
+            .findings
+            .iter()
+            .filter(|f| f.code == "sim-sling-limit")
+            .count();
+        if edits == json!({}) {
+            assert_eq!(count, 0);
+            assert!((num(&s["tensions"][0]) - num(&s["hookLoad"]) * 6. / rise).abs() < 1e-8);
+        } else if edits.get("plate-2").is_some() && edits.get("brace-1-1-a").is_some() {
+            assert_eq!(count, 5);
+            assert!((num(&s["tiltDeg"]) - 0.28122033488).abs() < 1e-9);
+            assert!((num(&s["tensions"][1]) - 229.11026659).abs() < 1e-8);
+            assert!((num(&s["bearingKPa"]) - 70.23804546).abs() < 1e-8);
+            let state = methorium::evaluate(&result.timeline, 34.);
+            assert!(
+                (state.cranes.values().next().unwrap().hook_load - num(&c["mass"]) - 25.).abs()
+                    < 1e-8
+            );
+        }
+    }
+}

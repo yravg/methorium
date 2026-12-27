@@ -37,6 +37,7 @@ const fields = z.object({
 });
 export type External = z.output<typeof fields>;
 export function readFields({ cad, sim }: Design, file: unknown): External {
+  if (cad.edits) throw Error("Solver results do not include part edits.");
   const parsed = fields.safeParse(file);
   if (!parsed.success) throw new Error("Invalid or incomplete external solver report.");
   const { fea, flow } = parsed.data;

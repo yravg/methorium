@@ -1,4 +1,5 @@
 import "./validation";
+import { loadLift, verifyLift } from "./lab/lift";
 import { sampleFields, type External } from "./lab/solvers";
 import { mountWorkspace } from "./lab/workspace";
 import { linkProcedure, readDesign, type Design, type Stage } from "./lab/design";
@@ -53,13 +54,14 @@ if (!parsed.ok) {
 }
 const vo = await loadVoiceOver(parsed.procedure.id);
 const options = vo.manifest ? { voiceOver: vo.manifest } : {};
-const preview = (d: Design) => compileLinked(linkProcedure(sample, d), d.cad, d.sim, options);
+const preview = (d: Design) => compileLinked(linkProcedure(sample, d), d.cad, d.sim, options, verifyLift);
 const original = parsed.procedure;
 let design = readDesign(new URLSearchParams());
 let warning: string | undefined;
 let stageName: Stage =
   params.get("mode") === "cad" ? "cad" : params.get("mode") === "sim" ? "sim" : "procedure";
 try {
+  if (params.has("parts")) await loadLift();
   design = readDesign(params);
   const result = preview(design);
   if (!result.timeline.steps.length) throw new Error(result.findings[0]?.message);
@@ -95,7 +97,7 @@ function rebuild() {
       for (const m of [obj.material].flat()) m.dispose();
     }
   });
-  view = createSceneView(timeline, style, linked ? design.cad.recipe : undefined);
+  view = createSceneView(timeline, style, linked ? {...design.cad.recipe, resolved:design.cad} : undefined);
   const results = external;
   $("field-fea").hidden = !results;
   if (!results && field.value === "fea") field.value = "off";
@@ -139,8 +141,8 @@ function fmtProc(tl: Timeline, screen: number): string {
 
 function setupStatic(): void {
   $("overlay-control").hidden = !linked;
-  $("title").textContent = linked ? "Jacket lift · CAD-linked Procedure" : timeline.title;
-  $("subtitle").textContent =
+  $("title").textContent = linked && design.cad.edits ? "Edited jacket · Linked Procedure" : linked ? "Jacket lift · CAD-linked Procedure" : timeline.title;
+  $("subtitle").textContent = (linked && design.cad.edits ? "Estimated tilt " + design.sim.tiltDeg!.toFixed(3) + "° · Level playback · " : "") +
     `${linked ? design.cad.mass.toFixed(1) + " t gross steel · " : ""}Water depth ${timeline.site.waterDepth} m · ${timeline.steps.length} steps · ${timeline.procedureDuration} min of work in ${timeline.duration.toFixed(0)} s`;
   const sel = $<HTMLSelectElement>("style");
   sel.replaceChildren();
@@ -343,7 +345,9 @@ function updateOverlay(s: SceneState): void {
   const hudLines = [
     crane ? `Hook elevation ${crane.hookElevation.toFixed(1)} m` : "",
     crane ? `Slew ${crane.slew.toFixed(0)}°` : "",
+    crane && linked && design.cad.edits ? "Static hook incl. rigging " + crane.hookLoad.toFixed(1) + " t" :
     crane ? `Hook load ${crane.hookLoad.toFixed(0)} t` : "",
+    linked && design.cad.edits && crane?.hookLoad ? "Factored steel " + design.sim.hookLoad.toFixed(1) + " t" : "",
     load ? `Jacket base ${load.base.y.toFixed(1)} m` : "",
   ].filter(Boolean);
   const hudEl = $("hud");

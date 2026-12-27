@@ -7,6 +7,7 @@ import type { SceneView } from "./scene";
 
 export type EngineeringMode = "off" | "stress" | "forces" | "plan" | "fea";
 type Cad = {
+  plates?: {side:number}[];
   recipe: { baseBay: readonly number[]; legDiameter: number; mudmat: number };
   liftPoints: readonly Vec3[];
 };
@@ -88,7 +89,7 @@ export function createEngineeringOverlay(view: SceneView, cad: Cad, sim: Sim, da
   }
   const { baseBay, mudmat, legDiameter } = cad.recipe;
   const feet = cad.liftPoints.map(p => new THREE.Vector3(Math.sign(p.x) * baseBay[0]! / 2, 0, Math.sign(p.z) * baseBay[1]! / 2));
-  const footprint = outline("Mudmats", amber, feet.flatMap(p => rectangle(mudmat, mudmat, p.x, p.z)));
+  const footprint = outline("Mudmats", amber, feet.flatMap((p,i) => { const side = cad.plates?.[i]?.side ?? mudmat; return rectangle(side, side, p.x, p.z); }));
   plan.add(footprint);
 
   const tube = new THREE.CylinderGeometry(legDiameter / 2, legDiameter / 2, 1, 16);

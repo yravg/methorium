@@ -1,7 +1,7 @@
 """Render a Methorium bake bundle in Blender (ADR 0010).
 
     blender -b --factory-startup -P blender/methorium_render.py -- BUNDLE.json OUT_DIR
-        [--engine eevee|cycles] [--res 1920x1080] [--samples N] [--frames A:B] [--stills 0,450,900]
+        [--engine eevee|cycles|cycles-cpu] [--res 1920x1080] [--samples N] [--frames A:B] [--stills 0,450,900]
         [--blend]  (also save OUT_DIR/scene.blend)
 
 This file holds no procedure logic. Every pose comes from the bundle that
@@ -295,7 +295,13 @@ for aid, a in actors.items():
 
         ys = [H * k / (levels - 1) for k in range(levels)]
 
+        resolved = B.get("jacketGeometry")
+
         def build_jacket(bm):
+            if resolved:
+                for member in resolved["members"]:
+                    add_strut(bm, W(member["a"]), W(member["b"]), member["diameter"], 16)
+                return
             for i in range(4):
                 add_strut(bm, corner(0, i), corner(H, i), D, 16)
             for y in ys:
@@ -311,7 +317,12 @@ for aid, a in actors.items():
         obj(aid + ".frame", mesh_from(aid + ".frame", build_jacket, mat("steel", 0.35, 0.5)), g)
         for i in range(4):
             c0 = corner(0, i)
-            m1 = obj(f"{aid}.mudmat{i}", box_mesh(f"{aid}.mudmat{i}", (mm, mm, 0.8), (c0.x, c0.y, 0.4)), g)
+            side, thick = mm, 0.8
+            if resolved:
+                plate = resolved["plates"][i]
+                c0 = W(plate["center"])
+                side, thick = plate["side"], plate["thickness"]
+            m1 = obj(f"{aid}.mudmat{i}", box_mesh(f"{aid}.mudmat{i}", (side, side, thick), (c0.x, c0.y, thick / 2)), g)
             m1.data.materials.append(mat("mudmat"))
             cH = corner(H, i)
             lp = obj(f"{aid}.liftpoint{i}", box_mesh(f"{aid}.liftpoint{i}", (1.2, 1.2, 1.6), (cH.x, cH.y, H + 0.8)), g)
@@ -560,14 +571,17 @@ try:
 except Exception as e:
     print("colour look fallback:", e)
 
-if opts["engine"] == "cycles":
+if opts["engine"] in ("cycles","cycles-cpu"):
     r.engine = "CYCLES"
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "METAL"
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = True
-    scene.cycles.device = "GPU"
+    if opts["engine"] == "cycles-cpu":
+        scene.cycles.device = "CPU"
+    else:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "METAL"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = True
+        scene.cycles.device = "GPU"
     scene.cycles.samples = int(opts["samples"] or 64)
     scene.cycles.use_denoising = True
 else:

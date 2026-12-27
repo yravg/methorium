@@ -65,6 +65,8 @@ pub struct Bundle<'a> {
     pub clip_dir: Option<String>,
     pub findings: &'a [Finding],
     pub frames: Vec<Frame>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub jacket_geometry: Option<&'a serde_json::Value>,
 }
 
 /// One frame per 1/fps from 0 to the end of the film inclusive.
@@ -158,5 +160,6 @@ pub fn bake<'a>(
         clip_dir,
         findings,
         frames,
+        jacket_geometry: None,
     }
 }
