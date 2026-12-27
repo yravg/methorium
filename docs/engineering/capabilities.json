@@ -992,6 +992,142 @@
         1.6,
         1.2
       ]
+    },
+    {
+      "id": "26",
+      "title": "Select an applicable revision",
+      "phase": "Needed",
+      "difficulty": 7.6,
+      "automation": "Assisted",
+      "blocked_by": [
+        "01"
+      ],
+      "path": ".scratch/engineering-factory/issues/26-select-an-applicable-revision.md",
+      "points": [
+        1.8,
+        1.4,
+        1.5,
+        1.7,
+        1.2
+      ]
+    },
+    {
+      "id": "27",
+      "title": "Reopen nested block placements",
+      "phase": "Needed",
+      "difficulty": 8.4,
+      "automation": "Auto",
+      "blocked_by": [
+        "02",
+        "08"
+      ],
+      "path": ".scratch/engineering-factory/issues/27-reopen-nested-block-placements.md",
+      "points": [
+        1.7,
+        1.8,
+        1.9,
+        1.6,
+        1.4
+      ]
+    },
+    {
+      "id": "28",
+      "title": "Recover and verify paper viewports",
+      "phase": "Needed",
+      "difficulty": 9.0,
+      "automation": "Auto",
+      "blocked_by": [
+        "27"
+      ],
+      "path": ".scratch/engineering-factory/issues/28-recover-and-verify-paper-viewports.md",
+      "points": [
+        1.9,
+        1.9,
+        2,
+        1.7,
+        1.5
+      ]
+    },
+    {
+      "id": "29",
+      "title": "Verify a title block against the register",
+      "phase": "Needed",
+      "difficulty": 8.1,
+      "automation": "Assisted",
+      "blocked_by": [
+        "26",
+        "27"
+      ],
+      "path": ".scratch/engineering-factory/issues/29-verify-a-title-block-against-the-register.md",
+      "points": [
+        1.7,
+        1.6,
+        1.8,
+        1.8,
+        1.2
+      ]
+    },
+    {
+      "id": "30",
+      "title": "Explain a calculation discrepancy",
+      "phase": "Needed",
+      "difficulty": 9.2,
+      "automation": "Assisted",
+      "blocked_by": [
+        "06",
+        "10",
+        "26"
+      ],
+      "path": ".scratch/engineering-factory/issues/30-explain-a-calculation-discrepancy.md",
+      "points": [
+        2,
+        1.8,
+        2,
+        2,
+        1.4
+      ]
+    },
+    {
+      "id": "31",
+      "title": "Rebuild and compare one package",
+      "phase": "Needed",
+      "difficulty": 9.8,
+      "automation": "Assisted",
+      "blocked_by": [
+        "05",
+        "14",
+        "28",
+        "29",
+        "30"
+      ],
+      "path": ".scratch/engineering-factory/issues/31-rebuild-and-compare-one-package.md",
+      "points": [
+        2,
+        2,
+        2,
+        2,
+        1.8
+      ]
+    },
+    {
+      "id": "32",
+      "title": "Audit reproduction across a project phase",
+      "phase": "Needed",
+      "difficulty": 9.7,
+      "automation": "Assisted",
+      "blocked_by": [
+        "20",
+        "25",
+        "31"
+      ],
+      "path": ".scratch/engineering-factory/issues/32-audit-reproduction-across-a-project-phase.md",
+      "points": [
+        2,
+        1.9,
+        2,
+        1.9,
+        1.9
+      ]
     }
   ]
 }

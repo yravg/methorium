@@ -158,3 +158,11 @@ Rendering frames by calling `renderAt(t)` at fixed times.
 **Frozen evaluation** — A comparison whose input set, model, generated output and scoring rules were fixed before viewing the answer. Disclosed cases remain calibration cases on later attempts.
 
 **Exact sheet** — A complete, correctly identified sheet matching the reference under a specified comparison. A pixel match at one resolution does not establish native file identity.
+
+**Applicable revision** — The issue selected for a specific purpose under the recorded document requirements. A provisional selection permits investigation while the required evidence is missing.
+
+**Native replay** — Opening and rendering an existing editable deliverable with its dependencies. Independent reconstruction generates a new candidate without reading that deliverable.
+
+**Viewport clip** — The paper boundary limiting what a model view displays. A rectangular bounding box can include areas excluded by the actual boundary.
+
+**Block instance** — A placement of a reusable drawing definition. Each placement can have its own transform and attribute values.

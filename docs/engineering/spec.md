@@ -99,3 +99,7 @@ No issue-tracker publication, commercial procurement, production approvals, live
 ## Further notes
 
 The [factory proposal](../design/engineering-factory.md) covers navigation and run concepts. The UI workshop is independent. Adapt its mock-ups only after checking the actual integrated revision. Recheck changes in baseline, workspace and demonstration branches before estimating implementation effort.
+
+## Package reproduction
+
+See the [reproduction PRD](reproduction.md) for the revision policy, native replay and reconstruction workflow and the next seven proposed tickets.

@@ -1,0 +1,33 @@
+# 26 · Select an applicable revision
+
+**Parent** — [Reproduction PRD](../../../docs/engineering/reproduction.md) · Story 26
+
+**Location** — Register → Revision basis
+
+**Blocked by** — 01
+
+**Status** — Needed · local proposal
+
+**Difficulty** — 7.6/10.0. The score reflects the source and verification work in the demonstration below.
+
+**Contributions** — source uncertainty 1.8, coupling 1.4, verification 1.5, consequence 1.7, operations 1.2.
+
+## What to build
+
+As a document controller, I want to continue from an earlier issue while seeing which deliverables require as-built evidence. Select work basis and show the register row, issue date, revision, status, requirement source and provisional reason. Persist the decision and offer change history.
+
+## Acceptance criteria
+
+- [ ] Pair a missing required drawing with an approved calculation that needs no as-built. Restore the drawing and reopen the selection. The calculation stays unchanged.
+- [ ] Unknown requirements and two files with conflicting bytes retain a review hold. Display both sources and request a basis.
+- [ ] Reopen the saved run and compare its source digest, revision and visible outcome with the original evidence. Verify cancellation leaves the previous result intact.
+
+## Test and stop condition
+
+Run a fictional integration fixture through Register → Revision basis. Retain the input manifest, independent expected result, actual result and screenshot. Test the rejection through the same action. Stop at the unresolved state above. Assisted covers review only. No issue, deployment or external delivery.
+
+## Related evidence
+
+C056 in the [catalogue](../../../docs/engineering/capabilities.json). End-to-end UI acceptance is untested.
+
+See the [review matrix](../../../docs/engineering/review-matrix.md) for the rejection case.

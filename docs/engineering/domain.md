@@ -30,3 +30,9 @@ A ledger row belongs to one calculation condition and identifies the source shee
 A drawing comparison binds the ordered sheet identities, renderer, resolution, title and body regions, input digests and method. Page order alone yields an ordinal diagnostic. Missing or duplicated sheets prevent a completeness claim. Preserve the original denominator when evidence is absent. A run may have exact source fields and no exact sheets.
 
 An interrupted attempt has no completed score. Retry preserves its lineage. A model suggestion must agree with independent source identity and geometry before entering a verified assembly. Review hold remains until a reviewer resolves stale or missing evidence. A model checkpoint decision has no power to issue a drawing.
+
+## Reproduction proposal
+
+Each register row records a separate as-built requirement (required, unnecessary or unknown), its evidence and the issue selected for this purpose. An earlier issue can enter provisional review. Only evidence meeting the stated requirement can resolve that hold. Keep revision labels opaque, including leading zeros. Match by project and phase before document, issue and role.
+
+A layout owns ordered review sheets through verified sheet identities. A viewport references model geometry through its target, view direction, twist, display centre, scale, clip and layer state. A block instance points to one definition and its parent. Cycles, missing definitions and conflicting owners are unresolved. A calculation field references its load case, frame, source terms and independent control. Revising a source invalidates dependent results and prior decisions on those results. A rerun preserves its parent.
