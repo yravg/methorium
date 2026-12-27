@@ -1,5 +1,7 @@
 # Linked lift and jacket comparison
 
+For animated tilt and live line estimates see [tilt playback](tilt-playback.md), which supersedes this branch’s level playback.
+
 ## Continue prompt
 
 > Resume yravg/Methorium on codex/linked-part-lift at 28165d0 or later. Read AGENTS.md, this handoff and docs/adr/0014-linked-part-lift.md. Regenerate the Wasm tools, run the checks here, then verify the same two edits against an independent four-line elastic reference including line-length errors before widening the model. Preserve strict manifest pairing and the original Procedure timing. Keep stale external fields disabled. Fictional screening only.
