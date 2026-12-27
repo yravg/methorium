@@ -40,3 +40,5 @@ cargo build --release --locked --manifest-path engine-rs/Cargo.toml --bin methor
 ```
 
 The script calls Rust on a snapshot, then uses each member and plate from that result. The manifest records the original variant, resolved dimensions, dry mass in tonnes and centre of gravity in the viewer frame in metres. Only the 44 members and four plates contribute to the default steel total. All 59 solids remain in the export. See [ADR 0013](../../docs/adr/0013-focus-part-variants.md).
+
+For an edited **CAD manifest** from the linked editor, use the ordinary positional input without `--parts`. The same release CLI rebuilds the edits and rejects stale resolved fields before exporting. The OCCT manifest describes geometry only. Retain the separate Procedure and simulation manifests for analysis. See [linked lift](../../docs/handoff/linked-lift.md).

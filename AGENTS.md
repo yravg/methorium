@@ -3,7 +3,7 @@
 Methorium compiles installation procedures (`*.seq.json`) into animations: a three.js viewer for review and a Blender-rendered film. The Procedure is the single source of truth; the timeline, viewer and film are compiled from it. The engine is moving to Rust (`engine-rs/`, ADR 0010); the TypeScript core in `src/core` is the reference until the port is done.
 
 ## Read first
-- For direct brace and mudmat editing, start with [the part editor handoff](docs/handoff/part-edit.md). Run `npm run cad:prepare` before building the editor, then `npm run test:parts`. Keep variants CAD-only, calculations in Rust and assemblies in OCCT.
+- For linked part edits, start with [the lift handoff](docs/handoff/linked-lift.md). Prepare with `npm run cad:prepare`, then build and run `npm run test:parts` and `node scripts/test-linked-lift.mjs`. Pali Ijo handles parts, Rust verifies the lift, OCCT exports assemblies. Keep unsupported solver results out.
 - For live design comparison on `codex/live-design-comparison`, read [the comparison handoff](docs/handoff/design-comparison.md). Use `/?mode=sim` and Screening.
 - For CAD Focus and the isolated Pali Ijo experiment, start with [the CAD handoff](docs/handoff/cad-focus.md). Open `/?mode=cad&focus=1` and run `node scripts/test-cad-focus.mjs` after building. Keep assembly exchange on OCCT.
 - For the PaliCAD product study on `codex/palicad-study`, start with [the handoff](docs/handoff/palicad.md). The saved review workflow is proposed. Application code is unchanged.

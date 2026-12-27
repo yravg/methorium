@@ -1,5 +1,7 @@
 # Focus part editing
 
+Historical branch only. For the integrated workflow use [linked lift](linked-lift.md) and ADR 0014, which supersede the CAD-only boundary below.
+
 ## Continue prompt
 
 > Resume github.com/yravg/methorium branch codex/focus-part-edit from 25f2151 or later. Read AGENTS.md, this file and docs/adr/0013-focus-part-variants.md. Rebuild the optional worker and run the checks below. Next verify the saved variant and drag gestures on physical touch hardware and Safari before expanding browser support. Keep the OCCT assembly, Rust calculation and Pali Ijo individual solid boundaries. Keep asymmetric variants outside linked analysis. No production release.
