@@ -4,6 +4,7 @@ import { solveDesign, type Design } from "./design";
 import type { CompileResult } from "../../core";
 import { addTubes, nameOf, nodes, pattern, startDraft, toEdits, tubeId, validateDraft, type Draft } from "./buildModel";
 import { buildView, type Tool } from "./buildView";
+import { BuildHistory, historyFormat, readHistory, stepLabel } from "./buildHistory";
 import "./buildMode.css";
 
 function input(key:string,title:string,value:number,unit:string){
@@ -12,7 +13,7 @@ function input(key:string,title:string,value:number,unit:string){
 function button(id:string,text:string,primary=false){
   return '<button id="bm-'+id+'" class="'+(primary?"bm-primary":"")+'">'+text+'</button>';
 }
-const tabs={frame:"Frame",brace:"Brace",mat:"Mudmat",parts:"Parts"};
+const tabs={frame:"Frame",brace:"Brace",mat:"Mudmat",parts:"Parts",history:"History"};
 const fileOf=(d:Draft)=>({format:"methorium-build-1",...d});
 
 export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publish:(d:Design)=>void) {
@@ -42,7 +43,7 @@ export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publ
   const control=(id:string)=>el<HTMLButtonElement>(id);
   const read=(id:string)=>el<HTMLInputElement>(id).valueAsNumber;
   const tools=el("tools");
-  let d=startDraft(original), past:Draft[]=[], future:Draft[]=[];
+  let d=startDraft(original), log=new BuildHistory(d);
   let tool:Tool=d.legs?"brace":"frame", from=0,to=0,leg=0,selected="";
   let od=d.recipe.braceDiameter,wall=d.recipe.braceWall,side=d.recipe.mudmat,thick=d.recipe.matThickness;
   let pending=false,busy=false,dirty=false,worker:Worker|undefined;
@@ -54,10 +55,10 @@ export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publ
   function task(fn:()=>void){try{fn();}catch(e){fail(e);}}
   function check(next:Draft){return validateDraft(fileOf(next),original.cad.id);}
   function status(){
-    control("undo").disabled=!past.length;
-    control("redo").disabled=!future.length;
+    control("undo").disabled=log.cursor===0;
+    control("redo").disabled=log.cursor+1===log.entries.length;
     for(const k of Object.keys(tabs)) {
-      control(k).disabled=k!=="frame"&&!d.legs;
+      control(k).disabled=k!=="frame"&&k!=="history"&&!d.legs;
       control(k).setAttribute("aria-pressed",String(k===tool));
     }
     el("count").textContent=(d.legs?4:0)+" legs · "+d.tubes.length+(d.tubes.length===1?" tube · ":" tubes · ")+d.mats.length+"/4 mats";
@@ -130,14 +131,18 @@ export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publ
   }
   function refresh(next:Draft,tab:Tool,reset=false){
     d=next;from=to=leg=0;selected="";
-    if(!d.legs)tab="frame";
+    if(!d.legs&&tab!=="history")tab="frame";
     if(reset){od=d.recipe.braceDiameter;wall=d.recipe.braceWall;side=d.recipe.mudmat;thick=d.recipe.matThickness;}
     show(tab,reset);
   }
-  function commit(next:Draft,tab:Tool=tool,reset=false){
+  function jump(index:number) {
+    const next=log.seek(index);
+    dirty=true;
+    refresh(next,tool,tool!=="history" || JSON.stringify(d.recipe)!==JSON.stringify(next.recipe));
+  }
+  function commit(next:Draft,tab:Tool=tool,reset=false,start=false){
     const verified=check(next);
-    past.push(d);if(past.length>150)past.shift();
-    future=[];dirty=true;
+    log.push(verified,start);dirty=true;
     refresh(verified,tab,reset);
   }
   function show(tab:Tool,reset=false){
@@ -188,6 +193,36 @@ export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publ
         for(let i=1;i<=4;i++)if(!leg||i===leg)mats.push({leg:i,side,thickness:thick});
         commit({...d,mats},"parts");report("Mudmat extrusion applied to draft.");
       });
+    }else if(tab==="history"){
+      tools.innerHTML=head("Edit history","Select a revision to return to it. Making a new edit replaces later revisions.")+
+        button("save-history","Save history",true)+
+        '<p>Includes undo and redo for this draft only. Use Open draft to restore it. Save before Apply to CAD to keep the history.</p>'+
+        '<div class="bm-list" id="bm-revisions"></div>';
+      const list=el("revisions");
+      log.entries.forEach(({draft,start},i)=>{
+        const row=document.createElement("button");
+        row.dataset.revision=String(i+1);
+        row.setAttribute("aria-pressed",String(i===log.cursor));
+        const label=stepLabel(start?undefined:log.entries[i-1]?.draft,draft);
+        row.textContent=(i+1)+" · "+label;
+        const detail=document.createElement("span");
+        detail.textContent=draft.tubes.length+(draft.tubes.length===1?" tube · ":" tubes · ")+
+          draft.mats.length+(draft.mats.length===1?" mat":" mats");
+        row.append(detail);
+        row.onclick=()=>{
+          if(i!==log.cursor)jump(i);
+          tools.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({preventScroll:true});
+        };
+        list.append(row);
+      });
+      const current=list.children[log.cursor] as HTMLElement;
+      if (current.offsetTop+current.offsetHeight>tools.clientHeight)
+        current.scrollIntoView({block:"nearest"});
+      control("save-history").onclick=()=>{
+        download("jacket.history.json",log.file());
+        dirty=false;
+        report("Saved the current draft and its edit history.");
+      };
     }else{
       const rows=[
         ...d.mats.map(m=>["plate-"+m.leg,"Mat "+nameOf(m.leg),format(m.side)+" × "+format(m.thickness)]),
@@ -227,13 +262,16 @@ export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publ
     selected="";show(key);
   };
   for(const key of ["iso","front","top","fit"])control(key).onclick=()=>view.view(key);
-  control("undo").onclick=()=>{if(past.length){future.push(d);dirty=true;refresh(past.pop()!,tool,true);}};
-  control("redo").onclick=()=>{if(future.length){past.push(d);dirty=true;refresh(future.pop()!,tool,true);}};
-  control("new").onclick=()=>commit({recipe:original.cad.recipe,legs:false,tubes:[],mats:[]},"frame",true);
-  control("save").onclick=()=>{
+  control("undo").onclick=()=>jump(log.cursor-1);
+  control("redo").onclick=()=>jump(log.cursor+1);
+  control("new").onclick=()=>commit({recipe:original.cad.recipe,legs:false,tubes:[],mats:[]},"frame",true,true);
+  function download(name:string,value:unknown,indent?:number){
     const link=document.createElement("a");
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(fileOf(d),null,2)],{type:"application/json"}));
-    link.download="jacket.build.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,indent)],{type:"application/json"}));
+    link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  }
+  control("save").onclick=()=>{
+    download("jacket.build.json",fileOf(d),2);
     dirty=false;report("Saved placed parts. Preview dimensions are excluded.");
   };
   const file=el<HTMLInputElement>("file");
@@ -242,9 +280,20 @@ export function openBuild(original:Design,preview:(d:Design)=>CompileResult,publ
     const f=file.files?.[0],before=d;file.value="";
     if(!f)return;
     try{
-      if(f.size>65536)throw Error("Draft exceeds 64 KiB.");
-      const next=validateDraft(JSON.parse(await f.text()),original.cad.id);
-      if(before===d&&!busy&&panel.open)commit(next,"parts",true);
+      if(f.size>4*1024*1024)throw Error("History exceeds 4 MiB.");
+      const raw=JSON.parse(await f.text());
+      if(before!==d||busy||!panel.open)return;
+      if(raw?.format===historyFormat){
+        const restored=readHistory(raw,original.cad.id);
+        if((dirty||pending)&&!confirm("Replace the current draft and its undo history with this file?"))return;
+        log=restored;
+        dirty=false;
+        refresh(log.current,"history",true);
+        report("Restored revision "+(log.cursor+1)+" of "+log.entries.length+".");
+      }else{
+        if(f.size>65536)throw Error("Draft exceeds 64 KiB.");
+        commit(validateDraft(raw,original.cad.id),"parts",true,true);
+      }
     }catch(e){fail(e);}
   };
   function close(){

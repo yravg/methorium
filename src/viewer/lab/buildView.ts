@@ -2,7 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { nodes, nameOf, type Draft } from "./buildModel";
 
-export type Tool="frame"|"brace"|"mat"|"parts";
+export type Tool="frame"|"brace"|"mat"|"parts"|"history";
 export type Ghost={from:number;to:number;od:number;wall:number;side:number;thick:number;leg:number;selected:string};
 
 // The editor draws previews only. Pali Ijo checks full solids on commit.

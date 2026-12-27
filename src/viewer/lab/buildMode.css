@@ -89,3 +89,9 @@
   #cad-layout{flex-wrap:wrap}
   #build-mode header>div:last-child{gap:3px}
 }
+#build-mode nav button{padding-inline:3px}
+#build-mode #bm-revisions button{display:grid;justify-content:stretch;text-align:left;gap:2px}
+#build-mode #bm-revisions span{color:#526b75;font-size:12px}
+#build-mode #bm-revisions button[aria-pressed=true]{border-left:4px solid #007565;padding-left:9px}
+#build-mode #bm-save-history{position:sticky;top:0;z-index:1;box-shadow:0 -8px white}
+#build-mode #bm-revisions button{white-space:normal;overflow-wrap:anywhere;scroll-margin-top:48px}
