@@ -18,6 +18,7 @@ As a document controller, I want to continue from an earlier issue while seeing 
 
 ## Acceptance criteria
 
+- [ ] Import Example Rev.01-1~6.dwg. Show revision 01 and sheet range 1 through 6 as hints pending register confirmation. Hold repeated markers, reversed ranges and unsupported suffixes for inspection.
 - [ ] Pair a missing required drawing with an approved calculation that needs no as-built. Restore the drawing and reopen the selection. The calculation stays unchanged.
 - [ ] Unknown requirements and two files with conflicting bytes retain a review hold. Display both sources and request a basis.
 - [ ] Reopen the saved run and compare its source digest, revision and visible outcome with the original evidence. Verify cancellation leaves the previous result intact.

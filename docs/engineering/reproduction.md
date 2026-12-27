@@ -25,9 +25,16 @@ Tickets 01–25 stay in force. The [review matrix](review-matrix.md) maps existi
 - [27 · Reopen nested block placements](../../.scratch/engineering-factory/issues/27-reopen-nested-block-placements.md) · 8.4/10.0 · As a CAD engineer, I want to trace a misplaced item through its complete chain of block instances.
 - [28 · Recover and verify paper viewports](../../.scratch/engineering-factory/issues/28-recover-and-verify-paper-viewports.md) · 9.0/10.0 · As a drafter, I want to see which model objects survive the true paper clip.
 - [29 · Verify a title block against the register](../../.scratch/engineering-factory/issues/29-verify-a-title-block-against-the-register.md) · 8.1/10.0 · As a checker, I want to compare title attributes and revision history before accepting a plotted sheet.
-- [30 · Explain a calculation discrepancy](../../.scratch/engineering-factory/issues/30-explain-a-calculation-discrepancy.md) · 9.2/10.0 · As a analysis engineer, I want to distinguish rounding effects from a missing component or coordinate convention.
+- [30 · Explain a calculation discrepancy](../../.scratch/engineering-factory/issues/30-explain-a-calculation-discrepancy.md) · 9.2/10.0 · As an analysis engineer, I want to distinguish rounding effects from a missing component or coordinate convention.
 - [31 · Rebuild and compare one package](../../.scratch/engineering-factory/issues/31-rebuild-and-compare-one-package.md) · 9.8/10.0 · As a lead engineer, I want to rerun a coordinated package without leaking the issued answer.
 - [32 · Audit reproduction across a project phase](../../.scratch/engineering-factory/issues/32-audit-reproduction-across-a-project-phase.md) · 9.7/10.0 · As a project engineer, I want to find every remaining source and verification gap by discipline.
+
+### Acceptance walkthrough for the first build
+
+1. Import the fictional register through tickets 01 and 26. Show a required as-built drawing with only a prior issue available and a calculation that does not require an as-built. Preview the filename span independently of its revision. Reopen the run and verify both choices survive.
+2. In ticket 30 show the two conflicting tables alongside the workbook. Each result links to its own page, cell or table. Leave both candidate values visible even when one agrees exactly. Offer **Request clarification** and **Propose basis**. Store a local draft, with no outbound message.
+3. Make a new attempt using a replacement source. In ticket 31 invalidate dependent Steps, plots and calculations only. Cancel once and retry. Verify the prior evidence remains readable. In ticket 32 inspect both attempts from phase scope and export the unresolved decisions.
+4. Record a keyboard walkthrough, a screenshot of the unresolved case and a machine-readable result. Test that the same evidence and holds appear in a floating window, on reload and through MCP. Reject an MCP request to approve or silently substitute an issue.
 
 ## Implementation decisions
 
