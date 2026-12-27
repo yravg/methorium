@@ -3,6 +3,7 @@
 Methorium compiles installation procedures (`*.seq.json`) into animations: a three.js viewer for review and a Blender-rendered film. The Procedure is the single source of truth; the timeline, viewer and film are compiled from it. The engine is moving to Rust (`engine-rs/`, ADR 0010); the TypeScript core in `src/core` is the reference until the port is done.
 
 ## Read first
+- For the PaliCAD product study on `codex/palicad-study`, start with [the handoff](docs/handoff/palicad.md). The saved review workflow is proposed. Application code is unchanged.
 - `docs/GLOSSARY.md`: what each term means. Use these words in code, UI and commits.
 - `docs/DOMAIN_MODEL.md`: how the terms relate and which invariants hold.
 - `docs/ARCHITECTURE.md`: modules, data flow, boundaries.
