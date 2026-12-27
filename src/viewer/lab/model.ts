@@ -28,7 +28,7 @@ export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim, editor?: {
   select(id: string): boolean;
   connect(render: (next: Cad) => void, root: HTMLElement): void;
   position(): void;
-}): () => void {
+}) {
   const prefix = `ml-${++sequence}-`;
   const root = document.createElement("div");
   root.className = "ml-model";
@@ -197,9 +197,17 @@ export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim, editor?: {
   const observer = new ResizeObserver(schedule);
   observer.observe(svg);
   paint();
-  return () => {
-    observer.disconnect();
-    cancelAnimationFrame(raf);
-    root.remove();
+  return {
+    updateScreening(next: Sim) {
+      sim = next;
+      root.querySelector(".ml-key span:last-child")!.textContent =
+        Math.max(...next.stressMPa.map(Math.abs)).toFixed(2) + " peak";
+      schedule();
+    },
+    dispose() {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+      root.remove();
+    },
   };
 }
