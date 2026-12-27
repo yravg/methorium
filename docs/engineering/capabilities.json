@@ -536,6 +536,22 @@
       "evidence": "scripts/engineering/reproduction.py",
       "revision": "5b07baa",
       "limit": "Explicit reviewed records, vertical normals and unambiguous scoped handles only. No CAD parser, host plotting, interface or issue decision."
+    },
+    {
+      "id": "C068",
+      "name": "Sheet span hints and conflicting reported values",
+      "status": "Research",
+      "evidence": "scripts/engineering/reproduction.py",
+      "revision": "ec3927d",
+      "limit": "Single explicit suffix. Decimal intervals assume rounding to nearest and comparable reviewer-supplied identities. No authority to choose a basis."
+    },
+    {
+      "id": "C069",
+      "name": "Parent, member and native title reconciliation",
+      "status": "Research",
+      "evidence": "scripts/engineering/reproduction.py",
+      "revision": "abfa484",
+      "limit": "Checks reviewed identities. No extraction or signature validation. A visual candidate never clears a mismatched attachment."
     }
   ],
   "proposals": [

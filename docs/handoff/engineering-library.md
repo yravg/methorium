@@ -1,17 +1,39 @@
 # Engineering library and review runs
 
 > **Continue prompt**
-> Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. Read docs/engineering/reproduction.md. Pair tickets 01 and 26. Verify the required drawing stays provisional and a separate calculation stays pinned through restart. For engineering verification, start at the Run 2147 section. Open the private Final.html report. Test a member whose section orientation is undefined and reject a guessed heel orientation. Keep the prior files sealed. Read docs/engineering/build-review.md. Check independently supplied sheet identities and foreground masks with C064, then evaluate C057 with independent stage geometry and source-specified rotated sheet views. Reject incompatible views and missing evidence before rendering. Test both supported paper profiles and a third unknown family. Require independent flooding and hook histories before dynamic comparison. Then add named section and orientation fixtures for cones, wide flanges and angles. Validate against independently prepared geometry before scoring new cases. Keep the native inputs and independent workbook comparison separate from historical evidence. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
+> Resume Methorium on codex/engineering-library. Read AGENTS.md, this handoff, skills/methorium/SKILL.md and docs/engineering/reproduction.md. In the UI worktree map existing controls to the review matrix. Implement the fictional walkthrough joining tickets 01 and 26. Keep the drawing provisional and the calculation pinned after reload. A matching PDF with an unrelated attachment must leave native review on hold. Then implement ticket 30 with conflicting tables. Reuse the existing screen registry and workbench. Start with failing tests. Run the checks below, inspect the staged diff and push only the topic branch. Never commit private sources or scores. No technical issue or release.
 
 ## Run 2147 and package reproduction
 
 | Area | State | Evidence |
 |---|---|---|
-| Reproduction PRD | Draft complete | 5b07baa adds [stories 26–32](../engineering/reproduction.md), dependencies, points and rejection cases. No tracker publication. |
-| Source review | Partial | 5b07baa adds C067. Four fictional tests check basis, citation, mirror and viewport ownership. No connected UI, host DWG or independent plotting verification. |
-| Private benchmark | Open | Local directory `~/.local/share/methorium/engineering/runs/dwg-2147`. Preserve records, parent digests and reference separation. Any comparison using target native files is replay only. |
+| [PRD and tickets](../engineering/reproduction.md) | Local proposal | 5b07baa and fd67f2b add tickets 26–32, difficulty, dependencies and the review contract. The [matrix](../engineering/review-matrix.md) includes the earlier backlog. |
+| Register and CAD | Research | 5b07baa adds C067 for provisional selection, nested transforms and viewport ownership. ec3927d adds C068 for sheet ranges and display intervals. abfa484 adds C069 for attachment conflicts. See scripts/engineering/test_report_evidence.py and test_reproduction.py. |
+| Private evidence | Partial | The review separates authored output, donor geometry, target-native replay and earlier-revision fallback. Exact drawing and calculation reproduction remains open. No independently unseen package was established. |
+| UI, solver and host application | Open | No end-to-end interaction, native host plot, certified calculation, issue, tracker publication or deployment verified here. |
 
-Start with the two-revision fictional package. Prefer a review hold for unknown requirements and provisional work on available inputs. Preserve both original and replacement evidence. Read the PRD for the exact workflow. Keep workshop and engine changes separate. Recheck catalogue, Python engineering and skill tests, npm test and build. No issue, merge or deployment.
+**Next demonstration.** Start with two fictional revisions. A matching parent can remain available when an editable member belongs to another document. Retain the requested identity and create an explicitly provisional earlier attempt. For calculation conflicts show the competing pages, cells and interval separation. A changed digest invalidates the prior decision. Reopen the previous result and check the same holds through MCP. Record screen path, negative test, screenshot and unsupported states in the UI handoff.
+
+**Engineering follow-up.** Check orphan viewport owners, stale sheet labels, clips, fonts and plot styles in the native host. A parameter readback cannot prove an exact plot. Verify independent stage, section orientation, hook and flooding histories before evaluating a coupled model. Use a new revision and fresh package with independent training-exposure evidence. Preserve the disclosed controls. Compare all fixed tasks before promoting a new adapter.
+
+**Private restore.** Open `~/.local/share/methorium/engineering/runs/dwg-2147/Review.html` on the authorized workstation. Alternatively download the ZIPs from the private Engineering Factory folder named `2147 - DWG replay and source review` into an empty directory. Verify each manifest as below. Open review/Review.html. The archives restore the evidence for inspection. Fresh measurements also need the controlled originals, matching local tools, model weights and earlier runs. Use the receipts to locate the source records.
+
+```sh
+python3 - <<'PY'
+import hashlib, json, pathlib, zipfile
+for path in pathlib.Path('.').glob('*.zip'):
+    with zipfile.ZipFile(path) as z:
+        manifest = json.loads(z.read(path.stem + '.json'))
+        assert len(z.namelist()) == len(manifest) + 1
+        for name, expected in manifest.items():
+            p = pathlib.Path(name)
+            assert not p.is_absolute() and '..' not in p.parts
+            assert hashlib.sha256(z.read(name)).hexdigest() == expected
+        z.extractall('review')
+PY
+```
+
+**Repo checks.** Run `python3 skills/methorium/scripts/catalog.py check`, `python3 -m unittest discover -s scripts/engineering`, `python3 -m unittest discover -s skills/methorium/scripts`, `npm test` and `npm run build`. Use the engineering Python environment for the full suite and check the skip count. The build has a chunk size warning.
 
 ## Native review from Run 728
 
