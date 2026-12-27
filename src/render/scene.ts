@@ -92,7 +92,8 @@ export function createSceneView(tl: Timeline, style: Style, geometry?: JacketGeo
       const l = s.loads[id];
       if (!l) continue;
       g.position.set(l.base.x, l.base.y, l.base.z);
-      g.rotation.y = (l.yaw * Math.PI) / 180;
+      if (l.pose) g.quaternion.fromArray(l.pose.rotation);
+      else g.rotation.y = (l.yaw * Math.PI) / 180;
       anchorPts[id] = new THREE.Vector3(l.base.x, l.base.y + 30, l.base.z);
     }
     for (const [id, ls] of Object.entries(slings)) {

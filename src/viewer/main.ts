@@ -1,4 +1,5 @@
 import "./validation";
+import {playLifts} from "./lab/liftPlayback";
 import { loadLift, verifyLift } from "./lab/lift";
 import { sampleFields, type External } from "./lab/solvers";
 import { mountWorkspace } from "./lab/workspace";
@@ -141,8 +142,15 @@ function fmtProc(tl: Timeline, screen: number): string {
 
 function setupStatic(): void {
   $("overlay-control").hidden = !linked;
+  $("watch-lifts").hidden = !linked || !design.cad.edits;
+  $("watch-lifts").onclick = () => {
+    playing=false;
+    narration.pause();
+    syncPlayButton();
+    playLifts(design,preview,t);
+  };
   $("title").textContent = linked && design.cad.edits ? "Edited jacket · Linked Procedure" : linked ? "Jacket lift · CAD-linked Procedure" : timeline.title;
-  $("subtitle").textContent = (linked && design.cad.edits ? "Estimated tilt " + design.sim.tiltDeg!.toFixed(3) + "° · Level playback · " : "") +
+  $("subtitle").textContent = (linked && design.cad.edits ? "Dry tilt " + design.sim.tiltDeg!.toFixed(3) + "° · " : "") +
     `${linked ? design.cad.mass.toFixed(1) + " t gross steel · " : ""}Water depth ${timeline.site.waterDepth} m · ${timeline.steps.length} steps · ${timeline.procedureDuration} min of work in ${timeline.duration.toFixed(0)} s`;
   const sel = $<HTMLSelectElement>("style");
   sel.replaceChildren();
@@ -347,9 +355,15 @@ function updateOverlay(s: SceneState): void {
     crane ? `Slew ${crane.slew.toFixed(0)}°` : "",
     crane && linked && design.cad.edits ? "Static hook incl. rigging " + crane.hookLoad.toFixed(1) + " t" :
     crane ? `Hook load ${crane.hookLoad.toFixed(0)} t` : "",
-    linked && design.cad.edits && crane?.hookLoad ? "Factored steel " + design.sim.hookLoad.toFixed(1) + " t" : "",
+    linked && design.cad.edits && crane?.hookLoad ? "Dry factored steel " + design.sim.hookLoad.toFixed(1) + " t" : "",
     load ? `Jacket base ${load.base.y.toFixed(1)} m` : "",
   ].filter(Boolean);
+  if (load?.pose) {
+    hudLines.push("Tilt " + load.pose.tiltDeg.toFixed(3) + "°");
+    hudLines.push("Factored slings · t");
+    for (const i of [0,2]) hudLines.push("LP"+(i+1)+" "+load.pose.tensions[i]!.toFixed(2)+
+      "  LP"+(i+2)+" "+load.pose.tensions[i+1]!.toFixed(2));
+  }
   const hudEl = $("hud");
   hudEl.replaceChildren(
     ...hudLines.map((line) => {
@@ -458,7 +472,7 @@ function renderAt(time: number): void {
                   Math.max(...design.sim.stressMPa).toFixed(2) +
                   " MPa · yield ratio: teal <50%, blue <80%, amber <100%, red ≥100%"
                 : "Sling estimate " +
-                  Math.max(...design.sim.tensions).toFixed(1) +
+                  Math.max(...(Object.values(s.loads)[0]?.pose?.tensions ?? design.sim.tensions)).toFixed(1) +
                   " t max · blue within / red above limit";
     }
     renderer.render(view.scene, view.camera);

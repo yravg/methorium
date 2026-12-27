@@ -1,5 +1,6 @@
 import type { CompileResult } from "../../core";
 import type { Design } from "./design";
+import { playLifts } from "./liftPlayback";
 import { solveLift } from "./lift";
 import { draw, type Camera } from "./modelDrawing";
 import "./jacketComparison.css";
@@ -29,7 +30,7 @@ export function compareJackets(edited: Design, preview: (d: Design) => CompileRe
   dialog.innerHTML = `
     <header><div><small>SIMULATION &nbsp; / &nbsp; STATIC SCREENING</small>
     <h2 id="compare-title">Jacket comparison</h2></div>
-    <div><button id="compare-iso">Iso</button><button id="compare-plan">Plan</button>
+    <div><button id="lp-watch">Play lifts</button> <button id="compare-iso">Iso</button><button id="compare-plan">Plan</button>
     <button id="compare-close">Close</button></div></header>
     <div class="compare-views">${designs.map((d,i)=>`<section>
     <div><strong>${i ? "Edited" : "Original"}</strong><span>${d.cad.mass.toFixed(3)} t</span></div>
@@ -40,7 +41,7 @@ export function compareJackets(edited: Design, preview: (d: Design) => CompileRe
     ${changed.map(line=>"<p>"+line+"</p>").join("")}
     <h3>Shared conditions</h3><p>DAF ${edited.sim.settings.daf} · Current ${edited.sim.settings.current} m/s · Sling limit ${edited.sim.settings.slingLimit} t</p>
     <p>Drag either jacket to orbit both. Matching scale, highlighted parts and stress range.</p>
-    <p>Rigid jacket, four taut slings of equal compliance. Factored steel excludes rigging. Static estimate only. Playback stays level.</p></div>
+    <p>Rigid jacket, four taut slings of equal compliance. Factored steel excludes rigging. Static estimate only. Play lifts to follow the changing tilt and line loads.</p></div>
     <table><thead><tr><th>Quantity</th><th>Original</th><th>Edited</th><th>Change</th></tr></thead>
     <tbody>${rows.map(([label,unit,read,n=2])=>{
       const a=read(original), b=read(edited), diff=+(b-a).toFixed(n);
@@ -76,6 +77,7 @@ export function compareJackets(edited: Design, preview: (d: Design) => CompileRe
     };
   }
   const button = (name:string) => dialog.querySelector<HTMLButtonElement>("#compare-"+name)!;
+  dialog.querySelector<HTMLButtonElement>("#lp-watch")!.onclick=()=>playLifts(edited,preview);
   button("iso").onclick=()=>{camera.yaw=.61;camera.pitch=.42;paint();};
   button("plan").onclick=()=>{camera.yaw=0;camera.pitch=Math.PI/2;paint();};
   button("close").onclick=()=>dialog.close();

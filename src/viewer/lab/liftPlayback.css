@@ -1,0 +1,67 @@
+#lift-player {
+  width:min(1350px,97vw); max-width:97vw; max-height:97dvh; margin:auto;
+  border:1px solid #cbd9d9; border-radius:16px; color:#143644; background:#fff;
+  padding:16px 20px; font:14px/1.35 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  box-shadow:0 18px 70px #14283255;
+}
+#lift-player::backdrop { background:#122936ab; }
+.lp-top,.lp-title,.lp-shots,.lp-transport { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.lp-top { margin-bottom:12px; }
+.lp-top small { font-size:10px; color:#00695b; letter-spacing:.14em; font-weight:700; }
+#lift-player h2 { font-size:22px; margin:0; color:#153740; text-transform:none; letter-spacing:-.03em; }
+#lift-player button,#lift-player select { border:1px solid #cfdbdc; color:#173a45; background:#fff; padding:6px 11px; border-radius:7px; font-size:13px; font-weight:550; }
+#lift-player button:hover { background:#e3f4f1; }
+#lift-player #lp-play,#lp-watch,#lift-player #lp-close,#watch-lifts { background:#006c60; color:white; }
+.lp-panes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.lp-panes section { border:1px solid #cbdade; border-radius:12px; overflow:hidden; --ink:#42677e; }
+.lp-panes section+section { --ink:#007466; }
+.lp-title { color:var(--ink); padding:8px 14px; background:#eff4f7; }
+.lp-panes section+section .lp-title { background:#dff3ee; }
+.lp-title strong { font-size:17px; }
+.lp-scene { position:relative; height:clamp(290px,calc(95dvh - 300px),730px); background:linear-gradient(#f0f6fa,#fcfdfd); }
+.lp-scene canvas { cursor:grab; touch-action:none; }
+.lp-scene canvas:active { cursor:grabbing; }
+.lp-angle,.lp-height,.lp-delta { position:absolute; left:10px; padding:4px 7px; border-radius:6px; background:#ffffffed; pointer-events:none; }
+.lp-angle { top:10px; font-size:16px; font-weight:650; color:var(--ink); }
+.lp-delta {top:45px; color:var(--ink);font-size:12px;}
+.lp-height { bottom:10px; font-size:12px; }
+.lp-forces { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:10px 14px 13px; }
+.lp-forces div { color:var(--ink); font-size:11px; font-weight:600; }
+.lp-forces b { display:block; font-size:18px; margin:1px 0 4px; }
+.lp-forces div[data-over=true] { color:#ad4215; }
+.lp-forces i { display:block; height:4px; background:currentColor; border-radius:4px; box-shadow:0 0 0 1px #14364610; }
+.lp-note { margin:10px 0; font-size:12px; color:#546a79; }
+#lp-play { min-width:68px; }
+#lp-time { flex:1; min-width:40px; accent-color:#006c60; }
+#lp-clock { font-family:ui-monospace,monospace; }
+.lp-shots { margin-top:10px; flex-wrap:wrap; }
+#lp-step { font-weight:600; }
+.lp-shots button+button { margin-left:4px; }
+@media(max-width:780px){
+  #lift-player { padding:10px 7px; font-size:12px; }
+  #lift-player h2 { font-size:16px; }
+  #lift-player button,#lift-player select { font-size:11px; padding:6px; }
+  .lp-panes,.lp-transport { gap:5px; }
+  .lp-forces {grid-template-columns:1fr 1fr; gap:6px; padding:6px; }
+  .lp-forces b {font-size:14px;}
+  .lp-delta {top:34px;}
+  .lp-angle,.lp-height,.lp-delta {font-size:10px; left:3px;}
+  .lp-scene {height:clamp(244px,45dvh,460px);}
+  .lp-title {padding:6px; font-size:11px;}
+  .lp-title strong {font-size:13px;}
+  .lp-top small {font-size:8px;}
+  .lp-note {font-size:11px;}
+  #lp-play {min-width:52px;}
+}
+#jacket-comparison #lp-watch { color:white; background:#006c60; }
+@media(max-width:580px){
+  #jacket-comparison header {flex-wrap:wrap;}
+  #lift-player .lp-top {flex-wrap:wrap;}
+}
+.lp-ruler { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
+.lp-ruler span { position:absolute;right:0;transform:translateY(-50%);font-size:11px;line-height:1.25;color:#355260;padding:2px 6px;border-right:7px solid #7196a8;background:#ffffffaa; }
+.lp-ruler [data-level="0"] { color:#0a5279;border-color:#0a81b0;background:#ffffffed;font-weight:650; }
+@media(max-width:780px){
+  .lp-ruler span {font-size:9px;padding:1px 2px;border-width:3px;}
+  .lp-ruler span:not([data-level="0"]){display:none;}
+}

@@ -1,3 +1,4 @@
+import type { Suspension } from "./suspension";
 import { blockedCompile, compile, type CompileOptions } from "./compile";
 import { sampleDiscrete, sampleScalar } from "./evaluate";
 import { agrees, Cad, Sim } from "./manifests";
@@ -64,13 +65,13 @@ function checkMotion({ timeline, findings }: CompileResult, jacket: string, sim:
 /** Resolve only declared links. The caller supplies decoded JSON; core never follows a path. */
 export function compileLinked(
   procedure: Procedure, cad: unknown, sim: unknown, options: CompileOptions = {},
-  verifyParts?: (cad: unknown, sim: unknown) => {cad: Cad; sim: Sim},
+  verifyParts?: (cad: unknown, sim: unknown) => {cad: Cad; sim: Sim; suspension:Suspension},
 ): CompileResult {
   const { id, cadManifest, simManifest } = procedure;
   if (cadManifest === undefined && simManifest === undefined) return compile(procedure, undefined, options);
   const fail = (code: string, message: string) => blockedCompile(procedure, code, message);
   if (!cadManifest || cad == null) return fail("cad-missing", `Missing CAD manifest for ${id}.`);
-  let pair: {cad: Cad; sim: Sim} | undefined;
+  let pair: {cad: Cad; sim: Sim; suspension:Suspension} | undefined;
   if (typeof cad === "object" && Object.hasOwn(cad,"edits")) {
     if (!simManifest || sim == null) return fail("sim-missing","Part edits require the matching lift simulation.");
     if (!verifyParts) return fail("sim-invalid","Rust verification required for part edits.");
@@ -99,6 +100,7 @@ export function compileLinked(
     return fail("sim-stale", `Simulation no longer matches ${cadManifest}. Re-run the analysis.`);
   }
   const result = compile(resolved, undefined, options);
+  if (pair) result.timeline.suspension=pair.suspension;
   checkMotion(result, jackets[0]!, data);
   return result;
 }

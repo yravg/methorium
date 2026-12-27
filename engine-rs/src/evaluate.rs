@@ -29,6 +29,8 @@ pub struct BargeState {
 pub struct LoadState {
     /// Centre of the load base.
     pub base: Vec3,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pose: Option<crate::suspension::Pose>,
     pub yaw: f64,
     pub support: &'static str,
     pub lift_points: Vec<Vec3>,
@@ -189,7 +191,7 @@ pub fn evaluate(tl: &Timeline, t_in: f64) -> SceneState<'_> {
             continue;
         };
         let s = sample_discrete(keys, t);
-        let (base, yaw) = match s {
+        let (mut base, yaw) = match s {
             LoadSupport::Fixed { x, y, z, yaw } => (
                 Vec3 {
                     x: *x,
@@ -237,13 +239,59 @@ pub fn evaluate(tl: &Timeline, t_in: f64) -> SceneState<'_> {
                 )
             }
         };
+        let pose = tl.suspension.as_ref().map(|profile| {
+            let mut clearance = base.y + tl.site.water_depth;
+            for (name, b) in &barges {
+                if let Actor::CargoBarge { params, .. } = &tl.actors[name] {
+                    let outside = (base.x - b.x).hypot(base.z - b.z)
+                        - params.loa.hypot(params.beam) / 2.
+                        - profile.radius;
+                    clearance = clearance.min((base.y - params.freeboard).max(outside));
+                }
+            }
+            profile.pose(yaw, base.y, clearance, s.mode() == "hook")
+        });
+        let points = if let Some(q) = &pose {
+            if let LoadSupport::Hook { crane, below, .. } = s {
+                let pivot = cranes[crane].hook;
+                let v = q.rotate(Vec3 {
+                    x: 0.,
+                    y: -below,
+                    z: 0.,
+                });
+                base = Vec3 {
+                    x: pivot.x + v.x,
+                    y: pivot.y + v.y,
+                    z: pivot.z + v.z,
+                };
+            }
+            let [x, z] = params.top_bay.map(|v| v / 2.);
+            [(-x, -z), (x, -z), (x, z), (-x, z)]
+                .into_iter()
+                .map(|(x, z)| {
+                    let v = q.rotate(Vec3 {
+                        x,
+                        y: params.height,
+                        z,
+                    });
+                    Vec3 {
+                        x: base.x + v.x,
+                        y: base.y + v.y,
+                        z: base.z + v.z,
+                    }
+                })
+                .collect()
+        } else {
+            lift_points(params, base, yaw)
+        };
         loads.insert(
             id.clone(),
             LoadState {
                 base,
                 yaw,
+                pose,
                 support: s.mode(),
-                lift_points: lift_points(params, base, yaw),
+                lift_points: points,
             },
         );
     }

@@ -117,6 +117,7 @@ export function createEngineeringOverlay(view: SceneView, cad: Cad, sim: Sim, da
   root.traverse(o => { o.renderOrder = 20; });
   view.scene.add(root);
 
+  const orientation=new THREE.Quaternion();
   const maxTension = Math.max(...sim.tensions);
   const direction = new THREE.Vector3(), point = new THREE.Vector3();
   function apply(state: SceneState, mode: EngineeringMode) {
@@ -141,16 +142,21 @@ export function createEngineeringOverlay(view: SceneView, cad: Cad, sim: Sim, da
     const yaw = degToRad(load.yaw);
     const pose = plan.visible ? footprint : solved.visible ? solved : stress;
     pose.position.copy(load.base);
-    pose.rotation.y = yaw;
+    if (load.pose) pose.quaternion.fromArray(load.pose.rotation);
+    else pose.rotation.y = yaw;
     if (!forces.visible) return;
     const rig = Object.values(state.rigging).find(r => r.mode === "load");
     forces.visible = !!rig && maxTension > 0 && Number.isFinite(maxTension);
     if (!rig || !forces.visible) return;
     arrows.forEach((arrow, i) => {
       // SceneState and CAD use different corner orders. Match in world space.
-      point.copy(cad.liftPoints[i]!).applyAxisAngle(up, yaw).add(load.base);
+      point.copy(cad.liftPoints[i]!);
+      if (load.pose) point.applyQuaternion(orientation.fromArray(load.pose.rotation));
+      else point.applyAxisAngle(up,yaw);
+      point.add(load.base);
       const end = rig.ends.find(e => point.distanceToSquared(e) < 1e-8);
-      const tension = sim.tensions[i]!;
+      const tension = load.pose?.tensions[i] ?? sim.tensions[i]!;
+      arrow.material.color.setHex(tension > sim.settings.slingLimit ? red : blue);
       arrow.visible = !!end && tension > 0;
       if (!end || !arrow.visible) return;
       direction.copy(rig.hook).sub(end);

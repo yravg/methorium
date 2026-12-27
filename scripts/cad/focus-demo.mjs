@@ -7,7 +7,8 @@ import { resolve } from "node:path";
 const target = process.argv[2];
 if (!target) throw Error("Provide a new HTML output file");
 const simulation = process.argv.includes("--comparison");
-const example = process.argv.includes("--edited-jacket");
+const play = process.argv.includes("--play-lifts");
+const example = play || process.argv.includes("--edited-jacket");
 let queryString = simulation ? "mode=sim" : "mode=cad&focus=1";
 if (example) {
   const {cad,sim} = JSON.parse(readFileSync("screenshots/parts/lift.review.json","utf8"));
@@ -25,6 +26,9 @@ const result = await build({
       const query = '(location.hash.slice(1) || ' + JSON.stringify(queryString) + ')';
       if (example && id.endsWith("/viewer/main.ts")) {
         text += '\nif (!location.hash) document.querySelector<HTMLButtonElement>("#compare-jackets:not([hidden])")?.click();';
+      }
+      if (play && id.endsWith("/viewer/main.ts")) {
+        text += '\nif (!location.hash) document.querySelector<HTMLButtonElement>("#lp-watch")?.click();';
       }
       if (simulation && id.endsWith("/viewer/main.ts")) {
         // Wait for workspace initialization, including any top-level awaits.

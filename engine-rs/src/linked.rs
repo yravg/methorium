@@ -105,6 +105,7 @@ fn valid_cad(c: &Cad) -> bool {
 pub(crate) fn blocked(p: &Procedure, code: &str, reason: &str) -> CompileResult {
     CompileResult {
         timeline: Timeline {
+            suspension: None,
             procedure_id: p.id.clone(),
             title: p.title.clone(),
             library_version: LIBRARY_VERSION.into(),
@@ -192,6 +193,16 @@ pub fn compile_linked(
         match crate::lift::verify(c, s) {
             Ok(v) => Some(v),
             Err(msg) => return blocked(p, "sim-stale", &msg),
+        }
+    } else {
+        None
+    };
+    let suspension = if let (Some(c), Some(s), Some(_)) = (cad, sim, &pair) {
+        let input =
+            serde_json::json!({"recipe":c["recipe"],"edits":c["edits"],"settings":s["settings"]});
+        match crate::suspension::profile(&input) {
+            Ok(table) => Some(table),
+            Err(msg) => return blocked(p, "sim-invalid", &msg),
         }
     } else {
         None
@@ -299,6 +310,7 @@ pub fn compile_linked(
         }
     }
     let mut out = compile(&resolved, cfg, options);
+    out.timeline.suspension = suspension;
     if let Some(sim) = sim {
         advisories(&mut out, load, &sim);
     }

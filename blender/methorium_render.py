@@ -86,6 +86,7 @@ def mat(name, metallic=0.0, roughness=0.55):
         return _mats[name]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m.diffuse_color = srgb(PALETTE[name])
     bsdf = m.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = srgb(PALETTE[name])
     bsdf.inputs["Metallic"].default_value = metallic
@@ -328,8 +329,14 @@ for aid, a in actors.items():
             lp = obj(f"{aid}.liftpoint{i}", box_mesh(f"{aid}.liftpoint{i}", (1.2, 1.2, 1.6), (cH.x, cH.y, H + 0.8)), g)
             lp.data.materials.append(mat("accent"))
         key(g, "location", [tuple(W(fr["loads"][aid]["base"])) for fr in FRAMES], 3)
-        g.rotation_mode = "XYZ"
-        key(g, "rotation_euler", [(0.0, 0.0, yaw(fr["loads"][aid]["yaw"])) for fr in FRAMES], 3)
+        if "pose" in FRAMES[0]["loads"][aid]:
+            # World XYZW (east, up, south) to Blender WXYZ (east, north, up).
+            g.rotation_mode = "QUATERNION"
+            rotations = [fr["loads"][aid]["pose"]["rotation"] for fr in FRAMES]
+            key(g, "rotation_quaternion", [(w, x, -z, y) for x, y, z, w in rotations], 4)
+        else:
+            g.rotation_mode = "XYZ"
+            key(g, "rotation_euler", [(0.0, 0.0, yaw(fr["loads"][aid]["yaw"])) for fr in FRAMES], 3)
 
     elif asset == "rigging.sling-4":
         for k in range(4):
@@ -476,6 +483,7 @@ half_h = half_w * 9 / 16
 def flat(name, color, alpha=1.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m.diffuse_color = color
     nt = m.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -551,6 +559,18 @@ for st in B["steps"]:
     o = hud_text("stepno." + st["id"], f"Step {st['index'] + 1} of {len(B['steps'])}", half_w - pad * 2, half_h - pad * 2.6, cap_size * 0.7, MUTED, "RIGHT")
     show_between(o, f0, f1 if st is not B["steps"][-1] else N + 1)
 
+if "pose" in next(iter(FRAMES[0]["loads"].values()), {}):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import lift_display
+    if opts.get("reference"):
+        with open(opts["reference"]) as src:
+            reference = json.load(src)
+        lift_display.pair(reference, B, cam, (W, obj, key, unit_rod, key_rod, mesh_from, add_strut,
+                                           box_mesh, flat, hud_text, plate))
+    else:
+        plate("lift-panel", -half_w+pad, half_h-pad*10.4, -half_w+pad*10.7, half_h-pad*3.35)
+        lift_display.readings(B, "Lift", hud_text, -half_w+pad*1.6, half_h-pad*4.6, pad*.82, TEXT)
+
 # --------------------------------------------------------------------------- render settings
 
 rw, rh = (int(x) for x in opts["res"].split("x"))
@@ -593,6 +613,14 @@ else:
             setattr(ee, attr, val)
 
 if opts["blend"]:
+    scene.frame_set(min(N, round(float(opts.get("open-at", 0))*FPS)+1))
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                area.spaces.active.region_3d.view_perspective = "CAMERA"
+                area.spaces.active.overlay.show_overlays = False
+                area.spaces.active.shading.color_type = "MATERIAL"
+                area.spaces.active.shading.background_type = "WORLD"
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "scene.blend"))
 
 if opts["stills"]:

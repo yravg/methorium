@@ -4,6 +4,8 @@ import type { Design } from "./design";
 import type { Cad, Sim } from "../../core/manifests";
 
 export type Edits = Record<string, { diameter: number; wall: number } | { side: number; thickness: number }>;
+import type { Suspension } from "../../core/suspension";
+let motion: ((job:string)=>string) | undefined;
 let screen: ((job: string) => string) | undefined;
 let loading: Promise<void> | undefined;
 
@@ -15,8 +17,10 @@ export function loadLift() {
       Uint8Array.from(atob(embedded.textContent!), c => c.charCodeAt(0)),
     ], { type: "text/javascript" })) : new URL("part-tools/lift.mjs",document.baseURI).href;
     try {
-      screen = (await import(/* @vite-ignore */ url)).screen;
-      if (!screen) throw Error("Missing lift solver");
+      const wasm = await import(/* @vite-ignore */ url);
+      screen = wasm.screen;
+      motion = wasm.suspension;
+      if (!screen || !motion) throw Error("Missing lift solver");
     } catch {
       throw Error("Rust screening unavailable. Prepare the CAD tools and rebuild.");
     } finally {
@@ -41,9 +45,11 @@ function same(a: unknown, b: unknown): boolean {
     Object.entries(b).every(([key,value]) => Object.hasOwn(a,key) && same((a as Record<string,unknown>)[key],value));
 }
 
-export function verifyLift(cad: unknown, sim: unknown): {cad: Cad; sim: Sim} {
+export function verifyLift(cad: unknown, sim: unknown): {cad: Cad; sim: Sim; suspension:Suspension} {
   const c = cad as Design["cad"], s = sim as Design["sim"];
   const verified = solveLift(c.recipe, c.edits!, s.settings);
   if (!same(cad,verified.cad) || !same(sim,verified.sim)) throw Error("Part geometry or simulation is stale.");
-  return {cad: verified.cad as Cad, sim: verified.sim as Sim};
+  if (!motion) throw Error("Rust attitude profile unavailable.");
+  const suspension = JSON.parse(motion(JSON.stringify({recipe:c.recipe,edits:c.edits,settings:s.settings})));
+  return {cad: verified.cad as Cad, sim: verified.sim as Sim, suspension};
 }

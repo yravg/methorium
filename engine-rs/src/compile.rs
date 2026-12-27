@@ -699,6 +699,7 @@ pub fn compile(p: &Procedure, cfg: &Thresholds, options: &CompileOptions) -> Com
         .flat_map(|(id, a)| a.assumed().iter().map(move |k| format!("{id}.{k}")))
         .collect();
     let timeline = Timeline {
+        suspension: None,
         procedure_id: p.id.clone(),
         title: p.title.clone(),
         library_version: LIBRARY_VERSION.into(),

@@ -96,6 +96,7 @@ export interface Finding {
 }
 
 export interface Timeline {
+  suspension?: import("./suspension").Suspension;
   procedureId: string;
   title: string;
   libraryVersion: string;

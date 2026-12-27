@@ -1,3 +1,4 @@
+import { poseAt, transform, type Pose } from "./suspension";
 import { clamp01, easings } from "./easing";
 import { hookPosition, liftPointOffset, planDirection, riggingDrop, type Vec3 } from "./geometry";
 import type { CargoBargeActor, CraneVesselActor, JacketActor, SlingSetActor } from "./schema";
@@ -18,6 +19,7 @@ export interface BargeState {
 }
 
 export interface LoadState {
+  pose?: Pose;
   /** Centre of the load base. */
   base: Vec3;
   yaw: Degrees;
@@ -133,7 +135,23 @@ export function evaluate(tl: Timeline, tIn: Seconds): SceneState {
       yaw = c.slew + s.yawOffset;
       c.hookLoad += a.params.mass;
     }
-    loads[id] = { base, yaw, support: s.mode, liftPoints: liftPoints(a, base, yaw) };
+    const profile=tl.suspension;
+    if (!profile) {
+      loads[id] = { base, yaw, support: s.mode, liftPoints: liftPoints(a, base, yaw) };
+      continue;
+    }
+    let clearance=base.y+tl.site.waterDepth;
+    for (const [name,b] of Object.entries(barges)) {
+      const {loa,beam,freeboard}=(tl.actors[name] as CargoBargeActor).params;
+      const outside=Math.hypot(base.x-b.x,base.z-b.z)-Math.hypot(loa,beam)/2-profile.radius;
+      clearance=Math.min(clearance,Math.max(base.y-freeboard,outside));
+    }
+    const pose=poseAt(profile,yaw,base.y,clearance,s.mode==="hook");
+    if (s.mode==="hook") base=transform(cranes[s.crane]!.hook,pose,{x:0,y:-s.below,z:0});
+    const x=a.params.topBay[0]/2, z=a.params.topBay[1]/2;
+    const points=[[-x,-z],[x,-z],[x,z],[-x,z]] as const;
+    loads[id]={base,yaw,pose,support:s.mode,liftPoints:points.map(([x,z])=>
+      transform(base,pose,{x,y:a.params.height,z}))};
   }
 
   for (const [id, a] of Object.entries(tl.actors)) {

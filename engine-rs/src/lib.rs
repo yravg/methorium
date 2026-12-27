@@ -16,6 +16,7 @@ mod linked;
 pub mod pacing;
 pub mod parts;
 pub mod schema;
+pub mod suspension;
 pub mod timeline;
 pub mod voiceover;
 

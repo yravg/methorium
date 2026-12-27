@@ -323,3 +323,74 @@ fn sling_resultant_passes_through_cog_and_updates_motion_checks() {
         }
     }
 }
+
+#[test]
+fn suspended_pose_pivots_at_hook_and_returns_to_level() {
+    let (raw, _, _) = inputs();
+    let both =
+        json!({"brace-1-1-a":{"diameter":0.8,"wall":0.032},"plate-2":{"side":7,"thickness":0.06}});
+    let pair = screened(both, 1.2).unwrap();
+    let tl = linked(&raw, &pair["cad"], &pair["sim"]).timeline;
+    let dry = methorium::evaluate(&tl, 34.);
+    let load = &dry.loads["jacket"];
+    assert!(
+        (load.base.x - dry.cranes["hlv"].hook.x).hypot(load.base.z - dry.cranes["hlv"].hook.z)
+            > 0.3
+    );
+    use methorium::geometry::Vec3;
+    let point = |v: &Value| serde_json::from_value::<Vec3>(v.clone()).unwrap();
+    let pose = load.pose.as_ref().unwrap();
+    let cog = pose.rotate(point(&pair["cad"]["cog"]));
+    let hook = dry.cranes["hlv"].hook;
+    assert!((load.base.x + cog.x - hook.x).abs() < 1e-9);
+    assert!((load.base.z + cog.z - hook.z).abs() < 1e-9);
+    for (k, tension) in pose.tensions.iter().enumerate() {
+        assert!((tension - pair["sim"]["tensions"][k].as_f64().unwrap()).abs() < 1e-9);
+    }
+    let wet = methorium::evaluate(&tl, 50.);
+    let wet = wet.loads["jacket"].pose.as_ref().unwrap();
+    assert!(wet.tilt_deg > 0. && wet.tilt_deg < pose.tilt_deg);
+    assert!(wet.tensions[1] < pose.tensions[1]);
+    for frame in 0..=2220 {
+        let t = f64::from(frame) / 30.;
+        let state = methorium::evaluate(&tl, t);
+        let l = &state.loads["jacket"];
+        let q = l.pose.as_ref().unwrap();
+        assert!((q.rotation.iter().map(|x| x * x).sum::<f64>() - 1.).abs() < 1e-12);
+        let rig = &state.rigging["slings"];
+        if l.support == "hook" {
+            for (k, end) in rig.ends.iter().enumerate() {
+                let a = q.rotate(point(&pair["cad"]["liftPoints"][k]));
+                assert!((l.base.x + a.x - end.x).abs() < 1e-9);
+                assert!((l.base.y + a.y - end.y).abs() < 1e-9);
+                assert!((l.base.z + a.z - end.z).abs() < 1e-9);
+                let length = (end.x - rig.hook.x)
+                    .hypot(end.y - rig.hook.y)
+                    .hypot(end.z - rig.hook.z);
+                assert!((length - 24.).abs() < 1e-9);
+            }
+        } else {
+            assert_eq!(q.tilt_deg, 0.);
+            assert_eq!(q.tensions, [0.; 4]);
+        }
+        let floor = if t < 26. { 5. } else { -38. };
+        for plate in pair["cad"]["plates"].as_array().unwrap() {
+            let p = point(&plate["center"]);
+            let r = plate["side"].as_f64().unwrap() / 2.;
+            for x in [p.x - r, p.x + r] {
+                for z in [p.z - r, p.z + r] {
+                    assert!(l.base.y + q.rotate(Vec3 { x, y: 0., z }).y >= floor - 1e-9);
+                }
+            }
+        }
+    }
+    for t in [21., 58.8] {
+        let before = methorium::evaluate(&tl, t - 1e-6);
+        let after = methorium::evaluate(&tl, t + 1e-6);
+        let a = before.loads["jacket"].base;
+        let b = after.loads["jacket"].base;
+        assert!((a.x - b.x).hypot(a.y - b.y).hypot(a.z - b.z) < 1e-5);
+    }
+    let landed = methorium::evaluate(&tl, 62.);
+    assert_eq!(landed.loads["jacket"].base.y, -38.);
+}

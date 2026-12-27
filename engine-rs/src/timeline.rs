@@ -201,6 +201,8 @@ impl Finding {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Timeline {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suspension: Option<crate::suspension::Suspension>,
     pub procedure_id: String,
     pub title: String,
     pub library_version: String,

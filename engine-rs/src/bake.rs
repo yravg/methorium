@@ -23,6 +23,8 @@ pub struct BakedCrane {
 #[derive(Serialize)]
 pub struct BakedLoad {
     pub base: Vec3,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pose: Option<crate::suspension::Pose>,
     pub yaw: f64,
     pub support: &'static str,
 }
@@ -108,6 +110,7 @@ pub fn bake<'a>(
                             k,
                             BakedLoad {
                                 base: l.base,
+                                pose: l.pose,
                                 yaw: l.yaw,
                                 support: l.support,
                             },

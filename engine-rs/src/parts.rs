@@ -24,7 +24,7 @@ pub(crate) struct Plate {
     id: String,
     pub side: f64,
     pub thickness: f64,
-    center: Vec3,
+    pub center: Vec3,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
