@@ -28,6 +28,15 @@ export function compareDesigns(base: Design, current: Design) {
   return { edits, rows };
 }
 
+// Preserve the side of a threshold when ordinary rounding would hide it.
+export function percentLabel(value: number, target = Math.round(value)) {
+  for (const digits of [2, 3, 4]) {
+    if (value === target || Number(value.toFixed(digits)) !== target)
+      return value.toFixed(digits) + "%";
+  }
+  return (value < target ? "<" : ">") + target + "%";
+}
+
 function deltaLabel(delta: number) {
   if (!delta) return "Unchanged";
   return (delta > 0 ? "+" : "−") + (Math.abs(delta) < .005 ? "<0.01" : Math.abs(delta).toFixed(2)) + " pp";
@@ -49,9 +58,9 @@ export function comparisonPanel(base: Design, current: Design, preview: boolean,
     <button type="button" id="pin-design" ${preview || !edits.length ? "disabled" : ""} title="Use the applied design as baseline until reload">Set baseline</button></div>
     ${rows.map(({ name, demand, limit, unit, baseline, ratio, delta }) =>
       `<div class="lab-ratio" data-over="${ratio > 1}">
-      <span>${name}</span><strong>${(ratio * 100).toFixed(2)}%</strong>
+      <span>${name}</span><strong>${percentLabel(ratio * 100)}</strong>
       <i aria-hidden="true"><b style="width:${Math.min(100, ratio * 100)}%"></b><em style="left:${Math.min(100, baseline * 100)}%"></em></i>
-      <span>${(baseline * 100).toFixed(2)}% baseline</span><span class="comparison-delta" data-change="${delta !== 0}">${deltaLabel(delta)}</span>
+      <span>${percentLabel(baseline * 100)} baseline</span><span class="comparison-delta" data-change="${delta !== 0}">${deltaLabel(delta)}</span>
       ${ratio > 1 ? `<strong class="comparison-over">Over limit · ${demand.toFixed(2)} / ${limit} ${unit}</strong>` : ""}
       </div>`).join("")}
     <div class="comparison-changes">${summary}</div>

@@ -7,6 +7,7 @@ Shape {"patch":[{"field":"slingLimit","op":"set","value":400,"unit":"t"}],"assum
 Only include requested numeric changes, one per field. Use EXACT field keys and units below, including × for DAF and "" for levels.
 ${fields.join("\n")}
 Use op "set" for absolute values, "increase" or "decrease" for changes BY an amount. For relative percentages use unit "%". Copy numbers literally, never calculate. If no unit is supplied assume the listed unit and say so in assumptions.
+SPECIAL GOAL: If asked to keep sling utilization below, under, or less than a percentage, return {"patch":[{"field":"slingUtilization","op":"below","value":50,"unit":"%"}],"assumptions":[]} with the exact requested percentage. Never convert a target into an input edit. Reject extra conditions or multiple goals.
 Reject incompatible units, ambiguity, negation, out-of-scope actions and incomplete requests with empty patch and a short clarification in assumptions. Never supply results or approval.`;
 
 // Only same-origin local viewer requests. No arbitrary URLs, tool calls or project files.

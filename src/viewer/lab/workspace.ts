@@ -111,7 +111,7 @@ export function mountWorkspace(
     dirty = true;
     error();
     paint();
-  }, () => el("lab-undo").click());
+  }, () => el("lab-undo").click(), api.preview);
   // Layout changes never remount the model or recreate the draft and form.
   const focus = el("lab-focus"), geometry = el("cad-geometry"), close = el("cad-close");
   const inspector = el("cad-inspector");

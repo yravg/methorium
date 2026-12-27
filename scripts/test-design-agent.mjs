@@ -19,8 +19,43 @@ try {
       {field:"slingLimit",op:"set",value:400,unit:"t"},
       {field:"legWall",op:"set",value:65,unit:"mm"},
     ],assumptions:[]};
-    if (!live) await page.route("**/api/design-agent", route => route.fulfill({json:reply}));
+    const goal = {patch:[{field:"slingUtilization",op:"below",unit:"%",value:50}],assumptions:[]};
+    if (!live) await page.route("**/api/design-agent", route => route.fulfill({
+      json: route.request().postDataJSON().request.includes("below") ? goal : reply,
+    }));
     await page.goto(server.resolvedUrls.local[0]+"?mode=sim");
+    const search = async () => {
+      await click("agent-goal");
+      await click("agent-run");
+      await page.waitForFunction(()=> document.querySelector("#agent-run").textContent === "Run comparison");
+      console.log(width, await id("agent-scenarios").innerText(), await id("agent-answer").innerText());
+    };
+    await search();
+    assert.match(await id("agent-scenarios").innerText(), /Keep the applied design/);
+    await page.locator("[name=slingLimit]").fill("400");
+    await click("lab-next");
+    await search();
+    assert.match(await id("agent-scenarios").innerText(), /No qualifying option/);
+    assert.ok(await id("agent-discard").isHidden());
+    await page.locator("#agent-bounds summary").click();
+    await id("wall-min").fill("45");
+    const unchanged = page.url();
+    await search();
+    assert.equal(page.url(),unchanged);
+    assert.match(await id("agent-scenarios").innerText(), /Recommended preview/);
+    assert.match(await id("agent-scenarios").innerText(), /49\.996%/);
+    assert.match(await id("lab-result").innerText(), /49\.996%/);
+    await page.locator("#agent-scenarios summary").click();
+    assert.equal(await page.locator(".search-list tbody tr").count(),143);
+    await page.locator(".search-best").evaluate(el=>el.scrollIntoView({block:"center"}));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    await id("design-agent").evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.screenshot({path:"screenshots/agent/optimizer-"+width+".png"});
+    await click("lab-next");
+    assert.equal(JSON.parse(new URL(page.url()).searchParams.get("loads")).slingLimit,400);
+    await click("lab-undo");
+    assert.match(await id("lab-result").innerText(),/54.81%/);
+    await click("lab-undo");
     await click("agent-example");
     const before = page.url();
     await click("agent-run");
