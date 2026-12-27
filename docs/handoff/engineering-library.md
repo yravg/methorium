@@ -3,6 +3,18 @@
 > **Continue prompt**
 > Resume Methorium on codex/engineering-library. Read AGENTS.md, docs/handoff/engineering-library.md, skills/methorium/SKILL.md and docs/engineering/spec.md. Run python3 skills/methorium/scripts/catalog.py next and start ticket 01 with two fictional revisions and an explicit mode. Test rejection of ambiguous selections before implementing. Preserve the independent UI worktree. For engineering verification, start with the private batch replay below. Read docs/engineering/build-review.md. Check independently supplied sheet identities and foreground masks with C064, then evaluate C057 with independent stage geometry and source-specified rotated sheet views. Reject incompatible views and missing evidence before rendering. Test both supported paper profiles and a third unknown family. Require independent flooding and hook histories before dynamic comparison. Then add named section and orientation fixtures for cones, wide flanges and angles. Validate against independently prepared geometry before scoring new cases. Keep the native inputs and independent workbook comparison separate from historical evidence. Keep disclosed designs out of future blind tests. Leave every sealed file intact. Use a new revision outside Git for any fresh measurements. Recheck the inventory, both Python suites, npm test and npm run build, then inspect the staged files before pushing the topic branch. No technical issue or release.
 
+## Native review from Run 728
+
+| Area | State | Evidence |
+|---|---|---|
+| Ledger and section helpers | Research | `58a5484` added C065 and C066. Formula and analytic fixtures passed. Unequal walls, reference joints, user rotations and cone mass remain outside the verified scope. |
+| Traceability | Partial | The [matrix](../engineering/review-matrix.md) maps all 25 local ticket IDs to controls, related capabilities, negative tests and stop conditions. Terms, relationships and code standards are separate proposals. |
+| Plotting and actual calculations | Open | This is disclosed calibration. Historic shared paths and estimated Stage positions cannot establish a native-only reproduction. Operational histories, native plot environment and an independent new case remain missing. |
+
+Inspect `~/.local/share/methorium/engineering/runs/native-728/Review.html`, `status.json` and `recalc/Ledger.xlsx`. Keep the source runs 081–100 through 161–180 and the overnight adapter separate. Use only complete records. Ignore the superseded Composite previews whose white background suppressed the historical layer. Compare the explicitly layered Overlay files. Never use these sources as new blind tests.
+
+At `58a5484`, the optional-dependency engineering suite passed 106 tests, the skill suite passed six and the catalog checked 66 capabilities and 25 tickets. The application passed 293 tests and built with a chunk size warning. The default Python skips three optional tests. The independent workshop is a fictional UI exercise, outside this application branch.
+
 ## Status on 26 December 2026
 
 | Area | State | Evidence |
