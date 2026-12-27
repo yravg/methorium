@@ -512,6 +512,22 @@
       "revision": "HEAD",
       "evidence": "scripts/engineering/sheet_audit.py",
       "limit": "Requires independent sheet IDs and a body mask. Empty regions have no score."
+    },
+    {
+      "id": "C065",
+      "status": "Research",
+      "name": "Reconcile dry and buoyant first moments and displayed totals",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/ledger_check.py",
+      "limit": "Requires an independently identified row set and precision. No design load or approval."
+    },
+    {
+      "id": "C066",
+      "status": "Research",
+      "name": "Read named metric sections and project default-axis prismatic edges",
+      "revision": "HEAD",
+      "evidence": "scripts/engineering/section_profiles.py",
+      "limit": "No fillets, unequal box wall thickness, rotated axes or conical mass calculation. Caller verifies metric deck and orientation."
     }
   ],
   "proposals": [

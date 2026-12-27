@@ -26,3 +26,5 @@ As a discipline engineer, I want to produce a revisioned workbook, editable repo
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Watermark incomplete evidence and omit signatures. Never fill gaps from a reference answer.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 14 for the control, negative test and stop condition.

@@ -30,3 +30,5 @@ Automate preparation and negative tests. A specialist must validate the underlyi
 ## Research evidence
 
 C053 tests the wet fraction, first moment, dry energy and reversal guard for an ideal hinge. A solver event must stay separate from an approved Procedure Step. Require a signed mapping between each event and its source time series, coordinates, frame, units and revision before comparing a hook or sling load. Missing vessel motion or tank state keeps the case on hold.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 12 for the control, negative test and stop condition.

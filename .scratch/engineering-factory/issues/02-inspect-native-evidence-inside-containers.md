@@ -26,3 +26,5 @@ As a document controller, I want to inventory selected PDF attachments and archi
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop extraction on uncertain ownership, unsupported compression, path escape or decompression limit.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 02 for the control, negative test and stop condition.

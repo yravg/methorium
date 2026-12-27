@@ -26,3 +26,5 @@ As a document controller, I want to check selected output completeness, authoriz
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Require all applicable engineering gates and explicit authorized external release. No actual send in the fixture.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 17 for the control, negative test and stop condition.

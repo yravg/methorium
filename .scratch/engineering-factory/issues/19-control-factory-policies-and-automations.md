@@ -26,3 +26,5 @@ As an administrator, I want to preview a versioned trigger, access policy, model
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop at policy boundaries, external writes, new costs or lost approval. No auto-deployment.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 19 for the control, negative test and stop condition.

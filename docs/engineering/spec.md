@@ -48,6 +48,10 @@ Start with one fictional end-to-end demonstration. Select an existing register r
 - Keep specialist tools in contextual inspectors. Use permanent screen numbers, a favourite star, window management, shareable screen navigation and keyboard equivalents. Do not encode project data in a shareable URL. No screen numbers are reserved by these drafts.
 - Extend the system alongside current review flows. Migrate only one family after tests prove parity. Retain legacy readers and previously saved reviews until the last dependent workflow and rollback path have been checked.
 
+## Native review workflow
+
+Use the [review matrix](review-matrix.md) for the proposed controls and failure paths. Start with tickets 01, 02, 03, 04, 06 and 07 using one fictional member and two revisions. The engineer traces a changed section through the assembly, subtotal and sheet. A superseded input must make the old result stale. Cancellation restores the prior selection without changing the original. Extend to a second family only after the first complete round trip. Keep older readers until every migrated record has source links and a verified replay.
+
 ## Testing decisions
 
 Test through the engineer's workflow. Enter a known fixture at the register, save, reload and compare the emitted package and review record. Retain a separate failure fixture for each ticket. Mirror the existing schema, linked compilation, golden parity, review history and file exchange tests. Include missing and extra pages, unsupported native entities, wrong units, negative coordinates, duplicate geometry, supersession, missing hooks, stale results, empty permissions and repeated clicks.

@@ -34,3 +34,5 @@ C054 tests planar moments, equal and opposite reactions, link slackness, wetting
 C058 computes static force and moment residuals for supplied link tensions. C060 exposes it over MCP. Require independent coordinates and dynamic evidence before using calculated reactions.
 
 C063 compares a single forced hinge against an independent integration. Require measured forcing and a validated coupled model before project use.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 11 for the control, negative test and stop condition.

@@ -26,3 +26,5 @@ As an analysis engineer, I want to bind a specific structure, WCR, load cases, s
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Reject missing units, undocumented assumptions, failed convergence or unverified applicability.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 10 for the control, negative test and stop condition.

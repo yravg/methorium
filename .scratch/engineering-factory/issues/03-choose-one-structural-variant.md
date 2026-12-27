@@ -26,3 +26,5 @@ As a structural engineer, I want to inspect the assembly hierarchy, visible alte
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Require engineering confirmation of the structural basis. Stop on missing axes or broken transforms.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 03 for the control, negative test and stop condition.

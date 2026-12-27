@@ -26,3 +26,5 @@ As an installation engineer, I want to insert, split, move, pair or undo Steps, 
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop if a Step lacks an Actor, valid Action or stable reference. Never infer an operational action from a drawing label.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 04 for the control, negative test and stop condition.

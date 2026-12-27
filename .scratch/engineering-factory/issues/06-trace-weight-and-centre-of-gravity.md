@@ -30,3 +30,5 @@ Use automode for local edits and reversible checks inside the current authorizat
 ## Evidence on the topic branch
 
 At `b925439` difficulty is 7.0/10 given the source and validation requirements. The review CLI computes mass and signed first moments, then exports linked formula sheets. Workbook parity does not establish the correct engineering basis. See the engineering library handoff for tests. UI acceptance remains open.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 06 for the control, negative test and stop condition.

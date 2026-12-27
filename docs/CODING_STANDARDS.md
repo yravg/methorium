@@ -16,3 +16,11 @@ How this repo implements the domain model. Short on purpose; tests enforce what 
 - Comments: say why, not what. No comment that excuses a workaround; fix it or record it as an open item.
 - Dependencies: a new runtime dependency needs an ADR line or Enrico's OK.
 - No CI workflows in this repo for now. `npm test` and `npm run build` are run by hand before each commit.
+
+## Engineering review code (proposed)
+
+- Keep private decks, workbooks, donor plots, adapters and identifiers outside Git. Commit fictional counterexamples. Run the catalog check and both Python suites listed in AGENTS.md.
+- At the native parser boundary require the declared unit system. Preserve unsupported section and orientation states. Keep the source ordinal even when two members have the same endpoints.
+- Test an independent control through the public reader or export path. For a CAD round trip reopen the file and check identity as well as coordinates. For a workbook compare independently recalculated cells including residuals. Declare which source values were transcribed.
+- Keep exact agreement, rounding compatibility and missing evidence separate. Do not let a renderer, model response or template enable issue. For the MCP build comparison pass independently prepared source_parts and require source_matched.
+- Update the [engineering review matrix](engineering/review-matrix.md) when a control, ticket, capability or stop condition changes. Workshop evidence and application integration require separate checks.

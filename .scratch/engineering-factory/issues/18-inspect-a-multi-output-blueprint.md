@@ -26,3 +26,5 @@ As a lead engineer, I want to expand one registered scope into drawing, calculat
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Reject cycles, unknown workers or missing declared outputs. Publishing stays manual.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 18 for the control, negative test and stop condition.

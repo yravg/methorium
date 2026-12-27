@@ -26,3 +26,5 @@ As a foundation engineer, I want to connect target grid, bathymetry, tolerances,
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Stop without survey and foundation evidence. Require a discipline reviewer.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 13 for the control, negative test and stop condition.

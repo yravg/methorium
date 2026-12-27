@@ -26,3 +26,5 @@ As an engineer, I want to open numbered screens with favourites, floating, docki
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Do not allocate an ID already used by another branch or expose evidence data in a URL.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 22 for the control, negative test and stop condition.

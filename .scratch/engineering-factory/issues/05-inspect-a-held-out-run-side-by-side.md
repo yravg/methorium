@@ -26,3 +26,5 @@ As a checker, I want to seal an input manifest and predictions, then reveal the 
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop scoring an unsealed run or reused source family. No technical approval from similarity.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 05 for the control, negative test and stop condition.

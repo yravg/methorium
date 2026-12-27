@@ -26,3 +26,5 @@ As a drafter, I want to place plan, elevation, section and detail views with sna
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Stop if an override conceals a changed measurement or loses scale. Keep a visible discrepancy.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 09 for the control, negative test and stop condition.

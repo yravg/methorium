@@ -26,3 +26,5 @@ As a planner, I want to link a finding or delayed technical approval to a schedu
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. No live baseline changes or external commitments. Hold ambiguous activity matches.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 23 for the control, negative test and stop condition.

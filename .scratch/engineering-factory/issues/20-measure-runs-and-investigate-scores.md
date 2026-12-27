@@ -26,3 +26,5 @@ As a quality lead, I want to inspect per-worker elapsed time, cost, inputs, retr
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. No composite approval score. Hide inaccessible source content and keep failed jobs in totals.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 20 for the control, negative test and stop condition.

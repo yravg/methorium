@@ -26,3 +26,5 @@ As a checker, I want to anchor a redline to a revision, sheet, Step or calculati
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop if reviewer authority is missing. No automatic acceptance of generated work.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 16 for the control, negative test and stop condition.

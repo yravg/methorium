@@ -42,3 +42,5 @@ C056 checks dated evidence and profile compatibility. Require independent sheet 
 C057 checks untwisted paper coordinates and title exclusion. C060 exposes the check over MCP. Compare against an independently plotted sheet before accepting placement.
 
 C062 exports a calibrated plate fixture. C064 checks ordered sheet IDs and body RGB independently of boilerplate. Supply verified IDs before asserting completeness.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 08 for the control, negative test and stop condition.

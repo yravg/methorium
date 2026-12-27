@@ -26,3 +26,5 @@ As a discipline lead, I want to register one additional engineering workflow wit
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Do not mark a discipline supported without a tested package and independent checker. Keep unsupported inputs indexed only.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 25 for the control, negative test and stop condition.

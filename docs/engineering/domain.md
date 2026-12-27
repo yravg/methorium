@@ -1,6 +1,6 @@
 # Proposed engineering relationships
 
-The [glossary](../GLOSSARY.md), [current domain model](../DOMAIN_MODEL.md) and [implementation standards](../CODING_STANDARDS.md) remain authoritative in their own areas. This proposal leaves those files unchanged.
+The [glossary](../GLOSSARY.md), [current domain model](../DOMAIN_MODEL.md) and [implementation standards](../CODING_STANDARDS.md) remain authoritative in their own areas. The review terms and coding guidance in those files remain proposals.
 
 ## Identity and relationships
 
@@ -20,3 +20,13 @@ A blind benchmark locks a split, input list, model, prompts, generation code and
 ## Ownership
 
 The Procedure owns the sequence. Native design sources own engineering inputs. A qualified computation owns numerical results. A plot configuration owns display precision. A reviewer owns a decision. A run ties these records together without overwriting any of them.
+
+## Source-to-sheet review (proposed)
+
+An assembly member binds its source revision, member ordinal, two joint identifiers, offsets, section group and ordered segments. A section profile can identify a shape while its orientation remains unknown. Persist both states. A derived projection identifies the member, representation, coordinate transform and layout origin. Store geometry and placement evidence independently. A visual estimate of a Stage position is never a hook history.
+
+A ledger row belongs to one calculation condition and identifies the source sheet and cells or the source table and row. Preserve the published control and independently computed value. An exact comparison, a discrepancy consistent with rounding and an unresolved discrepancy are distinct outcomes. Document precision cannot turn missing data into a zero.
+
+A drawing comparison binds the ordered sheet identities, renderer, resolution, title and body regions, input digests and method. Page order alone yields an ordinal diagnostic. Missing or duplicated sheets prevent a completeness claim. Preserve the original denominator when evidence is absent. A run may have exact source fields and no exact sheets.
+
+An interrupted attempt has no completed score. Retry preserves its lineage. A model suggestion must agree with independent source identity and geometry before entering a verified assembly. Review hold remains until a reviewer resolves stale or missing evidence. A model checkpoint decision has no power to issue a drawing.

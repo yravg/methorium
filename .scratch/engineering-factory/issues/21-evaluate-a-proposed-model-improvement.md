@@ -26,3 +26,5 @@ As a model steward, I want to turn a consented correction into a candidate examp
 ## Automation and stop condition
 
 Automate preparation and negative tests. A specialist must validate the underlying assumptions and the result. Stop without data rights, split integrity, regression evidence and an authorized promotion decision.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 21 for the control, negative test and stop condition.

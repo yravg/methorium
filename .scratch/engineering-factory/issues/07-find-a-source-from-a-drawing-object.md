@@ -26,3 +26,5 @@ As a designer, I want to pick a component or dimension and jump to the correspon
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop on duplicate IDs or a missing revision. Preserve the original when remapping.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 07 for the control, negative test and stop condition.

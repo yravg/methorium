@@ -26,3 +26,5 @@ As a procurement engineer, I want to link MR, MTO, technical bid evaluation, spe
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Require discipline approval for technical substitution. Block automatic purchasing or award.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 15 for the control, negative test and stop condition.

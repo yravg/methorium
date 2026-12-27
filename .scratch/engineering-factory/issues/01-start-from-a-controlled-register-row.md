@@ -26,3 +26,5 @@ As a document controller, I want to select one MDR or MEDR row and revision, cho
 ## Automation and stop condition
 
 Use automode for local edits and reversible checks inside the current authorization. Stop on ambiguous keys, denied access or an absent revision.
+
+See [review matrix](../../../docs/engineering/review-matrix.md) row 01 for the control, negative test and stop condition.

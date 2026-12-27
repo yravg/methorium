@@ -134,3 +134,27 @@ On-screen text for a Step, generated from its title and number. It comes down af
 
 **Capture**:
 Rendering frames by calling `renderAt(t)` at fixed times.
+
+## Engineering Factory review terms (proposed)
+
+**Run** — One recorded attempt with fixed inputs, method and output evidence. A retry keeps its link to the interrupted attempt.
+
+**Source revision** — A particular document or native attachment, including its project, revision and content digest. A document number alone cannot identify it.
+
+**Native reconstruction** — Geometry or values computed from the selected native inputs. A drawing assembled with historical sheet positions carries a separate layout origin.
+
+**Historical template** — A reusable arrangement or set of vector paths extracted from disclosed examples. A donor is an example used to build that template. The donor platform in a removal operation is a different concept.
+
+**Stage** — A condition in an analysis case. A Stage can be depicted on several sheets and can span multiple Procedure Steps.
+
+**Section profile** — A member cross section defined by dimensions and local axes. A centreline records location. An edge view shows selected boundaries. A silhouette shows the projected outline.
+
+**Control value** — A value recorded in a reference document for checking an independent calculation. A printed total can differ from the sum of rounded components.
+
+**Rounding interval** — The range of differences compatible with stated rounding assumptions. A value inside the interval may still differ from the printed control.
+
+**Review hold** — A restriction on issuing a result pending evidence or a decision. Use this label for engineering HOLD. The existing **Hold** remains a duration within a Step.
+
+**Frozen evaluation** — A comparison whose input set, model, generated output and scoring rules were fixed before viewing the answer. Disclosed cases remain calibration cases on later attempts.
+
+**Exact sheet** — A complete, correctly identified sheet matching the reference under a specified comparison. A pixel match at one resolution does not establish native file identity.
