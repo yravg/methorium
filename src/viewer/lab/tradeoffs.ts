@@ -3,14 +3,14 @@ import type { Option, Search } from "./optimizer";
 
 export function tradeoffs(result: Search, selected?: Option) {
   if (!result.study) return "";
-  const { allowable, steel, sling } = result.study;
+  const { allowable, steel, sling, rates } = result.study;
   const options = result.options ?? [];
   const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
   const reference = options[0];
   const light = result.minima?.mass;
   const cheap = result.minima?.cost;
   const cards = options.map((r, i) => {
-    const label = r.layer > 1 ? "Dominated backup" :
+    const label = rates ? (i === 0 ? "Lowest installed" : "Alternative") : r.layer > 1 ? "Dominated backup" :
       r.mass === light && r.cost === cheap ? "Lightest & lowest cost" :
       r.mass === light ? "Lightest" : r.cost === cheap ? "Lowest cost" : "Balanced";
     const delta = reference && i ? `<span class="option-delta">vs #1 · ${r.mass >= reference.mass ? "+" : "−"}${Math.abs(r.mass-reference.mass).toFixed(2)} t · ${r.cost >= reference.cost ? "+" : "−"}${money(Math.abs(r.cost-reference.cost))}</span>` : "";
@@ -21,12 +21,35 @@ export function tradeoffs(result: Search, selected?: Option) {
     </button>`;
   });
   return `<div class="tradeoffs">
-    <strong>Weight + cost · Fictional USD</strong>
+    <strong>${rates ? "Total installed cost" : "Weight + cost"} · Fictional USD</strong>
     <div>Sling &lt; ${result.target}% · Axial ≤ ${allowable} MPa</div>
     ${cards.join("")}
     ${options.length ? '<div>Choose an option to preview it on the model.</div>' : ""}
-    <details><summary>Cost assumptions and ranking</summary>
+    ${rates ? installedDetails(result, selected, money) : `<details><summary>Cost assumptions and ranking</summary>
       <p>Illustrative USD only. Dry jacket tonnes × USD ${steel} per tonne + 4 × sling length × USD ${sling} per metre. Excludes fabrication, installation and other costs.</p>
       <p>First compare options where neither objective improves without worsening the other. Rank each group by distance to minimum mass and cost, scaled to each range with equal weight. Lower cost breaks ties. Backups are dominated by an earlier option.</p>
-    </details></div>`;
+    </details>`}</div>`;
+}
+
+function installedDetails(result: Search, selected: Option | undefined, money: (n: number) => string) {
+  const b = selected?.breakdown;
+  const study = result.study!;
+  const rates = study.rates!;
+  if (!b) return "";
+  const lines = [["Steel", b.steel], ["Four slings", b.rigging], ["Fabrication", b.fabrication],
+    ["Transportation", b.transport], ["Offshore installation", b.offshore], ["Total installed", b.total]] as const;
+  const prior = (result.previous ?? []).map((row, i) => ({row, prior:i+1}))
+    .sort((a,b) => a.row.breakdown!.total-b.row.breakdown!.total);
+  return `<details open><summary>Selected cost breakdown</summary>
+    <table class="cost-lines"><tbody>${lines.map(([label,v]) => `<tr><td>${label}</td><td>${money(v)}</td></tr>`).join("")}</tbody></table>
+    </details>
+    <details><summary>Previous three, repriced</summary>
+    <p>Weight and supply ranking on this grid, reordered by installed cost.</p>
+    <table class="cost-lines"><thead><tr><th>Prior</th><th>Wall mm</th><th>Sling m</th><th>USD</th></tr></thead>
+    <tbody>${prior.map(({row,prior})=>`<tr><td>#${prior}</td><td>${row.wall}</td><td>${row.length}</td><td>${money(row.breakdown!.total)}</td></tr>`).join("")}</tbody></table></details>
+    <details><summary>Rates and ranking</summary>
+    <p>All qualifying options sorted by installed USD, then lighter mass and lower sling utilization. Display rounds each line independently.</p>
+    <p>Steel $${study.steel}/t plus fabrication $${rates.fabrication}/t. Four slings at $${study.sling}/m. Freight at $${rates.freight}/t·nmi over ${rates.distance} nmi.</p>
+    <p>Linked Procedure ${b.minutes} min + ${rates.extraHours} h, with ${rates.weather}% extra time = ${b.days.toFixed(4)} spread days at $${rates.spread}/day, plus $${rates.mobilization} mobilization and demobilization.</p>
+    <p>Fictional screening estimate. No separate allowance for engineering, taxes, contingency or charter minimums.</p></details>`;
 }

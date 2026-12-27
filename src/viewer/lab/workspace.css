@@ -755,3 +755,8 @@ body:not(.dark) #transport {
   background: #e3f3ef; color: #005e56; border-color: var(--accent);
 }
 .option-delta { font-size: 11px; color: #526770; }
+#design-agent #agent-installed { width: 100%; color: var(--accent); background: #e3f3ef; }
+#installed-inputs { min-width: 0; margin: 8px 0; padding: 5px; border: 1px solid var(--border); }
+.cost-lines { width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.cost-lines th, .cost-lines td { padding: 3px 0; text-align: right; border-bottom: 1px solid var(--border); }
+.cost-lines th:first-child, .cost-lines td:first-child { text-align: left; }

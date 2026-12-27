@@ -1,3 +1,4 @@
+import { installedCost, validateRates, type Breakdown, type Rates } from "./installedCost";
 import { z } from "zod";
 import type { CompileResult } from "../../core";
 import { solveDesign, type Design } from "./design";
@@ -11,8 +12,12 @@ const goal = z.strictObject({
 });
 
 // A target must never be mistaken for a percentage edit to an equipment rating.
+export function wantsInstalled(request: string) {
+  return /\binstalled\s+costs?\b/i.test(request);
+}
+
 export function wantsTradeoffs(request: string) {
-  return /\b(?:weight|mass)\b/i.test(request) && /\bcosts?\b/i.test(request);
+  return wantsInstalled(request) || (/\b(?:weight|mass)\b/i.test(request) && /\bcosts?\b/i.test(request));
 }
 
 export function readGoal(request: string, response: unknown) {
@@ -33,8 +38,8 @@ export function readGoal(request: string, response: unknown) {
   return parsed.data.patch[0].value;
 }
 
-type Scenario = { length: number; wall: number; ratio?: number; reason?: string };
-export type Study = { steel: number; sling: number; allowable: number };
+type Scenario = { length: number; wall: number; ratio?: number; reason?: string; cost?: number; breakdown?: Breakdown };
+export type Study = { steel: number; sling: number; allowable: number; rates?: Rates };
 type Candidate = Scenario & { mass: number; stress: number; cost: number; layer: number; ratio: number };
 export type Option = Candidate & { design: Design };
 
@@ -63,6 +68,7 @@ function shortlist(pool: Candidate[]): Candidate[] {
 export type Search = {
   study?: Study;
   options?: Option[];
+  previous?: Candidate[];
   minima?: { mass: number; cost: number };
   rows: Scenario[];
   best?: Scenario & { design: Design };
@@ -75,6 +81,7 @@ export async function optimize(source: Design, target: number, minimum: number |
   check: (d: Design) => CompileResult, signal?: AbortSignal, study?: Study): Promise<Search> {
   if (study && ![study.steel, study.sling, study.allowable].every(v => Number.isFinite(v) && v > 0))
     throw Error("Enter a positive axial stress cap and both unit rates in Optimization bounds.");
+  if (study?.rates) validateRates(study.rates);
   const pool: Candidate[] = [];
   const recipe = source.cad.recipe;
   const wall = +(recipe.legWall * 1000).toPrecision(12);
@@ -100,8 +107,9 @@ export async function optimize(source: Design, target: number, minimum: number |
         row.ratio = Math.max(...sim.tensions) / sim.settings.slingLimit * 100;
         const stress = Math.max(...sim.stressMPa);
         const mass = design.cad.mass;
-        const cost = study ? mass * study.steel + 4 * length * study.sling : 0;
         const linked = check(design);
+        if (study?.rates) row.breakdown = installedCost(mass, length, linked.timeline.procedureDuration, study, study.rates);
+        const cost = row.breakdown?.total ?? (study ? mass * study.steel + 4 * length * study.sling : 0);
         const issue = linked.findings.find(f => f.severity !== "info");
         if (!linked.timeline.steps.length || issue) row.reason = issue?.code ?? "Invalid Procedure";
         else if (sim.hookLoad > sim.settings.hookLimit || sim.utilization > 1) row.reason = "Other limit";
@@ -122,7 +130,14 @@ export async function optimize(source: Design, target: number, minimum: number |
       mass: Math.min(...pool.map(row => row.mass)),
       cost: Math.min(...pool.map(row => row.cost)),
     };
-    result.options = shortlist(pool).map(row => Object.assign(row, {
+    let ranked: Candidate[];
+    if (study.rates) {
+      // Recreate the previous mass/supply shortlist on the same feasible grid.
+      const prior = pool.map(r => ({ ...r, cost: r.breakdown!.steel + r.breakdown!.rigging }));
+      result.previous = shortlist(prior);
+      ranked = pool.sort((a,b) => a.cost-b.cost || a.mass-b.mass || a.ratio-b.ratio).slice(0,3);
+    } else ranked = shortlist(pool);
+    result.options = ranked.map(row => Object.assign(row, {
       design: solveDesign({ ...recipe, slingLength: row.length,
         legWall: row.wall === wall ? recipe.legWall : row.wall / 1000 }, source.sim.settings),
     }));

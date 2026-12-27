@@ -44,7 +44,7 @@ export function showScenarios(host: HTMLElement, result: Search, choose?: (optio
     if (winner && list.clientHeight)
       list.scrollTop += winner.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight / 2;
   };
-  const body = host.querySelector("tbody")!;
+  const body = host.querySelector<HTMLTableSectionElement>(".search-list tbody")!;
   for (const row of rows) {
     const tr = body.insertRow();
     if (row === best) tr.className = "search-best";

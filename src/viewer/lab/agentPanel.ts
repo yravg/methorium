@@ -1,5 +1,6 @@
+import { exampleRates, rateFields, validateRates } from "./installedCost";
 import type { CompileResult } from "../../core";
-import { optimize, readGoal, wantsTradeoffs, type Option } from "./optimizer";
+import { optimize, readGoal, wantsInstalled, wantsTradeoffs, type Option } from "./optimizer";
 import { showScenarios } from "./scenarios";
 import { propose } from "./designAgent";
 import type { Design } from "./design";
@@ -12,6 +13,7 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     <div class="lab-row"><button type="button" id="agent-example">Edit example</button>
     <button type="button" id="agent-goal">Try a goal</button></div>
     <button type="button" id="agent-multi">Try weight + cost</button>
+    <button type="button" id="agent-installed">Rank installed cost</button>
     <details id="agent-bounds"><summary>Optimization bounds</summary>
     <p>Test up to 6 m of extra sling length. Keep all ratings and operating inputs fixed.</p>
     <label>Minimum leg wall (mm) <input id="wall-min" type="number" step="any" placeholder="Fixed"></label>
@@ -20,10 +22,14 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     <label>Axial cap (MPa) <input type="number" step="any" id="axial-cap" value="8.5"></label>
     <label>Steel (USD/t) <input type="number" step="any" id="steel-rate" value="1500"></label>
     <label>Each sling (USD/m) <input type="number" step="any" id="sling-rate" value="1500"></label>
-    <p>Illustrative values only. Confirm before running. Cost covers dry steel and four slings.</p></fieldset></details>
+    <fieldset id="installed-inputs" hidden><legend>Installed cost · USD</legend>
+    ${rateFields.map(([key,label]) => `<label>${label}<input id="rate-${key}" type="number" min="0" step="any" value="${exampleRates[key]}"></label>`).join("")}
+    <p>Fabrication excludes steel. Freight uses dry tonnes and nautical miles. Spread days include Procedure time, extra hours and weather. Enter zero for included allowances.</p></fieldset>
+    <p>Illustrative inputs only. Confirm before running.</p></fieldset></details>
     <button id="agent-run">Run comparison</button>
     </form><div id="agent-answer" role="status"></div>
     <div id="agent-scenarios"></div>
+    <button type="button" id="agent-reprice" hidden>Edit rates</button>
     <button type="button" id="agent-discard" hidden>Discard preview</button>`;
   const form = host.querySelector("form")!;
   const request = host.querySelector("textarea")!;
@@ -37,12 +43,15 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
   const scenarios = host.querySelector<HTMLElement>("#agent-scenarios")!;
   const multi = host.querySelector<HTMLButtonElement>("#agent-multi")!;
   const cost = host.querySelector<HTMLFieldSetElement>("#agent-cost")!;
+  const installed = host.querySelector<HTMLButtonElement>("#agent-installed")!;
+  const reprice = host.querySelector<HTMLButtonElement>("#agent-reprice")!;
+  const extras = host.querySelector<HTMLFieldSetElement>("#installed-inputs")!;
   const rate = (id: string) => host.querySelector<HTMLInputElement>("#"+id)!.valueAsNumber;
   let pending: AbortController | undefined;
   function stop() {
     pending?.abort();
     pending = undefined;
-    multi.disabled = cost.disabled = goal.disabled = minimum.disabled = request.disabled = example.disabled = false;
+    installed.disabled = multi.disabled = cost.disabled = goal.disabled = minimum.disabled = request.disabled = example.disabled = false;
     run.textContent = "Run comparison";
   }
   function reset() {
@@ -51,7 +60,7 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     minimum.value = "";
     bounds.open = false;
     form.hidden = false;
-    cancel.hidden = true;
+    reprice.hidden = cancel.hidden = true;
     answer.textContent = "";
   }
   function clearResult() {
@@ -61,18 +70,22 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
   cost.oninput = minimum.oninput = clearResult;
   request.oninput = () => {
     clearResult();
+    extras.hidden = extras.disabled = !wantsInstalled(request.value);
     cost.hidden = !wantsTradeoffs(request.value);
     if (!cost.hidden) bounds.open = true;
   };
-  multi.onclick = () => {
+  function preset(total: boolean) {
     clearResult();
-    request.value = "Minimize jacket weight and cost while keeping sling utilization below 50% and stress within allowable limits. Show me the top 3 options and their trade-offs.";
+    extras.hidden = extras.disabled = !total;
+    request.value = total ? "Rank the top 3 by total installed cost with sling utilization below 50% and stress within allowable limits." : "Minimize jacket weight and cost while keeping sling utilization below 50% and stress within allowable limits. Show me the top 3 options and their trade-offs.";
     bounds.open = true;
     cost.hidden = false;
     const base = source();
     if (base && !minimum.value) minimum.value = String(Math.max(0, +(base.cad.recipe.legWall * 1000 - 10).toFixed(6)) || "");
     minimum.focus();
   };
+  multi.onclick = () => preset(false);
+  installed.onclick = () => preset(true);
   goal.onclick = () => {
     clearResult();
     cost.hidden = true;
@@ -99,12 +112,21 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     if (!prompt) return;
     clearResult();
     const floor = minimum.value === "" ? undefined : minimum.valueAsNumber;
-    const study = wantsTradeoffs(prompt) ? { steel: rate("steel-rate"), sling: rate("sling-rate"), allowable: rate("axial-cap") } : undefined;
+    const prices = { steel: rate("steel-rate"), sling: rate("sling-rate"), allowable: rate("axial-cap") };
+    const study = wantsTradeoffs(prompt) ? prices : undefined;
     if (study && (!bounds.open || !Object.values(study).every(n => Number.isFinite(n) && n > 0))) {
       bounds.open = true;
       cost.hidden = false;
       answer.textContent = "Review the positive stress cap and rates, then run again.";
       return;
+    }
+    const rates = wantsInstalled(prompt) ? {...exampleRates} : undefined;
+    if (rates) {
+      for (const [key] of rateFields) rates[key] = rate("rate-"+key);
+      try { validateRates(rates); } catch {
+        answer.textContent = "Check installed rates and quantities. Each must be zero or greater.";
+        return;
+      }
     }
     if (floor !== undefined && !bounds.open) {
       bounds.open = true;
@@ -112,7 +134,7 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
       return;
     }
     const controller = pending = new AbortController();
-    multi.disabled = cost.disabled = goal.disabled = minimum.disabled = request.disabled = example.disabled = true;
+    installed.disabled = multi.disabled = cost.disabled = goal.disabled = minimum.disabled = request.disabled = example.disabled = true;
     run.textContent = "Cancel";
     answer.textContent = "Interpreting changes locally…";
     try {
@@ -128,7 +150,7 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
       const target = readGoal(prompt, raw);
       if (target !== undefined) {
         answer.textContent = "Checking scenarios against the linked Procedure…";
-        const result = await optimize(base, target, floor, check, controller.signal, study);
+        const result = await optimize(base, target, floor, check, controller.signal, study && {...study, rates});
         if (controller !== pending || source() !== base) return;
         stop();
         minimum.value = "";
@@ -139,6 +161,13 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
           form.hidden = true;
           cancel.hidden = false;
           showScenarios(scenarios, result, choose, option);
+          reprice.hidden = !rates;
+          reprice.onclick = () => {
+            discard();
+            minimum.value = floor === undefined ? "" : String(floor);
+            bounds.open = true;
+            host.querySelector<HTMLInputElement>("#rate-fabrication")!.focus();
+          };
         }
         if (result.options?.length) {
           choose(result.options[0]!);
@@ -148,6 +177,10 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
           preview(result.best.design);
           form.hidden = true;
           cancel.hidden = false;
+        }
+        if (rates && !result.best) {
+          bounds.open = true;
+          minimum.value = floor === undefined ? "" : String(floor);
         }
         showScenarios(scenarios, result);
         return;

@@ -24,6 +24,26 @@ try {
       json: route.request().postDataJSON().request.includes("below") ? goal : reply,
     }));
     await page.goto(server.resolvedUrls.local[0]+"?mode=sim");
+    await click("agent-installed");
+    const runInstalled = async () => {
+      await click("agent-run");
+      await page.waitForFunction(()=> document.querySelector("#agent-run").textContent === "Run comparison");
+      console.log(width, await id("agent-answer").innerText(), await id("agent-scenarios").innerText());
+      assert.equal(await page.locator("[data-option]").count(),3);
+      assert.equal(await page.locator(".cost-lines tbody tr").count(),9);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    };
+    await runInstalled();
+    assert.match(await page.locator("[data-option]").first().innerText(),/47 mm wall/);
+    await id("design-agent").evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.screenshot({path:"screenshots/agent/installed-"+width+".png"});
+    await click("agent-reprice");
+    assert.equal(await id("wall-min").inputValue(),"45");
+    await id("rate-fabrication").fill("1");
+    await id("rate-freight").fill("0");
+    await runInstalled();
+    assert.match(await page.locator("[data-option]").first().innerText(),/49 mm wall/);
+    await click("agent-discard");
     await click("agent-multi");
     assert.equal(await id("wall-min").inputValue(),"45");
     const start = page.url();

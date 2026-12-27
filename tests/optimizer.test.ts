@@ -69,3 +69,26 @@ it("recognizes a top three request with a long model explanation but rejects a c
   expect(readGoal(request,{patch:[goal],assumptions:["word ".repeat(70)]})).toBe(50);
   expect(()=>readGoal(request,{patch:[{...goal,value:45}],assumptions:[]})).toThrow();
 });
+
+import { installedCost, exampleRates } from "../src/viewer/lab/installedCost";
+it("prices four slings, net fabrication, freight, and prorated offshore time once", () => {
+  const rates = {...exampleRates, fabrication:1200, freight:2, distance:150, spread:240000,
+    extraHours:6, weather:20, mobilization:50000};
+  const cost = installedCost(100,25,360,study,rates);
+  expect(cost).toMatchObject({steel:150000,rigging:150000,fabrication:120000,
+    transport:30000,offshore:194000,total:644000});
+  expect(()=>installedCost(100,25,360,study,{...rates,freight:-1})).toThrow();
+});
+it("re-ranks the entire feasible grid by total and reports the prior shortlist", async()=>{
+  const run = (rates:typeof exampleRates) => optimize(initial,50,45,check,undefined,{...study,rates});
+  const result = await run(exampleRates);
+  const top = result.options!;
+  expect(top.map(r=>r.cost)).toEqual(result.rows.filter(r=>!r.reason).map(r=>r.cost!).sort((a,b)=>a-b).slice(0,3));
+  expect(result.previous?.map(r=>r.wall)).toEqual([48,49,47]);
+  expect(top.map(r=>[r.wall,r.length])).toEqual([[47,29],[47,29.5],[48,26.5]]);
+  expect(top[0]!.breakdown?.minutes).toBe(check(initial).timeline.procedureDuration);
+  const fixed = await run({...exampleRates,mobilization:exampleRates.mobilization+5000});
+  expect(fixed.options![0]!.cost-top[0]!.cost).toBeCloseTo(5000);
+  const lower = await run({...exampleRates,fabrication:1,freight:0});
+  expect(lower.options![0]!.wall).toBe(49);
+});
