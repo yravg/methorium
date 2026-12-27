@@ -3,7 +3,7 @@
 Methorium compiles installation procedures (`*.seq.json`) into animations: a three.js viewer for review and a Blender-rendered film. The Procedure is the single source of truth; the timeline, viewer and film are compiled from it. The engine is moving to Rust (`engine-rs/`, ADR 0010); the TypeScript core in `src/core` is the reference until the port is done.
 
 ## Read first
-- For the local design agent and sling optimization on `codex/design-optimizer`, start with [the agent handoff](docs/handoff/design-agent.md). Run `npm run dev -- --host 127.0.0.1 --port 5198` and open `/?mode=sim`.
+- For the local design agent and mass and cost optimization on `codex/multi-objective`, start with [the agent handoff](docs/handoff/design-agent.md). Run `npm run dev -- --host 127.0.0.1 --port 5198` and open `/?mode=sim`.
 - For live design comparison on `codex/live-design-comparison`, read [the comparison handoff](docs/handoff/design-comparison.md). Use `/?mode=sim` and Screening.
 - For CAD Focus and the isolated Pali Ijo experiment, start with [the CAD handoff](docs/handoff/cad-focus.md). Open `/?mode=cad&focus=1` and run `node scripts/test-cad-focus.mjs` after building. Keep assembly exchange on OCCT.
 - For the PaliCAD product study on `codex/palicad-study`, start with [the handoff](docs/handoff/palicad.md). The saved review workflow is proposed. Application code is unchanged.
