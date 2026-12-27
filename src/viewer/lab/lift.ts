@@ -3,10 +3,16 @@ import type { Settings } from "../../../services/solvers";
 import type { Design } from "./design";
 import type { Cad, Sim } from "../../core/manifests";
 
-export type Edits = Record<string, { diameter: number; wall: number } | { side: number; thickness: number }>;
+import type { CompileResult, CompileOptions, Procedure } from "../../core";
+import { buildPacingPlan } from "../../core/pacing/plan";
+import { checkPacing } from "../../core/pacing/checks";
+
+export type Frame = { edges: [number,number][] };
+export type Edits = Record<string, Frame | { diameter: number; wall: number } | { side: number; thickness: number }>;
 import type { Suspension } from "../../core/suspension";
 let motion: ((job:string)=>string) | undefined;
 let screen: ((job: string) => string) | undefined;
+let compiler: ((job:string)=>string) | undefined;
 let loading: Promise<void> | undefined;
 
 // Load on demand. Offline and hosted viewers run identical Rust code.
@@ -19,6 +25,7 @@ export function loadLift() {
     try {
       const wasm = await import(/* @vite-ignore */ url);
       screen = wasm.screen;
+      compiler = wasm.build_procedure;
       motion = wasm.suspension;
       if (!screen || !motion) throw Error("Missing lift solver");
     } catch {
@@ -52,4 +59,10 @@ export function verifyLift(cad: unknown, sim: unknown): {cad: Cad; sim: Sim; sus
   if (!motion) throw Error("Rust attitude profile unavailable.");
   const suspension = JSON.parse(motion(JSON.stringify({recipe:c.recipe,edits:c.edits,settings:s.settings})));
   return {cad: verified.cad as Cad, sim: verified.sim as Sim, suspension};
+}
+
+export function compileFrame(procedure:Procedure, {cad,sim}:Design, options:CompileOptions):CompileResult {
+  if (!compiler) throw Error("Rebuild the Rust Procedure tools for Build mode.");
+  const {timeline,findings} = JSON.parse(compiler(JSON.stringify({procedure,cad,sim,...options})));
+  return { timeline, findings, pacing:timeline.steps.length ? checkPacing(buildPacingPlan(timeline)) : [] };
 }

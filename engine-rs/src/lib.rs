@@ -25,3 +25,29 @@ pub use evaluate::{SceneState, evaluate, procedure_minutes_at};
 pub use linked::compile_linked;
 pub use schema::{Procedure, parse_procedure};
 pub use timeline::{Finding, Severity, Timeline};
+
+/// Use the native linked compiler for browser-authored frames too. The host
+/// still runs its pacing gate on the compiled timeline.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn build_procedure(input: &str) -> Result<String, String> {
+    let job: serde_json::Value = serde_json::from_str(input).map_err(|e| e.to_string())?;
+    let p = parse_procedure(&job["procedure"]).map_err(|_| "Invalid linked Procedure")?;
+    let voice = job
+        .get("voiceOver")
+        .map(voiceover::parse_voice_over)
+        .transpose()
+        .map_err(|_| "Invalid narration manifest")?;
+    let result = compile_linked(
+        &p,
+        job.get("cad"),
+        job.get("sim"),
+        &pacing::Thresholds::default(),
+        &CompileOptions {
+            voice_over: voice.as_ref(),
+        },
+    );
+    serde_json::to_string(
+        &serde_json::json!({"timeline": result.timeline, "findings":result.findings}),
+    )
+    .map_err(|e| e.to_string())
+}

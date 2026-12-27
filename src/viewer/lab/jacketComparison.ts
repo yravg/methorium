@@ -22,6 +22,7 @@ export function compareJackets(edited: Design, preview: (d: Design) => CompileRe
     ["CoG east","m",d=>d.cad.cog.x,3],["CoG height","m",d=>d.cad.cog.y,3],["CoG south","m",d=>d.cad.cog.z,3],
   ];
   const changed = Object.entries(edits).map(([id,e]) => {
+    if ("edges" in e) return "Custom frame · "+e.edges.length+" tubes compared with standard bracing";
     const dims = (a:number,b:number) => +(a*1000).toFixed(3)+" × "+ +(b*1000).toFixed(3);
     return "wall" in e ? id+" · OD × wall  "+dims(recipe.braceDiameter,recipe.braceWall)+" → "+dims(e.diameter,e.wall)+" mm" :
       "Mudmat "+id.slice(6)+" · Side × thickness  "+dims(recipe.mudmat,recipe.matThickness)+" → "+dims(e.side,e.thickness)+" mm";

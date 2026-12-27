@@ -123,7 +123,7 @@ def parts(cad):
     yield 'barge', 'barge', BRepPrimAPI_MakeBox(mm(-45, -8, 14), 90000, 28000, 8000).Shape()
 
 
-def write_files(cad, directory):
+def write_files(cad, directory, jacket_only=False):
     doc = TDocStd_Document(TCollection_ExtendedString('BinXCAF'))
     shapes = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
     colours = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
@@ -132,6 +132,8 @@ def write_files(cad, directory):
     ids = set()
     index = []
     for name, kind, shape in parts(cad):
+        if jacket_only and kind not in ('plate','member'):
+            continue
         if not re.fullmatch(r'[a-zA-Z0-9_.:-]+', name) or name in ids:
             raise ValueError(f'invalid or duplicate part id: {name}')
         if shape.ShapeType() != TopAbs_SOLID or not BRepCheck_Analyzer(shape).IsValid():
@@ -161,6 +163,8 @@ def write_files(cad, directory):
     manifest = dict(fictional=True, id=cad['id'], recipe=cad['recipe'], parts=index,
                     stepBrep='mm: X east, Y north, Z up', glb='m: X east, Y up, Z south',
                     note='Untrimmed jacket. Rigging and equipment are illustrative, not for construction.')
+    if jacket_only:
+        manifest.update(note="Untrimmed jacket steel only. Gross geometry for screening.")
     if cad.get('cadOnly'):
         manifest.update(cadOnly=True, plates=cad['plates'], members=cad['members'],
                         mass=cad['mass'], cog=cad['cog'])
@@ -169,12 +173,12 @@ def write_files(cad, directory):
     (directory / 'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False)+'\n')
 
 
-def export(cad, out):
+def export(cad, out, jacket_only=False):
     if out.exists():
         raise FileExistsError(f'choose a new output directory: {out}')
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
-        write_files(cad, Path(temp))
+        write_files(cad, Path(temp), jacket_only)
         Path(temp).rename(out)
 
 
@@ -195,6 +199,7 @@ def equivalent(value, expected):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('cad', type=Path, help='bare Cad object, not a recipe or Procedure')
+    parser.add_argument('--jacket-only', action='store_true', help='omit lifting gear and contextual equipment')
     parser.add_argument('--parts', action='store_true', help='rebuild a saved CAD variant using the Rust CLI')
     parser.add_argument('--out', required=True, type=Path, help='new output directory')
     args = parser.parse_args()
@@ -220,7 +225,7 @@ if __name__ == '__main__':
             cad['variant'] = variant
         else:
             cad = source
-        export(cad, args.out)
+        export(cad, args.out, args.jacket_only)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError) as exc:
         parser.error(str(exc))
     print(f'Wrote STEP, BREP, GLB and manifest to {args.out}')

@@ -22,6 +22,7 @@ import "./workspace.css";
 import "./focus.css";
 import { loadLift } from "./lift";
 import { compareJackets } from "./jacketComparison";
+import { openBuild } from "./buildMode";
 import { partEditor } from "./partEditor";
 
 const number = (v: number, digits = 1) =>
@@ -110,7 +111,7 @@ export function mountWorkspace(
   const lab = el("design-lab");
   lab.innerHTML = `<div class="lab-surface">
     <div class="lab-toolbar"><strong id="lab-view-name">Jacket assembly</strong>
-    <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-2d">2D draft</button></div>
+    <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-build">Build</button><button id="lab-2d">2D draft</button></div>
     <div id="cad-layout">
       <button id="lab-focus" type="button" aria-pressed="false" title="Toggle CAD focus mode">
         <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
@@ -124,7 +125,7 @@ export function mountWorkspace(
     <button data-study="impact">Wave slam</button><button data-study="offshore">Mudmat entry</button><button data-study="joint">Joint FEA</button></div>
     <div class="lab-exports"><button id="lab-undo" title="Undo design edit" aria-label="Undo design edit">↶</button><button id="lab-redo" title="Redo design edit" aria-label="Redo design edit">↷</button>
     <button id="lab-files" aria-haspopup="true" aria-expanded="false">Files ▾</button>
-    <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="study-open">Open physics run…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
+    <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="study-open">Open physics run…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-occt" hidden>OCCT assembly ZIP</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
     <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="study-canvas" hidden></div></div>
     <div id="lab-metrics"></div></div>
     <div class="lab-panel" id="cad-inspector"><div class="lab-scroll">
@@ -205,6 +206,15 @@ export function mountWorkspace(
     // Preserve the live drawing and its camera while applying an edit.
     change(next,true,true);
   }, compare);
+  el("lab-build").onclick = () => {
+    if (!parts.finish() || !commit()) return;
+    const original = design;
+    openBuild(original, api.preview, next => {
+      if (design !== original) throw Error("The active design changed. Reopen Build.");
+      showingDraft = false;
+      change(next);
+    });
+  };
   function variantControls() {
     const variant = !!design.cad.edits;
     el("compare-jackets").hidden = !variant || parts.active;
@@ -663,6 +673,29 @@ export function mountWorkspace(
     } catch (e) {
       fail(e);
     }
+  };
+  const occt = el<HTMLButtonElement>("lab-occt");
+  occt.hidden = !document.querySelector('meta[name="methorium-local-occt"]');
+  occt.onclick = async () => {
+    if (!commit()) return;
+    if (!design.cad.edits) return error("Apply a Build frame or Focus edit before exporting this assembly.");
+    const snapshot = design;
+    occt.disabled = true;
+    files.textContent = "Exporting…";
+    try {
+      const response = await fetch("/assembly", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(snapshot.cad)
+      });
+      if (!response.ok) throw Error(await response.text());
+      const blob = await response.blob();
+      if (snapshot !== design) throw Error("Design changed while exporting. Run export again.");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "jacket-assembly.zip";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    } catch (e) { fail(e); }
+    finally { occt.disabled = false; files.textContent = "Files ▾"; }
   };
   const exports: Record<string, () => [string, unknown]> = {
     save: () => ["jacket.review.json", { ...design, ...resultFor() }],

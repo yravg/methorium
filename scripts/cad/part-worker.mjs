@@ -19,7 +19,7 @@ function mm(p) {
 
 async function build(cad, id) {
   const plate = cad.plates.find(p => p.id === id);
-  const tube = cad.members.find(p => p.id === id && id.startsWith("brace-"));
+  const tube = cad.members.find(p => p.id === id);
   let body, center;
   if (plate) {
     const side = plate.side * 1000;
@@ -48,7 +48,15 @@ self.onmessage = async ({ data: { revision, variant, id, verify } }) => {
   try {
     await ready;
     const cad = JSON.parse(calculate(JSON.stringify(variant)));
-    if (verify) for (const key of Object.keys(variant.edits)) if (key !== id) await build(cad,key);
+    if (verify && variant.edits.frame) {
+      for (const part of [...cad.members,...cad.plates]) if (part.id !== id) await build(cad,part.id);
+      if (!id) {
+        self.postMessage({ revision, count:cad.members.length + cad.plates.length });
+        return;
+      }
+    } else if (verify) {
+      for (const key of Object.keys(variant.edits)) if (key !== id) await build(cad,key);
+    }
     const solid = await build(cad,id);
     const mesh = JSON.parse((await run(["tessellate"], solid)).stdout).mesh;
     const step = (await run(["export","--out","part.step"], solid)).files["part.step"];

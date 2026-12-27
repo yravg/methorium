@@ -394,3 +394,35 @@ fn suspended_pose_pivots_at_hook_and_returns_to_level() {
     let landed = methorium::evaluate(&tl, 62.);
     assert_eq!(landed.loads["jacket"].base.y, -38.);
 }
+
+#[test]
+fn custom_frame_has_only_drawn_members_and_rejects_bad_topology() {
+    let (raw, _, _) = inputs();
+    let build = |edges: Value| {
+        screened(
+            json!({"frame":{"edges":edges},
+        "brace-1-6":{"diameter":0.78,"wall":0.034},
+        "plate-3":{"side":6.2,"thickness":0.06}}),
+            1.2,
+        )
+    };
+    let pair = build(json!([[1, 6], [6, 11], [11, 16]])).unwrap();
+    let m = pair["cad"]["members"].as_array().unwrap();
+    assert_eq!(m.len(), 7);
+    assert_eq!(m[4]["a"], m[0]["a"]);
+    assert_eq!(m[4]["diameter"], 0.78);
+    assert_eq!(m[6]["b"], m[3]["b"]);
+    let tl = linked(&raw, &pair["cad"], &pair["sim"]).timeline;
+    assert!(tl.suspension.is_some());
+    assert!(methorium::evaluate(&tl, 34.).loads["jacket"].pose.is_some());
+    for bad in [
+        json!([]),
+        json!([[1, 6], [11, 16]]),
+        json!([[1, 6], [6, 11], [11, 16], [6, 1]]),
+        json!([[1, 6], [6, 11], [11, 16], [2, 2]]),
+        json!([[1, 6], [6, 11], [11, 16], [1, 5]]),
+        json!([[1, 6], [6, 11], [11, 16], [2, 17]]),
+    ] {
+        assert!(build(bad).is_err());
+    }
+}

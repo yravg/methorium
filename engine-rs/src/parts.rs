@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 enum Edit {
     Tube { diameter: f64, wall: f64 },
     Plate { side: f64, thickness: f64 },
+    Frame { edges: Vec<[u32; 2]> },
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -48,6 +49,12 @@ pub(crate) fn resolve(input: &str) -> Result<Resolved, String> {
         return Err("Invalid part file or base recipe".into());
     }
     let mut cad = build_cad(&r)?;
+    if let Some(frame) = edits.remove("frame") {
+        let Edit::Frame { edges } = frame else {
+            return Err("Expected frame edges".into());
+        };
+        draw_frame(&mut cad, edges)?;
+    }
     let mut volumes = BTreeMap::new();
     let mut moment = Vec3 {
         x: 0.,
@@ -147,4 +154,44 @@ pub(crate) fn resolve(input: &str) -> Result<Resolved, String> {
         return Err("Part calculation out of range".into());
     }
     Ok((cad, plates, volumes))
+}
+
+// Node numbers run from 1 to 4 at the bottom, then 5 to 8, etc.
+// IDs follow the endpoints, so deleting a tube cannot retarget another edit.
+fn draw_frame(cad: &mut Cad, edges: Vec<[u32; 2]>) -> Result<(), String> {
+    use crate::cad::Member;
+    use std::collections::BTreeSet;
+    let r = &cad.recipe;
+    if edges.len() > 128 {
+        return Err("A frame supports up to 128 tubes".into());
+    }
+    let node =
+        |n: u32| r.plane(f64::from((n - 1) / 4) / f64::from(r.levels - 1))[(n as usize - 1) % 4];
+    cad.members.truncate(4);
+    let mut seen = BTreeSet::new();
+    let mut component = [0, 1, 2, 3];
+    for [a, b] in edges {
+        if a == 0 || a >= b || b > r.levels * 4 || a % 4 == b % 4 || !seen.insert((a, b)) {
+            return Err(
+                "Use distinct ordered frame points on different legs, once per pair".into(),
+            );
+        }
+        let [x, y] = [a, b].map(|i| component[(i as usize - 1) % 4]);
+        for c in &mut component {
+            if *c == y {
+                *c = x;
+            }
+        }
+        cad.members.push(Member {
+            id: format!("brace-{a}-{b}"),
+            a: node(a),
+            b: node(b),
+            diameter: r.brace_diameter,
+            wall: r.brace_wall,
+        });
+    }
+    if component.iter().any(|c| *c != component[0]) {
+        return Err("Connect all four legs with tubes before applying".into());
+    }
+    Ok(())
 }

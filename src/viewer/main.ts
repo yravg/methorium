@@ -1,6 +1,6 @@
 import "./validation";
 import {playLifts} from "./lab/liftPlayback";
-import { loadLift, verifyLift } from "./lab/lift";
+import { compileFrame, loadLift, verifyLift } from "./lab/lift";
 import { sampleFields, type External } from "./lab/solvers";
 import { mountWorkspace } from "./lab/workspace";
 import { linkProcedure, readDesign, type Design, type Stage } from "./lab/design";
@@ -55,7 +55,9 @@ if (!parsed.ok) {
 }
 const vo = await loadVoiceOver(parsed.procedure.id);
 const options = vo.manifest ? { voiceOver: vo.manifest } : {};
-const preview = (d: Design) => compileLinked(linkProcedure(sample, d), d.cad, d.sim, options, verifyLift);
+const preview = (d: Design) => d.cad.edits?.frame
+  ? compileFrame(linkProcedure(sample,d),d,options)
+  : compileLinked(linkProcedure(sample, d), d.cad, d.sim, options, verifyLift);
 const original = parsed.procedure;
 let design = readDesign(new URLSearchParams());
 let warning: string | undefined;

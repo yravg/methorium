@@ -24,6 +24,8 @@ const result = await build({
     transform(text, id) {
       if (!id.endsWith("/viewer/main.ts") && !id.endsWith("/viewer/lab/workspace.ts")) return;
       const query = '(location.hash.slice(1) || ' + JSON.stringify(queryString) + ')';
+      if (process.argv.includes("--build-mode") && id.endsWith("/viewer/main.ts"))
+        text += '\nif (!location.hash) document.querySelector<HTMLButtonElement>("#lab-build")?.click();';
       if (example && id.endsWith("/viewer/main.ts")) {
         text += '\nif (!location.hash) document.querySelector<HTMLButtonElement>("#compare-jackets:not([hidden])")?.click();';
       }

@@ -93,7 +93,7 @@ impl Recipe {
             && self.sling_length > self.top_bay[0].hypot(self.top_bay[1]) / 2.
     }
 
-    fn plane(&self, fraction: f64) -> [Vec3; 4] {
+    pub(crate) fn plane(&self, fraction: f64) -> [Vec3; 4] {
         let [x, z] =
             [0, 1].map(|i| ((1. - fraction) * self.base_bay[i] + self.top_bay[i] * fraction) / 2.);
         [(-x, -z), (x, -z), (x, z), (-x, z)].map(|(x, z)| Vec3 {

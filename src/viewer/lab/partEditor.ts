@@ -22,7 +22,7 @@ function download(name: string, data: BlobPart) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-function kernel() {
+export function kernel() {
   const embedded = document.getElementById("part-kernel");
   if (!embedded) return new Worker(new URL("part-tools/worker.mjs", document.baseURI));
   const data = Uint8Array.from(atob(embedded.textContent!), c => c.charCodeAt(0));
@@ -33,7 +33,7 @@ function kernel() {
 
 export function partEditor(lab: HTMLElement, current: () => Design, begin: () => boolean, restore: () => void,
   screen: (edits:Edits) => Design, publish: (next:Design) => void, compare: () => void) {
-  const base = () => buildCad(current().cad.recipe);
+  const base = () => current().cad.edits?.frame ? current().cad : buildCad(current().cad.recipe);
   let checked: Design | undefined;
   const panel = document.createElement("section");
   panel.id = "part-panel";
@@ -121,7 +121,8 @@ export function partEditor(lab: HTMLElement, current: () => Design, begin: () =>
   }
   function inputs(changes: Edits) {
     const cad = base(), m = cad.members.find(t => t.id === id);
-    const dims = changes[id] ?? (m || { side: cad.recipe.mudmat, thickness: cad.recipe.matThickness });
+    const edit = changes[id];
+    const dims = edit && !("edges" in edit) ? edit : (m || { side: cad.recipe.mudmat, thickness: cad.recipe.matThickness });
     get("part-title").textContent = m ? id : "Mudmat " + id.slice(6);
     a.previousElementSibling!.textContent = m ? "Outer diameter" : "Side length";
     b.previousElementSibling!.textContent = m ? "Wall" : "Thickness";
@@ -174,7 +175,7 @@ export function partEditor(lab: HTMLElement, current: () => Design, begin: () =>
           candidate = data;
           show(data.cad);
           display(data.mesh, data.cad, id);
-          const delta = data.cad.mass - base().mass;
+          const delta = data.cad.mass - (changes.frame ? current().cad.mass : base().mass);
           const {x,y,z} = data.cad.cog;
           values.textContent = `Part  ${data.cad.volumes[id]!.toFixed(4)} m³\nJacket  ${data.cad.mass.toFixed(3)} t  (${delta >= 0 ? "+" : ""}${delta.toFixed(3)} t)\nCoG  ${[x,y,z].map(n=>n.toFixed(3)).join(" / ")} m`;
           const sim = checked.sim;
@@ -258,6 +259,8 @@ export function partEditor(lab: HTMLElement, current: () => Design, begin: () =>
       if (record?.format !== "methorium-parts-1" || JSON.stringify(record.recipe) !== key ||
           !record.edits || Array.isArray(record.edits) || typeof record.edits !== "object")
         throw Error("Open a variant saved for this base jacket.");
+      if (JSON.stringify(record.edits.frame) !== JSON.stringify(current().cad.edits?.frame))
+        throw Error("Different frame. Use Files to open the complete review.");
       request(record.edits,"open");
     } catch (e) { if (token === revision) fail(String(e)); }
   };
@@ -267,7 +270,7 @@ export function partEditor(lab: HTMLElement, current: () => Design, begin: () =>
     const saved = current().cad.edits ?? {};
     if (next !== key || JSON.stringify(saved) !== JSON.stringify(edits())) {
       key = next;
-      history = Object.keys(saved).length ? [{},saved] : [{}];
+      history = saved.frame ? [saved] : Object.keys(saved).length ? [{},saved] : [{}];
       index = history.length-1;
     }
     previous = locked.map(el => el.disabled);
