@@ -2,12 +2,12 @@
 
 ## Continue prompt
 
-> In yravg/Methorium on codex/dashboard-study read AGENTS.md and docs/handoff/dashboard.md, then src/viewer/lab/{workspace,design,studyPanel,waveView}.ts. If implementation is requested, first test a session baseline against the fictional jacket with only the sling limit changed. Preserve separate solver provenance and Procedure findings. Run npm test, npm run build and npm run test:lab. Check keyboard and touch at desktop, portrait and landscape sizes.
+> In yravg/Methorium on codex/dashboard-study read AGENTS.md and docs/handoff/dashboard.md, then src/viewer/lab/{workspace,design,studyPanel,waveView}.ts. Review docs/design/comparison/index.html in a browser and confirm the layout. If implementation is requested, first test a session baseline against the fictional jacket with only the sling limit changed. Preserve separate solver provenance and Procedure findings. Run npm test, npm run build and npm run test:lab. Check keyboard and touch at desktop, portrait and landscape sizes.
 
 | Work | State | Evidence |
 |---|---|---|
 | Source and sample check | Done at 4d3a8be | Default readDesign via Vite SSR, 289/289 tests and production build passed with a chunk over 1000 kB |
-| Review comparison | Open | Proposal below. No UI, browser, mobile, solver rerun or performance validation |
+| Review comparison | Open | Proposal below. No viewer implementation, phone, solver rerun or performance validation |
 | Live monitoring | Open | No telemetry source established in the reviewed viewer paths |
 
 ## First decision
@@ -35,3 +35,9 @@ Pin the initial inputs and results. Change only the sling limit to 400 t. Expect
 Replace the analytical snapshot on validated edits. Label old values on invalid edits. Show saved runs separately and disable application on mismatch. On desktop keep the model central with three fixed rows alongside it. Phone portrait starts with source, highest ratio and delta above the model. Put controls in a bottom sheet with the summary pinned above the keyboard. Landscape gives the trace more width and step buttons. Support reduced motion, keyboard navigation, a screen reader table and comparison CSV with both inputs, units and assumptions.
 
 Target one existing model and one HTML comparison, or one Canvas field and one Canvas trace in replay. No new chart dependency. Target under 8 ms per canvas and 33 ms total per active frame at 30 fps, measure on phone before claiming it. Redraw comparisons only on edits. For dense histories use min/max per pixel, preserve full samples for selection and export, lower field refresh first and pause hidden views. Test peak preservation, mismatched runs and interrupted imports.
+
+## R00 interactive mockup
+
+Done on top of 17f6075. Open docs/design/comparison/index.html directly. The two embedded screenshots show /?mode=sim in the local cad-focus workspace at 4d3a8be plus in-progress viewer edits. The captured model and original controls are static. No edits to the application. Recommend A to keep the model and metrics visible. B covers the scale, C can overlap the model and D obscures it during review.
+
+In Chrome, switch Before and A–D at 1600 and 1024. For each layout choose 450, 200 and 400 t. Verified 48.72%, 109.61% and 54.81%, panel fit and table close/reopen with Playwright. No mobile portrait or live editing check. The HTML is self-contained. Local stills and Options.png are in ~/Documents/Methorium/Design-Comparison-R00/. Recreate them by capturing #frame for each option at native width.
