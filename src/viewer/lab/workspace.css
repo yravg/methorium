@@ -743,3 +743,15 @@ body:not(.dark) #transport {
 .search-best { background: #e3f3ef; color: #005e56; font-weight: bold; }
 .search-close, .search-miss { background: #fff3df; color: #854210; }
 .search-close { padding: 5px; margin-top: 5px; }
+#design-agent #agent-multi { width: 100%; color: var(--accent); margin: 3px 0; }
+#agent-cost { margin: 8px 0; padding: 8px; border: 1px solid var(--border); }
+#agent-cost label { display: flex; justify-content: space-between; align-items: center; }
+#agent-cost input { width: 82px; padding: 4px; margin: 3px; }
+#design-agent .tradeoffs button {
+  display: grid; width: 100%; text-align: left; gap: 3px; margin: 7px 0;
+  color: var(--text); background: white; font-weight: 400; font-variant-numeric: tabular-nums;
+}
+#design-agent .tradeoffs button[aria-pressed=true] {
+  background: #e3f3ef; color: #005e56; border-color: var(--accent);
+}
+.option-delta { font-size: 11px; color: #526770; }

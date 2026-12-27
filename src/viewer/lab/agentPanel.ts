@@ -1,5 +1,5 @@
 import type { CompileResult } from "../../core";
-import { optimize, readGoal } from "./optimizer";
+import { optimize, readGoal, wantsTradeoffs, type Option } from "./optimizer";
 import { showScenarios } from "./scenarios";
 import { propose } from "./designAgent";
 import type { Design } from "./design";
@@ -11,10 +11,16 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     <textarea id="agent-request" rows="2" maxlength="600" required placeholder="Set sling limit to 400 t and leg wall to 65 mm"></textarea>
     <div class="lab-row"><button type="button" id="agent-example">Edit example</button>
     <button type="button" id="agent-goal">Try a goal</button></div>
+    <button type="button" id="agent-multi">Try weight + cost</button>
     <details id="agent-bounds"><summary>Optimization bounds</summary>
     <p>Test up to 6 m of extra sling length. Keep all ratings and operating inputs fixed.</p>
     <label>Minimum leg wall (mm) <input id="wall-min" type="number" step="any" placeholder="Fixed"></label>
-    <p>Optional. Allows up to 10 mm of thinning for this search only. No buckling or joint capacity verification.</p></details>
+    <p>Optional. Allows up to 10 mm of thinning for this search only. No buckling or joint capacity verification.</p>
+    <fieldset id="agent-cost" hidden><legend>Fictional screening inputs</legend>
+    <label>Axial cap (MPa) <input type="number" step="any" id="axial-cap" value="8.5"></label>
+    <label>Steel (USD/t) <input type="number" step="any" id="steel-rate" value="1500"></label>
+    <label>Each sling (USD/m) <input type="number" step="any" id="sling-rate" value="1500"></label>
+    <p>Illustrative values only. Confirm before running. Cost covers dry steel and four slings.</p></fieldset></details>
     <button id="agent-run">Run comparison</button>
     </form><div id="agent-answer" role="status"></div>
     <div id="agent-scenarios"></div>
@@ -29,11 +35,14 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
   const minimum = host.querySelector<HTMLInputElement>("#wall-min")!;
   const bounds = host.querySelector<HTMLDetailsElement>("#agent-bounds")!;
   const scenarios = host.querySelector<HTMLElement>("#agent-scenarios")!;
+  const multi = host.querySelector<HTMLButtonElement>("#agent-multi")!;
+  const cost = host.querySelector<HTMLFieldSetElement>("#agent-cost")!;
+  const rate = (id: string) => host.querySelector<HTMLInputElement>("#"+id)!.valueAsNumber;
   let pending: AbortController | undefined;
   function stop() {
     pending?.abort();
     pending = undefined;
-    goal.disabled = minimum.disabled = request.disabled = example.disabled = false;
+    multi.disabled = cost.disabled = goal.disabled = minimum.disabled = request.disabled = example.disabled = false;
     run.textContent = "Run comparison";
   }
   function reset() {
@@ -49,13 +58,28 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     answer.textContent = "";
     scenarios.replaceChildren();
   }
-  request.oninput = minimum.oninput = clearResult;
+  cost.oninput = minimum.oninput = clearResult;
+  request.oninput = () => {
+    clearResult();
+    cost.hidden = !wantsTradeoffs(request.value);
+    if (!cost.hidden) bounds.open = true;
+  };
+  multi.onclick = () => {
+    clearResult();
+    request.value = "Minimize jacket weight and cost while keeping sling utilization below 50% and stress within allowable limits. Show me the top 3 options and their trade-offs.";
+    bounds.open = true;
+    cost.hidden = false;
+    const base = source();
+    if (base && !minimum.value) minimum.value = String(Math.max(0, +(base.cad.recipe.legWall * 1000 - 10).toFixed(6)) || "");
+    minimum.focus();
+  };
   goal.onclick = () => {
     clearResult();
+    cost.hidden = true;
     request.value = "Keep sling utilization below 50%";
     request.focus();
   };
-  example.onclick = () => { clearResult(); request.value = request.placeholder; request.focus(); };
+  example.onclick = () => { clearResult(); cost.hidden = true; request.value = request.placeholder; request.focus(); };
   cancel.onclick = discard;
   request.onkeydown = e => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -75,13 +99,20 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
     if (!prompt) return;
     clearResult();
     const floor = minimum.value === "" ? undefined : minimum.valueAsNumber;
+    const study = wantsTradeoffs(prompt) ? { steel: rate("steel-rate"), sling: rate("sling-rate"), allowable: rate("axial-cap") } : undefined;
+    if (study && (!bounds.open || !Object.values(study).every(n => Number.isFinite(n) && n > 0))) {
+      bounds.open = true;
+      cost.hidden = false;
+      answer.textContent = "Review the positive stress cap and rates, then run again.";
+      return;
+    }
     if (floor !== undefined && !bounds.open) {
       bounds.open = true;
       answer.textContent = "Check the minimum wall thickness, then run again.";
       return;
     }
     const controller = pending = new AbortController();
-    goal.disabled = minimum.disabled = request.disabled = example.disabled = true;
+    multi.disabled = cost.disabled = goal.disabled = minimum.disabled = request.disabled = example.disabled = true;
     run.textContent = "Cancel";
     answer.textContent = "Interpreting changes locally…";
     try {
@@ -97,12 +128,22 @@ export function mountAgent(host: HTMLElement, source: () => Design | undefined,
       const target = readGoal(prompt, raw);
       if (target !== undefined) {
         answer.textContent = "Checking scenarios against the linked Procedure…";
-        const result = await optimize(base, target, floor, check, controller.signal);
+        const result = await optimize(base, target, floor, check, controller.signal, study);
         if (controller !== pending || source() !== base) return;
         stop();
         minimum.value = "";
         bounds.open = false;
         answer.textContent = "";
+        function choose(option: Option) {
+          preview(option.design);
+          form.hidden = true;
+          cancel.hidden = false;
+          showScenarios(scenarios, result, choose, option);
+        }
+        if (result.options?.length) {
+          choose(result.options[0]!);
+          return;
+        }
         if (result.best && result.best !== result.rows[0]) {
           preview(result.best.design);
           form.hidden = true;

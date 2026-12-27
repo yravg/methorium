@@ -24,6 +24,27 @@ try {
       json: route.request().postDataJSON().request.includes("below") ? goal : reply,
     }));
     await page.goto(server.resolvedUrls.local[0]+"?mode=sim");
+    await click("agent-multi");
+    assert.equal(await id("wall-min").inputValue(),"45");
+    const start = page.url();
+    await click("agent-run");
+    await page.waitForFunction(()=>document.querySelector("#agent-run").textContent === "Run comparison");
+    console.log("Trade-offs",width,await id("agent-scenarios").innerText(),await id("agent-answer").innerText());
+    const picks = page.locator("[data-option]");
+    assert.equal(await picks.count(),3);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    await id("design-agent").evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.screenshot({path:"screenshots/agent/tradeoffs-"+width+".png"});
+    for (const i of [2,0,1]) {
+      await picks.nth(i).click();
+      assert.equal(await picks.nth(i).getAttribute("aria-pressed"),"true");
+      assert.equal(page.url(),start);
+    }
+    await click("lab-next");
+    const applied = JSON.parse(new URL(page.url()).searchParams.get("geometry"));
+    assert.equal(applied.legWall,.049);
+    assert.equal(applied.slingLength,24.5);
+    await click("lab-undo");
     const search = async () => {
       await click("agent-goal");
       await click("agent-run");

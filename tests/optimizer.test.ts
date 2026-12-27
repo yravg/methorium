@@ -39,3 +39,33 @@ it("rejects linked warnings, invalid bounds and cancelled work",async()=>{
   await expect(optimize(d,50,0,check)).rejects.toThrow();
   await expect(optimize(d,50,45,check,AbortSignal.abort())).rejects.toThrow();
 });
+
+const study = { steel: 1500, sling: 1500, allowable: 8.5 };
+it("ranks feasible non-dominated alternatives by weight and cost without changing the source", async()=>{
+  const result = await optimize(initial,50,45,check,undefined,study);
+  const top = result.options!;
+  expect(top.map(r=>r.wall)).toEqual([48,49,47]);
+  expect(top.map(r=>r.length)).toEqual([26.5,24.5,29]);
+  for (const row of top) {
+    expect(row.stress).toBeLessThanOrEqual(study.allowable);
+    expect(row.ratio).toBeLessThan(50);
+    expect(row.cost).toBeCloseTo(row.mass*study.steel+4*row.length*study.sling);
+    expect(row.layer).toBe(1);
+    expect(row.design.sim.settings).toEqual(initial.sim.settings);
+  }
+  expect(result.rows.some(r=>r.reason==="Axial cap")).toBe(true);
+  expect(initial.cad.recipe.legWall).toBe(.055);
+});
+it("reports dominated backups and refuses invalid rates or impossible goals",async()=>{
+  const search = (allowable:number, sling:number) => optimize(initial,50,45,check,undefined,{...study,allowable,sling});
+  expect((await search(1,1500)).options).toEqual([]);
+  expect((await search(8.5,1)).options![1]!.layer).toBeGreaterThan(1);
+  await expect(search(8.5,-1)).rejects.toThrow();
+  await expect(search(NaN,1)).rejects.toThrow();
+});
+
+it("recognizes a top three request with a long model explanation but rejects a changed target", () => {
+  const request = "Minimize jacket weight and cost with sling utilization below 50% and allowable stress. Show top 3.";
+  expect(readGoal(request,{patch:[goal],assumptions:["word ".repeat(70)]})).toBe(50);
+  expect(()=>readGoal(request,{patch:[{...goal,value:45}],assumptions:[]})).toThrow();
+});
