@@ -16,3 +16,5 @@ __pycache__/
 /public/sim/
 
 /.reanimate/
+
+/public/part-tools/

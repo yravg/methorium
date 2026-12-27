@@ -25,9 +25,14 @@ fn read_json(path: &str) -> Result<Value, String> {
 }
 
 fn run(args: &[String]) -> Result<bool, String> {
-    let usage = "usage: methorium check|compile|segments|bake <file.seq.json> [--cad path] [--sim path] [--vo manifest.json] [--fps N] [-o out] | methorium cad <recipe.json>";
+    let usage = "usage: methorium parts <variant.json> | methorium check|compile|segments|bake <file.seq.json> [--cad path] [--sim path] [--vo manifest.json] [--fps N] [-o out] | methorium cad <recipe.json>";
     let cmd = args.first().ok_or(usage)?;
     let file = args.get(1).ok_or(usage)?;
+    if cmd == "parts" && args.len() == 2 {
+        let raw = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
+        println!("{}", methorium::parts::calculate(&raw)?);
+        return Ok(true);
+    }
     if cmd == "cad" && args.len() == 2 {
         let raw = read_json(file)?;
         if !raw.is_object() {

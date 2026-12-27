@@ -19,6 +19,7 @@ import {
 import type { CompileResult, Procedure } from "../../core";
 import "./workspace.css";
 import "./focus.css";
+import { partEditor } from "./partEditor";
 
 const number = (v: number, digits = 1) =>
   v.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits });
@@ -104,6 +105,7 @@ export function mountWorkspace(
       <button id="lab-focus" type="button" aria-pressed="false" title="Toggle CAD focus mode">
         <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
         <span>Focus</span></button>
+      <button type="button" id="part-edit" disabled title="Select a brace or mudmat">Edit part</button>
       <button id="cad-geometry" type="button" aria-controls="cad-inspector" aria-expanded="false" hidden>Geometry</button>
     </div>
     <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-solved">FEA &amp; CFD</button></div>
@@ -167,10 +169,19 @@ export function mountWorkspace(
   function fail(e: unknown) {
     error(e instanceof Error ? e.message.slice(0, 240) : "Unable to read this design.");
   }
+  const parts = partEditor(lab, () => design.cad, () => {
+    if (dirty) {
+      error("Apply or undo your geometry edits first.");
+      return false;
+    }
+    layout(false);
+    return true;
+  }, summary);
   const selected = (id: string, value: boolean) => el(id).setAttribute("aria-pressed", String(value));
   function setView(plan: boolean) {
     el("study-canvas").hidden = true;
     showingDraft = plan;
+    el("part-edit").hidden = plan;
     selected("lab-2d", plan);
     selected("lab-3d", !plan);
     el("lab-draft").hidden = !plan;
@@ -187,7 +198,7 @@ export function mountWorkspace(
             tensions: [],
           }
         : design.sim;
-      clearModel = mountModel(el("lab-model"), design.cad, stage === "sim" ? field : undefined);
+      clearModel = mountModel(el("lab-model"), design.cad, stage === "sim" ? field : undefined, stage === "cad" ? parts : undefined);
     }
   }
   function inputs() {
@@ -394,7 +405,7 @@ export function mountWorkspace(
     }
   }
   function go(next: Stage, step?: string) {
-    if (next === stage || !commit()) return;
+    if (parts.active || next === stage || !commit()) return;
     stage = next;
     error();
     paint();
@@ -487,6 +498,7 @@ export function mountWorkspace(
     try {
       if (file.size > 32 * 1024 * 1024) throw Error("Physics file exceeds 32 MiB.");
       const raw = JSON.parse(await file.text());
+      if (parts.active) return;
       const job = parsePhysics(raw, design.cad.recipe);
       study = job.kind;
       uploaded.set(study, { job, file: raw });
@@ -537,6 +549,7 @@ export function mountWorkspace(
     try {
       if (file.size > 1048576) throw new Error("Select a recipe or review smaller than 1 MiB.");
       const json = JSON.parse(await file.text());
+      if (parts.active) return;
       const next = json?.cad ? parseReview(json) : solveDesign(json, design.sim.settings);
       study = undefined;
       report = json?.fea || json?.flow ? readFields(next, json) : undefined;

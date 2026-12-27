@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import re
 import tempfile
+import subprocess
 
 from OCP.BRep import BRep_Builder
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
@@ -87,7 +88,11 @@ def parts(cad):
         yield m['id'], 'member', rod(xyz(m['a']), xyz(m['b']), m['diameter'], number(m['wall'], True))
 
     bx, bz = [number(d, True) for d in r['baseBay']]
-    side, thick, length = [number(r[k], True) for k in ('mudmat', 'matThickness', 'slingLength')]
+    length = number(r['slingLength'], True)
+    plates = cad.get('plates')
+    if cad.get('cadOnly') or plates is not None:
+        if not cad.get('cadOnly') or not isinstance(plates, list) or len(plates) != 4:
+            raise ValueError('expected four Rust variant plates')
     lifts = [xyz(p) for p in cad['liftPoints']]
     x, y, z = lifts[0]
     if length <= math.hypot(x, z):
@@ -98,6 +103,13 @@ def parts(cad):
     for i, (sx, sz) in enumerate([(-1,-1), (1,-1), (1,1), (-1,1)]):
         if not math.isclose(math.dist(lifts[i], hook), length):
             raise ValueError('lift points inconsistent with equal sling lengths')
+        if plates is None:
+            side, thick = number(r['mudmat'], True), number(r['matThickness'], True)
+        else:
+            mat = plates[i]
+            side, thick = number(mat['side'], True), number(mat['thickness'], True)
+            if mat['id'] != f'plate-{i+1}' or xyz(mat['center']) != (sx*bx/2, thick/2, sz*bz/2):
+                raise ValueError('unexpected plate identity or placement')
         corner = mm((sx*bx-side)/2, 0, (sz*bz+side)/2)
         plate = BRepPrimAPI_MakeBox(corner, side*1000, side*1000, thick*1000).Shape()
         yield f'plate-{i+1}', 'plate', plate
@@ -149,6 +161,11 @@ def write_files(cad, directory):
     manifest = dict(fictional=True, id=cad['id'], recipe=cad['recipe'], parts=index,
                     stepBrep='mm: X east, Y north, Z up', glb='m: X east, Y up, Z south',
                     note='Untrimmed jacket. Rigging and equipment are illustrative, not for construction.')
+    if cad.get('cadOnly'):
+        manifest.update(cadOnly=True, plates=cad['plates'], members=cad['members'],
+                        mass=cad['mass'], cog=cad['cog'])
+        if 'variant' in cad:
+            manifest['variant'] = cad['variant']
     (directory / 'manifest.json').write_text(json.dumps(manifest, indent=2, allow_nan=False)+'\n')
 
 
@@ -164,10 +181,24 @@ def export(cad, out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('cad', type=Path, help='bare Cad object, not a recipe or Procedure')
+    parser.add_argument('--parts', action='store_true', help='rebuild a saved CAD variant using the Rust CLI')
     parser.add_argument('--out', required=True, type=Path, help='new output directory')
     args = parser.parse_args()
     try:
-        export(json.loads(args.cad.read_text()), args.out)
+        source = json.loads(args.cad.read_text())
+        if args.parts:
+            engine = Path(__file__).resolve().parents[2] / 'engine-rs/target/release/methorium'
+            with tempfile.TemporaryDirectory() as tmp:
+                snapshot = Path(tmp) / 'variant.json'
+                snapshot.write_text(json.dumps(source, allow_nan=False))
+                job = subprocess.run([engine, 'parts', snapshot], capture_output=True, text=True, timeout=30)
+                if job.returncode:
+                    raise ValueError(job.stderr.strip())
+                cad = json.loads(job.stdout)
+            cad['variant'] = source
+        else:
+            cad = source
+        export(cad, args.out)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError) as exc:
         parser.error(str(exc))
     print(f'Wrote STEP, BREP, GLB and manifest to {args.out}')

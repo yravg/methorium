@@ -4,6 +4,7 @@ import { basis, frame, legIndex, offset, slingDirection, stressColor, xyz, type 
 type Tube = { id: string; a: P; b: P; diameter: Metres; wall: Metres };
 export type Cad = {
   recipe: { height: Metres; baseBay: [Metres, Metres]; mudmat: Metres; matThickness: Metres; density: number; slingLength: Metres };
+  plates?: { id: string; side: number; thickness: number }[];
   members: Tube[]; liftPoints: P[]; cog: P;
 };
 export type Sim = { byMember?: boolean; stressMPa: number[]; tensions: Tonnes[] };
@@ -17,7 +18,7 @@ const label = (p: P, text: string, anchor = "middle") => `<text x="${n(p.x)}" y=
 const corners = (x: number, z: number, y = 0) => [xyz(-x,y,-z), xyz(x,y,-z), xyz(x,y,z), xyz(-x,y,z)];
 const extent = (ps: P[], axis: "x" | "y") => ps.map(p => p[axis]);
 
-function tube(a: P, b: P, diameter: number, id: string, color: string) {
+function tube(a: P, b: P, diameter: number, bore: number, id: string, color: string) {
   const d = Math.max(diameter, 1.6), r = d / 2;
   const angle = Math.atan2(b.y - a.y, b.x - a.x);
   let normal = xyz(-Math.sin(angle), Math.cos(angle), 0);
@@ -26,7 +27,7 @@ function tube(a: P, b: P, diameter: number, id: string, color: string) {
   const face = a.z > b.z ? a : b;
   const tilt = Math.abs(a.z - b.z) / Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
   const cap = d > 5 ? `<g transform="translate(${xy(face)}) rotate(${angle * 180 / Math.PI}) scale(${Math.max(.12, tilt)} 1)">
-    <circle r="${r}" fill="${color}" stroke="#233f4a"/><circle r="${r * .74}" fill="#223944"/></g>` : "";
+    <circle r="${r}" fill="${color}" stroke="#233f4a"/><circle r="${r * bore}" fill="#223944"/></g>` : "";
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}">
     <stop stop-color="#1b353f"/><stop offset=".1" stop-color="${color}"/><stop offset=".29" stop-color="#f1fbff"/>
     <stop offset=".52" stop-color="${color}"/><stop offset="1" stop-color="#203643"/></linearGradient>
@@ -96,7 +97,10 @@ export function draw(cad: Cad, sim: Sim | undefined, view: Camera, w: number, h:
   const spread = view.exploded ? Math.min(bx,bz) * .19 : 0;
   const drift = (p: P, factor: number) => xyz(Math.sign(p.x) * spread * factor,0,Math.sign(p.z) * spread * factor);
   const feet = corners(bx/2,bz/2);
-  const plates = feet.map(p => corners(m,m).map(c => offset(offset(offset(p,c),drift(p,1.5)),xyz(0,-spread,0))));
+  const plates = feet.map((p,i) => {
+    const half = (cad.plates?.[i]?.side ?? 2*m) / 2;
+    return corners(half,half).map(c => offset(offset(offset(p,c),drift(p,1.5)),xyz(0,-spread,0)));
+  });
   const tubes = members.map(({a,b,diameter},i) => {
     const leg = legIndex(a,b,liftPoints);
     const shift = drift(offset(a,b), leg >= 0 ? 1 : a.y === b.y ? 1.6 : 2.3);
@@ -116,7 +120,7 @@ export function draw(cad: Cad, sim: Sim | undefined, view: Camera, w: number, h:
     const ps = plate.map(project);
     const face = ps.map(xy).join(" ");
     return { depth: -Infinity, svg: `<g data-part="${members.length+i}">
-      <polygon points="${face}" transform="translate(0 ${Math.max(2,scale * r.matThickness)})" fill="#375664"/>
+      <polygon points="${face}" transform="translate(0 ${Math.max(2,scale * (cad.plates?.[i]?.thickness ?? r.matThickness))})" fill="#375664"/>
       <polygon class="ml-edge" points="${face}" fill="#a5b9c1" stroke="#354f5d"/>
       ${line(ps[0]!,ps[2]!, 'stroke="#7595a0"')}${line(ps[1]!,ps[3]!, 'stroke="#7595a0"')}</g>` };
   });
@@ -124,7 +128,7 @@ export function draw(cad: Cad, sim: Sim | undefined, view: Camera, w: number, h:
     const a = project(t.a), b = project(t.b);
     const stress = sim?.stressMPa[sim.byMember ? t.i : t.leg];
     const color = stress != null ? stressColor(stress,peak) : t.leg >= 0 ? "#327782" : "#829ca9";
-    parts.push({ depth: (a.z + b.z) / 2, svg: `<g data-part="${t.i}" stroke-linecap="round">${tube(a,b,t.diameter * scale,prefix + t.i,color)}</g>` });
+    parts.push({ depth: (a.z + b.z) / 2, svg: `<g data-part="${t.i}" stroke-linecap="round">${tube(a,b,t.diameter * scale,1 - 2 * members[t.i]!.wall / t.diameter,prefix + t.i,color)}</g>` });
   }
   const lifts = liftPoints.map(p => project(offset(p,drift(p,1))));
   const planWidth = view.pitch === Math.PI/2 && view.yaw === 0 && !spread

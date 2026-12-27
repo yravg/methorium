@@ -29,3 +29,14 @@ For an air-gapped install, on a matching OS, architecture and Python version, ru
 The adapter consumes validated generator output; it does not regenerate the jacket or verify the whole source schema. Each member is a hollow circular cylinder from `a` to `b` using its own diameter and radial wall. Four square mudmat plates use `baseBay`, `mudmat` and `matThickness` and rise from y=0 in lift-point order (−x/−z, +x/−z, +x/+z, −x/+z). The default 44 members give 59 solids. Sum **member and plate only** for gross steel. Ends are square to the axes. Overlaps are intentional: no coping, joint deductions, welds, clearances or clash checks.
 
 The rest is original illustrative context, not fabrication geometry, simulation input or a verified lift arrangement. Four straight Ø0.12 m slings of `slingLength` run to a centred hook; four Ø0.36 m spreader rails intersect them halfway up. An 8 m hoist and simple Ø1.6 m boom from `(0,15,-40)` show the lead. The crane vessel and fittings are omitted. A fixed 90 × 28 × 8 m barge envelope has its deck at y=0; it does not resize to fit larger jackets. Do not use the scene for construction or lift approval.
+
+## Focus variants
+
+For **Save variant** files, build the Rust CLI and use the explicit variant option. Use the Python environment above and an unused destination.
+
+```sh
+cargo build --release --locked --manifest-path engine-rs/Cargo.toml --bin methorium
+"$py" scripts/cad/solid.py --parts /path/to/jacket.parts.json --out "$work/edited"
+```
+
+The script calls Rust on a snapshot, then uses each member and plate from that result. The manifest records the original variant, resolved dimensions, dry mass in tonnes and centre of gravity in the viewer frame in metres. Only the 44 members and four plates contribute to the default steel total. All 59 solids remain in the export. See [ADR 0013](../../docs/adr/0013-focus-part-variants.md).

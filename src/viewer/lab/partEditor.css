@@ -1,0 +1,67 @@
+#part-edit { display:none; }
+.cad-focus #part-edit { display:inline-flex; align-items:center; }
+.cad-focus #part-edit:enabled, #part-apply:enabled {
+  color:white; background:#006c60; border-color:#006c60;
+}
+#part-panel {
+  grid-area: 2 / 1;
+  z-index: 2;
+  justify-self: end;
+  width: 332px;
+  min-height:0;
+  overflow:auto;
+  background:white;
+  margin:12px;
+  padding:16px;
+  border:1px solid #d6e2e2;
+  border-radius:14px;
+  box-shadow:0 6px 28px #19394516;
+}
+.part-active .lab-stage { margin-right:356px; }
+.part-active #cad-part { position:static; }
+.part-active .ml-model .ml-tools { flex-wrap:wrap; }
+.part-active #lab-view-name,.part-active .lab-exports,.part-active #cad-layout { display:none; }
+.part-active .lab-toolbar::after { content:"Part editor   /   CAD only"; color:#00695b; font-weight:600; }
+#part-panel h3 { font-size:20px; margin:5px 0 10px; }
+#part-panel small { color:#00695b; font-weight:650; letter-spacing:1.3px; }
+#part-panel canvas {
+  height:auto;
+  border:1px solid var(--border); border-radius:9px; cursor:grab; touch-action:none;
+  background:radial-gradient(#dbe4e2 .8px, transparent .9px) center / 14px 14px,#f6f9f8;
+}
+#part-panel canvas:active { cursor:grabbing; }
+#part-panel label, .part-line { display:flex; align-items:center; gap:7px; justify-content:space-between; }
+#part-panel label span { flex:1; font-weight:550; }
+#part-panel input[type=number] {
+  border:1px solid #c1d3d0; border-radius:6px; width:100px; font:14px ui-monospace,monospace;
+  text-align:right; padding:7px; color:inherit;
+}
+#part-panel input[type=range] { width:100%; margin:8px 0; accent-color:#007565; }
+#part-status { margin:7px 0 13px; font-size:12px; color:#00695b; overflow-wrap:anywhere; }
+#part-status[data-state=error], #part-status[data-state=warning] { color:#a64015; }
+#part-values {
+  white-space:pre-line; font:12px/1.8 ui-monospace,monospace;
+  margin:14px 0; background:#eef7f5; border-radius:7px; padding:9px;
+}
+#part-panel button { font-size:13px; padding:7px; font-weight:550; }
+#part-panel .part-line + .part-line { margin-top:7px; }
+#part-panel .part-line:not(:first-child) button { flex:1; }
+#part-note { font-size:12px; color:var(--muted); margin-bottom:0; }
+@media (max-width:760px) {
+  #design-lab.part-active { grid-template-rows:auto minmax(250px,1fr) minmax(200px,45%) auto; overflow:auto; }
+  .part-active .lab-stage { margin:0; }
+  .part-active #lab-metrics { grid-row:4; }
+  #part-panel { grid-area:3 / 1; width:100%; margin:0; padding:12px; }
+  #part-panel canvas { float:right; width:37%; margin-left:8px; }
+  .part-fields { clear:both; }
+  #part-panel h3 { font-size:16px; }
+}
+#part-handle {
+  display:none; position:absolute; transform:translate(-50%,-50%);
+  cursor:ew-resize; touch-action:none; white-space:nowrap;
+  color:white; background:#006c60; border:2px solid white;
+  padding:6px 10px; border-radius:9px; font:600 13px var(--ml-mono);
+  box-shadow:0 2px 8px #203e4940;
+}
+.part-active #part-handle { display:block; }
+#part-handle:focus-visible { outline:2px solid #14383a; }

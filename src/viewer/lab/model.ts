@@ -12,7 +12,10 @@ function detail(cad: Cad, sim: Sim | undefined, i: number) {
   const { members, recipe: r } = cad;
   const density = `Steel · ${r.density} t/m³`;
   const part = members[i];
-  if (!part) return [`Mudmat ${i - members.length + 1}`, `${r.mudmat} × ${r.mudmat} m · ${mm(r.matThickness)} mm`, density];
+  if (!part) {
+    const mat = cad.plates?.[i - members.length], side = mat?.side ?? r.mudmat;
+    return [`Mudmat ${i - members.length + 1}`, `${side} × ${side} m · ${mm(mat?.thickness ?? r.matThickness)} mm`, density];
+  }
   const { id,a,b,diameter,wall } = part;
   const leg = legIndex(a,b,cad.liftPoints);
   const length = Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
@@ -21,7 +24,11 @@ function detail(cad: Cad, sim: Sim | undefined, i: number) {
 }
 
 /** Own only the drawing surface. Disposing leaves the host and sibling controls intact. */
-export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim): () => void {
+export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim, editor?: {
+  select(id: string): boolean;
+  connect(render: (next: Cad) => void, root: HTMLElement): void;
+  position(): void;
+}): () => void {
   const prefix = `ml-${++sequence}-`;
   const root = document.createElement("div");
   root.className = "ml-model";
@@ -50,12 +57,19 @@ export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim): () => void {
   const view: Camera = { yaw: presets.Iso[0], pitch: presets.Iso[1], zoom: 1, dx: 0, dy: 0, exploded: false };
   let selected = -1, hover = -1, raf = 0;
 
+  editor?.connect(next => { cad = next; schedule(); }, root);
+  let last = -1;
   picker.onchange = () => {
     selected = Number(picker.value);
     hover = -1;
     inspect();
   };
   function inspect() {
+    if (last !== selected) {
+      const id = selected < 0 ? "" : cad.members[selected]?.id ?? `plate-${selected - cad.members.length + 1}`;
+      if (editor && !editor.select(id)) selected = last;
+      last = selected;
+    }
     picker.value = String(selected);
     const active = hover < 0 ? selected : hover;
     for (const g of svg.querySelectorAll<SVGGElement>("[data-part]")) {
@@ -82,6 +96,7 @@ export function mountModel(host: HTMLElement, cad: Cad, sim?: Sim): () => void {
       if (name === "Explode") btn.setAttribute("aria-pressed",String(view.exploded));
     }
     inspect();
+    editor?.position();
   }
   function schedule() {
     hover = -1;

@@ -26,7 +26,9 @@
     "sim:external": "node scripts/external.mjs",
     "test:lab": "node scripts/test-lab.mjs",
     "sim:physics": "node scripts/physics.mjs",
-    "test:physics": "node scripts/test-physics.mjs"
+    "test:physics": "node scripts/test-physics.mjs",
+    "cad:prepare": "node scripts/cad/prepare-parts.mjs",
+    "test:parts": "node scripts/test-parts.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",
@@ -36,6 +38,7 @@
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "playwright-core": "^1.65.2",
+    "rolldown": "1.3.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

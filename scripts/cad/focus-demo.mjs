@@ -32,5 +32,7 @@ const html = assets.find(a => a.fileName === "index.html").source
   .replace(/<link [^>]*rel="stylesheet"[^>]*>/, () => "<style>" + css.source + "</style>")
   .replace(/<script type="module"[^>]*src=[^>]*><\/script>/, () =>
     '<script type="module">' + chunks[0].code.replace(/<\/script/gi, "<\\/script") + "</script>")
+  .replace("</body>", () => '<script id="part-kernel" type="application/octet-stream">' +
+    readFileSync("public/part-tools/worker.mjs").toString("base64") + "</script></body>")
   .replace("</body>", () => '<pre hidden>' + notices.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</pre></body>");
 writeFileSync(resolve(target), html, { flag: "wx" });
