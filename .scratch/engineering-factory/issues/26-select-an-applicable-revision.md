@@ -22,6 +22,8 @@ As a document controller, I want to continue from an earlier issue while seeing 
 - [ ] Pair a missing required drawing with an approved calculation that needs no as-built. Restore the drawing and reopen the selection. The calculation stays unchanged.
 - [ ] Unknown requirements and two files with conflicting bytes retain a review hold. Display both sources and request a basis.
 - [ ] Reopen the saved run and compare its source digest, revision and visible outcome with the original evidence. Verify cancellation leaves the previous result intact.
+- [ ] Open Drawing-12 A1 with a matching PDF and an embedded Drawing-13 A1. Keep the visual candidate available. Quarantine the member even when several copies of the parent contain the same mismatch. Compare phase, number and revision to the native title before allowing a relink.
+- [ ] Try an older matching attachment. Show its actual revision and create a separate provisional attempt. Never relabel or overwrite the required control.
 
 ## Test and stop condition
 

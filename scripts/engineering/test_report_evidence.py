@@ -42,3 +42,26 @@ class ReportEvidence(unittest.TestCase):
             a, b = self.examples()
             with self.assertRaises(ValueError):
                 compare_displays([a, dict(b, **change)])
+
+
+class PackageEvidence(unittest.TestCase):
+    def test_parent_cannot_clear_an_unrelated_member(self):
+        from reproduction import review_attachment
+        a = ('Example', 'North', 'Drawing-12', 'A1')
+        for b in [('Example', 'North', 'Drawing-13', 'A1'),
+                  ('Example', 'South', 'Drawing-12', 'A1'),
+                  ('Example', 'North', 'Drawing-12', 'A2'), None]:
+            r = review_attachment(a, a, b, a)
+            self.assertTrue(r['visual_candidate'])
+            self.assertTrue(r['quarantine'])
+            self.assertTrue(review_attachment(a, a, a, b)['quarantine'])
+
+    def test_matching_records_allow_review_only(self):
+        from reproduction import review_attachment
+        a = ('Example', 'North', 'Drawing-12', 'A1')
+        r = review_attachment(a, a, a, a)
+        self.assertFalse(r['quarantine'])
+        self.assertFalse(r['may_issue'])
+        self.assertFalse(review_attachment(a, None, a, a)['visual_candidate'])
+        with self.assertRaises(ValueError):
+            review_attachment(None, a, a, a)

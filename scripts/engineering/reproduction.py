@@ -139,3 +139,23 @@ def compare_displays(entries):
              else 'rounding possible')
     return dict(state=state, gap=str(max(Decimal(0), gap)), evidence=rows,
                 requires_review=True, may_issue=False)
+
+
+def review_attachment(expected, parent, member, title):
+    """Keep parent and attachment decisions separate. Inputs are reviewed identities."""
+    def valid(identity):
+        return (type(identity) is tuple and len(identity) == 4
+                and all(isinstance(x, str) and x and x == x.strip() for x in identity))
+
+    if not valid(expected):
+        raise ValueError('Expected project, phase, document and revision')
+
+    def compare(identity):
+        if not valid(identity):
+            return 'missing'
+        return 'consistent' if identity == expected else 'conflict'
+
+    findings = dict(parent=compare(parent), member=compare(member), title=compare(title))
+    return dict(**findings, visual_candidate=findings['parent'] == 'consistent',
+                quarantine=any(v != 'consistent' for v in findings.values()),
+                may_issue=False)
