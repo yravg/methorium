@@ -324,7 +324,7 @@ def export_workflow_files(
     model_name: str,
     samples_dir: Path = SAMPLES_GENERATED_DIR,
     solvers_dir: Path = SOLVERS_INPUT_DIR,
-) -> dict[str, str]:
+) -> dict[str, Any]:
     valid_model = validate_model_name(model_name)
     step_filename = validate_step_filename(f"{valid_model}.step")
     src_step = safe_resolve_in_dir(samples_dir, step_filename)
@@ -342,10 +342,15 @@ def export_workflow_files(
     seq_path.write_text(json.dumps(seq_payload, indent=2) + "\n", encoding="utf-8")
 
     return {
+        "ok": True,
         "model_name": valid_model,
         "step_name": step_filename,
+        "fictional": True,
+        "provenance": "FICTIONAL SAMPLE",
         "solver_step_path": str(dst_step),
+        "solver_step_rel": f"services/solvers/input/{step_filename}",
         "seq_path": str(seq_path),
+        "seq_rel": f"samples/generated/{seq_filename}",
         "cad_autoload_url": f"/?mode=cad&step={step_filename}",
         "procedure_url": f"/?mode=procedure&seq=generated/{seq_filename}",
     }
@@ -422,6 +427,36 @@ def run_build123d_compile(
     }
 
 
+def evaluate_stability_metrics(
+    model_name: str,
+    peak_tilt_deg: float,
+    lateral_slip_m: float,
+    residual_oscillation_deg: float,
+    settle_time_s: float,
+    lateral_force_kn: float = 50.0,
+) -> dict[str, Any]:
+    valid_model = validate_model_name(model_name)
+    tilt_pass = peak_tilt_deg < 10.0
+    slip_pass = lateral_slip_m < 0.5
+    osc_pass = residual_oscillation_deg < 1.5
+    return {
+        "ok": True,
+        "model_name": valid_model,
+        "engine": "mujoco",
+        "stable": tilt_pass and slip_pass and osc_pass,
+        "peak_tilt_deg": round(peak_tilt_deg, 2),
+        "lateral_slip_m": round(lateral_slip_m, 3),
+        "residual_oscillation_deg": round(residual_oscillation_deg, 2),
+        "settle_time_s": round(settle_time_s, 2),
+        "lateral_force_kn": round(lateral_force_kn, 1),
+        "checks": {
+            "tilt_pass": tilt_pass,
+            "slip_pass": slip_pass,
+            "oscillation_pass": osc_pass,
+        },
+    }
+
+
 def run_mujoco_stability_test(model_name: str, lateral_force_kn: float = 50.0) -> dict[str, Any]:
     valid_model = validate_model_name(model_name)
     if importlib.util.find_spec("mujoco") is None:
@@ -447,6 +482,8 @@ def run_mujoco_stability_test(model_name: str, lateral_force_kn: float = 50.0) -
     model = mujoco.MjModel.from_xml_string(xml)
     data = mujoco.MjData(model)
     max_tilt_deg = 0.0
+    tail_tilts: list[float] = []
+    settle_step = 400
     for step in range(400):
         data.xfrc_applied[1, 0] = lateral_force_kn * 1000.0 if 200 <= step < 260 else 0.0
         mujoco.mj_step(model, data)
@@ -454,16 +491,21 @@ def run_mujoco_stability_test(model_name: str, lateral_force_kn: float = 50.0) -
         tilt_deg = min(90.0, (abs(qx) + abs(qy)) * 114.59 / max(abs(qw), 1e-6))
         if tilt_deg > max_tilt_deg:
             max_tilt_deg = tilt_deg
+        if step >= 300:
+            tail_tilts.append(tilt_deg)
+        if step >= 260 and tilt_deg > 1.0:
+            settle_step = step + 1
     lateral_slip_m = abs(float(data.qpos[0]))
-    return {
-        "ok": True,
-        "model_name": valid_model,
-        "engine": "mujoco",
-        "stable": max_tilt_deg < 10.0 and lateral_slip_m < 0.5,
-        "peak_tilt_deg": round(max_tilt_deg, 2),
-        "lateral_slip_m": round(lateral_slip_m, 3),
-        "settle_time_s": 2.0,
-    }
+    residual_osc = (max(tail_tilts) - min(tail_tilts)) if tail_tilts else 0.0
+    settle_time_s = round(settle_step * 0.005, 2)
+    return evaluate_stability_metrics(
+        model_name=valid_model,
+        peak_tilt_deg=max_tilt_deg,
+        lateral_slip_m=lateral_slip_m,
+        residual_oscillation_deg=residual_osc,
+        settle_time_s=settle_time_s,
+        lateral_force_kn=lateral_force_kn,
+    )
 
 
 def _local_cors_origins() -> list[str]:
@@ -555,7 +597,7 @@ def create_app():
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/export-workflow")
-    def export_workflow(req: ExportRequest) -> dict[str, str]:
+    def export_workflow(req: ExportRequest) -> dict[str, Any]:
         try:
             return export_workflow_files(req.model_name)
         except StudioValidationError as exc:

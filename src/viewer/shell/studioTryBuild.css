@@ -1,0 +1,225 @@
+/* Wave 3C (W-S04 · FM-10, FM-11) — Try it Stability Summary & Build it Export Cards */
+
+.stb-empty {
+  font-size: 12px;
+  color: #536570;
+  padding: 10px 12px;
+  border: 1px dashed #ccd7dc;
+  border-radius: 7px;
+  background: #f8fafb;
+  line-height: 1.45;
+}
+
+.stb-status-box {
+  font-size: 12px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.stb-result-card {
+  border: 1px solid #d8e0e4;
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stb-result-card.ok {
+  border-color: #a7f3d0;
+  background: #f6fef9;
+}
+.stb-result-card.fail,
+.stb-result-card.err {
+  border-color: #fecdca;
+  background: #fffafa;
+}
+
+.stb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.stb-head > div {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.stb-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font: 700 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.stb-badge.ok {
+  background: #d1fadf;
+  color: #05603a;
+}
+.stb-badge.fail {
+  background: #fee4e2;
+  color: #b42318;
+}
+.stb-badge.prov {
+  background: #e6f5ee;
+  color: #005e56;
+}
+.stb-model-tag {
+  font: 500 11.5px/1.2 ui-monospace, monospace;
+  color: #485e6a;
+  margin-left: 0;
+}
+
+.stb-rerun {
+  flex-shrink: 0;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.stb-rerun:hover {
+  background: #f0f4f5;
+}
+
+.stb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.stb-grid > div {
+  background: #fff;
+  border: 1px solid #e2e9ed;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.stb-grid span {
+  display: block;
+  font-size: 11px;
+  color: #536570;
+}
+.stb-grid strong {
+  display: block;
+  font: 600 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #162730;
+}
+
+.stb-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stb-check {
+  font: 600 11px/1.2 ui-monospace, monospace;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.stb-check.ok {
+  background: #e6f5ee;
+  color: #05603a;
+}
+.stb-check.fail {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.stb-msg {
+  margin: 0;
+  font-size: 12px;
+  color: #912018;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.stb-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: #536570;
+  overflow-wrap: anywhere;
+}
+
+.stb-files {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 11.5px;
+}
+.stb-files dt {
+  color: #536570;
+  font-weight: 600;
+}
+.stb-files dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.stb-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stb-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+}
+.stb-link-btn.primary {
+  background: #007565;
+  border-color: #007565;
+  color: #fff;
+}
+.stb-link-btn.primary:hover {
+  background: #005e55;
+}
+.stb-link-btn:hover:not(.primary) {
+  background: #f0f4f5;
+}
+
+.st-force-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #354954;
+}
+.st-force-row input {
+  width: 96px;
+  text-align: right;
+}
+
+.st-metrics strong[data-tone="ok"] {
+  color: #05603a;
+}
+.st-metrics strong[data-tone="fail"] {
+  color: #b42318;
+}
+.st-metrics strong[data-tone="warn"] {
+  color: #9a3412;
+}

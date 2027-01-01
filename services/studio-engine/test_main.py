@@ -152,6 +152,63 @@ class StudioEngineTests(unittest.TestCase):
         self.assertFalse(bad_sec["ok"])
         self.assertEqual(len(bad_sec["errors"]), 3)
 
+    def test_evaluate_stability_metrics_pass_and_fail_thresholds(self) -> None:
+        passed = engine.evaluate_stability_metrics(
+            model_name="studio-jacket",
+            peak_tilt_deg=2.14,
+            lateral_slip_m=0.055,
+            residual_oscillation_deg=0.22,
+            settle_time_s=1.45,
+            lateral_force_kn=50.0,
+        )
+        self.assertTrue(passed["ok"])
+        self.assertTrue(passed["stable"])
+        self.assertEqual(passed["residual_oscillation_deg"], 0.22)
+        self.assertEqual(passed["settle_time_s"], 1.45)
+        self.assertTrue(all(passed["checks"].values()))
+
+        failed = engine.evaluate_stability_metrics(
+            model_name="tall-jacket",
+            peak_tilt_deg=12.6,
+            lateral_slip_m=0.62,
+            residual_oscillation_deg=1.95,
+            settle_time_s=2.0,
+            lateral_force_kn=200.0,
+        )
+        self.assertFalse(failed["stable"])
+        self.assertFalse(failed["checks"]["tilt_pass"])
+        self.assertFalse(failed["checks"]["slip_pass"])
+        self.assertFalse(failed["checks"]["oscillation_pass"])
+
+    def test_run_mujoco_stability_test_validates_name_and_handles_missing_runtime(self) -> None:
+        with self.assertRaises(engine.StudioValidationError):
+            engine.run_mujoco_stability_test("../bad-model", 50.0)
+        res = engine.run_mujoco_stability_test("studio-jacket", 50.0)
+        self.assertEqual(res["model_name"], "studio-jacket")
+        if not res["ok"]:
+            self.assertIn("mujoco", res["error"].lower())
+        else:
+            self.assertIn("residual_oscillation_deg", res)
+            self.assertIn("settle_time_s", res)
+
+    def test_export_workflow_includes_provenance_and_handles_missing_step(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            samples = root / "samples" / "generated"
+            solvers = root / "services" / "solvers" / "input"
+            samples.mkdir(parents=True)
+
+            with self.assertRaises(FileNotFoundError):
+                engine.export_workflow_files("missing-model", samples_dir=samples, solvers_dir=solvers)
+
+            (samples / "jacket-b.step").write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
+            out = engine.export_workflow_files("jacket-b", samples_dir=samples, solvers_dir=solvers)
+            self.assertTrue(out["ok"])
+            self.assertTrue(out["fictional"])
+            self.assertEqual(out["provenance"], "FICTIONAL SAMPLE")
+            self.assertEqual(out["solver_step_rel"], "services/solvers/input/jacket-b.step")
+            self.assertEqual(out["seq_rel"], "samples/generated/jacket-b.seq.json")
+
 
 if __name__ == "__main__":
     unittest.main()

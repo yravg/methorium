@@ -18,7 +18,17 @@ import {
   PYTHON_TEMPLATES,
   type StudioParams,
 } from "./studioEditor";
+import {
+  formatStabilityKpi,
+  parseExportResponse,
+  parseMujocoResponse,
+  renderExportCardHtml,
+  renderStabilityPanelHtml,
+  type ExportViewState,
+  type StabilityViewState,
+} from "./shell/studioTryBuild";
 import "./studioTab.css";
+import "./shell/studioTryBuild.css";
 
 const SIDECAR_ORIGIN = `${"http"}://127.0.0.1:8010`;
 type StudioStep = "design" | "try" | "build";
@@ -99,22 +109,22 @@ export function mountStudioTab(host: HTMLElement, api: StudioTabApi): () => void
         <pre id="st-log" class="st-console">Ready. Sidecar port 8010 stays isolated (AGPL-3.0 build123d never touches Apache-2.0 core).</pre>
       </section>
 
-      <section class="st-card" data-st-pane="try" hidden>
+      <section class="st-card" data-st-pane="try" data-feature="FM-10" hidden>
         <h3>Try it · Fast MuJoCo Stability &amp; Solver Handoff</h3>
         <p style="margin:0;font-size:12px;color:#536570">Run a fast drop + lateral push stability check in MuJoCo, or hand the generated <code>.step</code> directly to Methorium CAD/CFD/FEA with automatic geometry loading.</p>
+        <label class="st-force-row"><span>Lateral push force (kN)</span><input id="st-force-kn" class="st-input" type="number" min="0" max="5000" step="5" value="50" /></label>
         <button type="button" id="st-mujoco" class="st-btn-primary">Run MuJoCo Drop + Push Test</button>
-        <div id="st-mujoco-out" style="font-size:12px;color:#354954">No MuJoCo test run yet.</div>
+        <div id="st-mujoco-out"></div>
         <hr style="border:0;border-top:1px solid #d8e0e4;margin:4px 0" />
         <button type="button" id="st-send-step" class="st-btn-primary">Kirim .STEP ke CFD/FEA Solver</button>
         <small style="color:#536570">Exports via <code>POST /export-workflow</code> and opens <code>/?mode=cad&amp;step=&lt;nama&gt;.step</code> automatically.</small>
       </section>
 
-      <section class="st-card" data-st-pane="build" hidden>
+      <section class="st-card" data-st-pane="build" data-feature="FM-11" hidden>
         <h3>Build it · Sequence Generator &amp; Procedure Animation</h3>
         <p style="margin:0;font-size:12px;color:#536570">Copies <code>samples/generated/&lt;model&gt;.step</code> into <code>services/solvers/input/</code> and generates <code>samples/generated/&lt;model&gt;.seq.json</code> with <code>"fictional": true</code>.</p>
-        <button type="button" id="st-export-seq" class="st-btn-primary">Generate Sequence (.seq.json)</button>
-        <div id="st-build-out" style="font-size:12px;color:#354954">Not exported yet.</div>
-        <button type="button" id="st-open-proc">Open Procedure Animation →</button>
+        <button type="button" id="st-export-seq" class="st-btn-primary">One-Click Export Workflow (.step + .seq.json)</button>
+        <div id="st-build-out"></div>
       </section>
     </div>
   </div>`;
@@ -319,69 +329,102 @@ export function mountStudioTab(host: HTMLElement, api: StudioTabApi): () => void
     btn.onclick = () => setStep(btn.dataset.stStep as StudioStep);
   }
 
-  q("#st-mujoco").onclick = async () => {
-    const out = q("#st-mujoco-out");
-    out.textContent = "Running MuJoCo drop + lateral push test…";
+  const mujocoOut = q("#st-mujoco-out");
+  const buildOut = q("#st-build-out");
+  const kpiMujoco = q("#st-m-mujoco");
+  const forceInput = q<HTMLInputElement>("#st-force-kn");
+
+  function renderStability(state: StabilityViewState) {
+    const kpi = formatStabilityKpi(state);
+    kpiMujoco.textContent = kpi.text;
+    kpiMujoco.dataset.tone = kpi.tone;
+    mujocoOut.innerHTML = renderStabilityPanelHtml(state);
+    const rerunBtn = mujocoOut.querySelector<HTMLButtonElement>("#st-mujoco-rerun");
+    if (rerunBtn) rerunBtn.onclick = () => void runMujocoTest();
+  }
+
+  function renderExport(state: ExportViewState) {
+    buildOut.innerHTML = renderExportCardHtml(state);
+    const openCad = buildOut.querySelector<HTMLAnchorElement>("[data-st-open-cad]");
+    if (openCad) {
+      openCad.onclick = (e) => {
+        e.preventDefault();
+        api.openCadStep(openCad.dataset.stOpenCad || lastStepName);
+      };
+    }
+    const openProc = buildOut.querySelector<HTMLAnchorElement>("[data-st-open-proc]");
+    if (openProc) {
+      openProc.onclick = (e) => {
+        e.preventDefault();
+        api.openProcedure();
+      };
+    }
+  }
+
+  async function runMujocoTest() {
+    const name = modelInput.value.trim() || modelName;
+    const forceKn = Math.max(0, Math.min(5000, Number(forceInput.value) || 50));
+    renderStability({ kind: "running", modelName: name, lateralForceKn: forceKn });
     try {
       const res = await fetch(`${SIDECAR_ORIGIN}/mujoco-test`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model_name: modelInput.value.trim() || modelName }),
+        body: JSON.stringify({ model_name: name, lateral_force_kn: forceKn }),
       });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        stable?: boolean;
-        peak_tilt_deg?: number;
-        lateral_slip_m?: number;
-        error?: string;
-      };
-      if (!res.ok || !data.ok) {
-        out.textContent = data.error ?? `MuJoCo error (HTTP ${res.status})`;
-        q("#st-m-mujoco").textContent = "Unavailable";
-        return;
-      }
-      const badge = data.stable ? "STABLE" : "UNSTABLE";
-      q("#st-m-mujoco").textContent = `${badge} (${data.peak_tilt_deg}°)`;
-      out.textContent = `${badge} · Peak tilt ${data.peak_tilt_deg}° · Lateral slip ${data.lateral_slip_m} m`;
-    } catch {
-      out.textContent = "Sidecar :8010 unreachable. Start local studio-engine first.";
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (disposed) return;
+      renderStability(parseMujocoResponse(res.status, body, name, forceKn));
+    } catch (err) {
+      if (disposed) return;
+      renderStability({
+        kind: "offline",
+        message: `Sidecar :8010 unreachable (${err instanceof Error ? err.message : String(err)}).`,
+      });
     }
-  };
+  }
 
-  async function runExportWorkflow(): Promise<string> {
+  async function runExportWorkflow(): Promise<ExportViewState> {
     const name = modelInput.value.trim() || modelName;
-    const fallbackStep = `${name}.step`;
+    renderExport({ kind: "running", modelName: name });
     try {
       const res = await fetch(`${SIDECAR_ORIGIN}/export-workflow`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model_name: name }),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { step_name?: string; seq_path?: string };
-        lastStepName = data.step_name ?? fallbackStep;
-        q("#st-build-out").textContent = `Exported ${lastStepName} + fictional .seq.json (${data.seq_path ?? "samples/generated"}).`;
-        return lastStepName;
+      const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      const parsed = parseExportResponse(res.status, body, name);
+      if (!disposed) {
+        if (parsed.kind === "success") {
+          lastStepName = parsed.result.stepName;
+          q("#st-m-step").textContent = lastStepName;
+        }
+        renderExport(parsed);
       }
-    } catch {
-      // Allow navigating to ?mode=cad&step= even if sidecar was already stopped after compile.
+      return parsed;
+    } catch (err) {
+      const offline: ExportViewState = {
+        kind: "offline",
+        message: `Sidecar :8010 unreachable (${err instanceof Error ? err.message : String(err)}).`,
+      };
+      if (!disposed) renderExport(offline);
+      return offline;
     }
-    lastStepName = fallbackStep;
-    return fallbackStep;
   }
 
+  renderStability({ kind: "idle" });
+  renderExport({ kind: "idle" });
+
+  q("#st-mujoco").onclick = () => void runMujocoTest();
+  q("#st-export-seq").onclick = () => void runExportWorkflow();
   q("#st-send-step").onclick = async () => {
-    const stepFile = await runExportWorkflow();
-    api.openCadStep(stepFile);
+    const exported = await runExportWorkflow();
+    if (exported.kind === "success") {
+      api.openCadStep(exported.result.stepName);
+    } else {
+      setStep("build");
+    }
   };
-
-  q("#st-export-seq").onclick = async () => {
-    const out = q("#st-build-out");
-    out.textContent = "Exporting .step to solvers/input and generating fictional .seq.json…";
-    await runExportWorkflow();
-  };
-
-  q("#st-open-proc").onclick = () => api.openProcedure();
 
   void probeHealth();
 
