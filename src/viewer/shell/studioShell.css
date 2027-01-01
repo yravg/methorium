@@ -1,0 +1,338 @@
+/* Wave 3A (W-S01 + W-S02) — Three-Frame Studio Shell, Stage Ribbon & Command Palette */
+
+.sh-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  font: 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+.sh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 9px;
+  border: 1px solid #d0dae0;
+  border-radius: 6px;
+  background: #fff;
+  color: #2c404b;
+  font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sh-chip:hover {
+  background: #f0f5f7;
+  border-color: #b7c6ce;
+}
+.sh-chip[aria-pressed="true"] {
+  background: #e3f3ee;
+  border-color: #007565;
+  color: #005e56;
+}
+.sh-cmd-trigger {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #354954;
+}
+
+.sh-pill-fictional {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #e6f5ee;
+  color: #05603a;
+  font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.sh-dirty {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #edf2f5;
+  color: #485e6a;
+  font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.sh-dirty[data-dirty="true"] {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+/* Collapsible Left Project Browser (W-S01) */
+.sh-browser {
+  position: fixed;
+  top: 52px;
+  left: 0;
+  bottom: 0;
+  width: 268px;
+  background: #ffffff;
+  border-right: 1px solid #d8e0e4;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  z-index: 30;
+  transform: translateX(-100%);
+  transition: transform 150ms ease;
+  box-shadow: 4px 0 18px rgba(15, 35, 61, 0.08);
+  font: 12.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: #162730;
+}
+.sh-browser.open {
+  transform: translateX(0);
+}
+body[data-browser-open="true"] #studio-lab,
+body[data-browser-open="true"] #design-lab,
+body[data-browser-open="true"] #procedure-main {
+  margin-left: 268px;
+}
+
+.sh-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 35, 61, 0.28);
+  z-index: 25;
+}
+
+.sh-browser-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid #d8e0e4;
+  background: #f8fafb;
+}
+.sh-icon-btn {
+  border: 1px solid #d8e0e4;
+  background: #fff;
+  color: #485e6a;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sh-browser-tools {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e6ecef;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sh-search {
+  width: 100%;
+  box-sizing: border-box;
+  height: 31px;
+  padding: 0 9px;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fbfcfd;
+  color: #162730;
+  font-size: 12px;
+}
+.sh-search:focus-visible {
+  outline: 2px solid #007565;
+  outline-offset: 1px;
+  background: #fff;
+}
+.sh-filter-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.sh-filter-row button {
+  height: 26px;
+  border: 1px solid #d8e0e4;
+  border-radius: 6px;
+  background: #fff;
+  color: #485e6a;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sh-filter-row button[aria-pressed="true"] {
+  background: #007565;
+  border-color: #007565;
+  color: #fff;
+}
+
+.sh-proj-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sh-proj-item {
+  border: 1px solid #e2e9ed;
+  border-radius: 7px;
+  padding: 9px 10px;
+  background: #fbfcfd;
+  cursor: pointer;
+}
+.sh-proj-item:hover {
+  border-color: #b5c6ce;
+  background: #f4f8f9;
+}
+.sh-proj-item.active {
+  border-color: #007565;
+  background: #edf7f4;
+}
+.sh-proj-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: #162730;
+  margin-bottom: 5px;
+}
+.sh-proj-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sh-prov-mini {
+  font: 700 9.5px/1 ui-monospace, monospace;
+  color: #05603a;
+  background: #dcfce7;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.sh-tags {
+  display: inline-flex;
+  gap: 4px;
+}
+.sh-tag {
+  font: 600 9.5px/1 ui-monospace, monospace;
+  color: #354954;
+  background: #e9eff2;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.sh-proj-empty {
+  padding: 16px 10px;
+  color: #536570;
+  text-align: center;
+}
+.sh-browser-foot {
+  padding: 9px 12px;
+  border-top: 1px solid #d8e0e4;
+  background: #f8fafb;
+  font-size: 11px;
+  color: #536570;
+}
+
+/* Command Palette (W-S01 · FM-03) */
+.sh-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 35, 61, 0.36);
+  display: grid;
+  place-items: start center;
+  padding-top: 12vh;
+  z-index: 60;
+}
+.sh-cmd-backdrop[hidden] {
+  display: none;
+}
+.sh-cmd-dialog {
+  width: min(560px, calc(100vw - 24px));
+  background: #fff;
+  border: 1px solid #ccd7dc;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(15, 35, 61, 0.22);
+  overflow: hidden;
+}
+.sh-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e9ed;
+}
+.sh-cmd-input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  font-size: 13.5px;
+  color: #162730;
+  background: transparent;
+}
+.sh-kbd {
+  font: 600 10.5px/1 ui-monospace, monospace;
+  padding: 3px 6px;
+  border: 1px solid #d0dae0;
+  border-radius: 4px;
+  background: #f4f7f9;
+  color: #485e6a;
+}
+.sh-cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 320px;
+  overflow: auto;
+}
+.sh-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.sh-cmd-item.active,
+.sh-cmd-item:hover {
+  background: #e9f5f2;
+  color: #005e56;
+}
+.sh-cmd-cat {
+  font: 700 10px/1 ui-monospace, monospace;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #edf1f3;
+  color: #485e6a;
+  min-width: 54px;
+  text-align: center;
+}
+.sh-cmd-label {
+  flex: 1;
+  min-width: 0;
+}
+.sh-cmd-empty {
+  padding: 16px;
+  text-align: center;
+  color: #536570;
+  font-size: 12.5px;
+}
+
+@media (max-width: 1080px) {
+  body[data-browser-open="true"] #studio-lab,
+  body[data-browser-open="true"] #design-lab,
+  body[data-browser-open="true"] #procedure-main {
+    margin-left: 0;
+  }
+  .sh-hide-md {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .sh-hide-sm,
+  .sh-pill-fictional,
+  .sh-dirty {
+    display: none;
+  }
+  .sh-browser {
+    top: 44px;
+    width: min(290px, 86vw);
+  }
+}

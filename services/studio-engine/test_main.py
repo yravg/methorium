@@ -63,18 +63,94 @@ class StudioEngineTests(unittest.TestCase):
             root = Path(tmp)
             samples = root / "samples" / "generated"
             solvers = root / "services" / "solvers" / "input"
+            public = root / "public" / "generated"
             samples.mkdir(parents=True)
             solvers.mkdir(parents=True)
+            public.mkdir(parents=True)
             (root / "outside.step").write_text("secret", encoding="utf-8")
             (solvers / "allowed.step").write_text("ok", encoding="utf-8")
 
-            resolved = engine.resolve_generated_step_path("allowed.step", samples, solvers)
+            resolved = engine.resolve_generated_step_path("allowed.step", samples, solvers, public)
             self.assertEqual(resolved.name, "allowed.step")
 
             with self.assertRaises(FileNotFoundError):
-                engine.resolve_generated_step_path("outside.step", samples, solvers)
+                engine.resolve_generated_step_path("outside.step", samples, solvers, public)
             with self.assertRaises(engine.StudioValidationError):
-                engine.resolve_generated_step_path("../outside.step", samples, solvers)
+                engine.resolve_generated_step_path("../outside.step", samples, solvers, public)
+
+    def test_list_projects_combines_fictional_samples_and_generated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            samples = root / "samples"
+            gen_samples = samples / "generated"
+            pub_gen = root / "public" / "generated"
+            solvers = root / "services" / "solvers" / "input"
+            for d in (samples, gen_samples, pub_gen, solvers):
+                d.mkdir(parents=True)
+
+            (samples / "jacket-lift.seq.json").write_text(
+                json.dumps({"id": "jacket-lift", "title": "Jacket Lift Sample", "fictional": True}),
+                encoding="utf-8",
+            )
+            (gen_samples / "studio-demo.step").write_text("ISO-10303-21;\nEND-ISO-10303-21;\n", encoding="utf-8")
+            (pub_gen / "studio-demo.glb").write_bytes(b"glTF")
+
+            projects = engine.list_projects(samples, gen_samples, pub_gen, solvers)
+            by_id = {p["id"]: p for p in projects}
+            self.assertIn("jacket-lift", by_id)
+            self.assertEqual(by_id["jacket-lift"]["source"], "fictional_sample")
+            self.assertTrue(by_id["jacket-lift"]["fictional"])
+
+            self.assertIn("studio-demo", by_id)
+            self.assertEqual(by_id["studio-demo"]["source"], "generated")
+            self.assertTrue(by_id["studio-demo"]["has_step"])
+            self.assertTrue(by_id["studio-demo"]["has_glb"])
+            self.assertEqual(by_id["studio-demo"]["cad_autoload_url"], "/?mode=cad&step=studio-demo.step")
+
+    def test_get_project_detail_finds_existing_and_rejects_missing_or_bad(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            samples = root / "samples"
+            gen = samples / "generated"
+            pub = root / "public" / "generated"
+            solvers = root / "services" / "solvers" / "input"
+            for d in (samples, gen, pub, solvers):
+                d.mkdir(parents=True)
+            (gen / "spreader-demo.step").write_text("ISO-10303-21;\n", encoding="utf-8")
+
+            detail = engine.get_project_detail("spreader-demo", samples, gen, pub, solvers)
+            self.assertEqual(detail["id"], "spreader-demo")
+            self.assertTrue(detail["has_step"])
+
+            with self.assertRaises(FileNotFoundError):
+                engine.get_project_detail("nonexistent-model", samples, gen, pub, solvers)
+            with self.assertRaises(engine.StudioValidationError):
+                engine.get_project_detail("../bad", samples, gen, pub, solvers)
+
+    def test_validate_project_payload_checks_syntax_and_security(self) -> None:
+        good = engine.validate_project_payload(
+            "demo-beam",
+            step_name="demo-beam.step",
+            script="from build123d import *\nwith BuildPart() as p:\n    Box(4, 1, 1)\n",
+        )
+        self.assertTrue(good["ok"])
+        self.assertEqual(good["errors"], [])
+        self.assertEqual(good["line_count"], 3)
+
+        bad_syntax = engine.validate_project_payload(
+            "demo-beam",
+            script="from build123d import *\ndef broken(:\n    pass\n",
+        )
+        self.assertFalse(bad_syntax["ok"])
+        self.assertTrue(any("syntax error" in e.lower() for e in bad_syntax["errors"]))
+
+        bad_sec = engine.validate_project_payload(
+            "../evil",
+            step_name="../evil.step",
+            script="import subprocess\nsubprocess.run(['id'])\n",
+        )
+        self.assertFalse(bad_sec["ok"])
+        self.assertEqual(len(bad_sec["errors"]), 3)
 
 
 if __name__ == "__main__":

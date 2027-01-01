@@ -7,6 +7,7 @@ import { mountDraft } from "./draft";
 import { mountModel } from "./model";
 import { mountStepAutoload } from "./stepAutoload";
 import { mountStudioTab } from "../studioTab";
+import { mountStudioShell, type StudioShellHandle } from "../shell/studioShell";
 import {
   parseReview,
   readDesign,
@@ -88,7 +89,8 @@ export function mountWorkspace(
     showingDraft = false,
     dirty = false;
   let releaseStudio: (() => void) | undefined,
-    releaseStepAutoload: (() => void) | undefined;
+    releaseStepAutoload: (() => void) | undefined,
+    shell: StudioShellHandle | undefined;
   const resultFor = () => {
     if (report)
       try {
@@ -248,6 +250,7 @@ export function mountWorkspace(
         : "Open Procedure  →";
     el<HTMLButtonElement>("lab-undo").disabled = !dirty && !historyStack.length;
     el<HTMLButtonElement>("lab-redo").disabled = dirty || !future.length;
+    shell?.setDirty(dirty);
   }
   function paint() {
     document.body.dataset.stage = stage;
@@ -544,6 +547,19 @@ export function mountWorkspace(
     el("lab-" + key).onclick = () => {
       if (commit()) save(...make());
     };
+  shell = mountStudioShell({
+    getStage: () => stage,
+    goStage: (next) => go(next),
+    openCadStep: (stepName) => {
+      activeStepParam = stepName;
+      if (stage === "cad") {
+        paint();
+        address();
+      } else {
+        go("cad");
+      }
+    },
+  });
   paint();
   if (api.warning) error(api.warning);
 }

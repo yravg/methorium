@@ -8,10 +8,12 @@ Workflow:
   2. Try it:    POST /mujoco-test (drop + lateral push stability check)
   3. Build it:  POST /export-workflow -> services/solvers/input/<model>.step + samples/generated/<model>.seq.json (fictional: true)
   4. Auto-load: GET  /generated/step/<name>.step (strict generated-folder allowlist, zero path traversal)
+  5. Wave 3A:   GET  /projects, GET /projects/<model_name>, POST /projects/validate
 """
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import re
@@ -24,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+SAMPLES_DIR = REPO_ROOT / "samples"
 PUBLIC_GENERATED_DIR = REPO_ROOT / "public" / "generated"
 SAMPLES_GENERATED_DIR = REPO_ROOT / "samples" / "generated"
 SOLVERS_INPUT_DIR = REPO_ROOT / "services" / "solvers" / "input"
@@ -76,9 +79,12 @@ def resolve_generated_step_path(
     step_name: str,
     samples_dir: Path = SAMPLES_GENERATED_DIR,
     solvers_dir: Path = SOLVERS_INPUT_DIR,
+    public_dir: Path = PUBLIC_GENERATED_DIR,
 ) -> Path:
     valid_name = validate_step_filename(step_name)
-    for folder in (samples_dir, solvers_dir):
+    for folder in (samples_dir, solvers_dir, public_dir):
+        if not folder.exists():
+            continue
         candidate = safe_resolve_in_dir(folder, valid_name)
         if candidate.is_file():
             return candidate
@@ -96,6 +102,151 @@ def validate_python_script(script: str) -> str:
                 "Disallowed system/network call in build123d script. Keep scripts pure CAD geometry."
             )
     return script
+
+
+def validate_project_payload(
+    model_name: str,
+    step_name: str | None = None,
+    script: str | None = None,
+) -> dict[str, Any]:
+    """Validate model_name, optional step_name, and optional Python script (including AST syntax)."""
+    errors: list[str] = []
+    cleaned_model: str | None = None
+    cleaned_step: str | None = None
+    line_count = 0
+
+    try:
+        cleaned_model = validate_model_name(model_name)
+    except StudioValidationError as exc:
+        errors.append(str(exc))
+
+    if step_name is not None:
+        try:
+            cleaned_step = validate_step_filename(step_name)
+        except StudioValidationError as exc:
+            errors.append(str(exc))
+
+    if script is not None:
+        line_count = len(script.splitlines())
+        try:
+            validate_python_script(script)
+            ast.parse(script)
+        except StudioValidationError as exc:
+            errors.append(str(exc))
+        except SyntaxError as exc:
+            errors.append(f"Python syntax error on line {exc.lineno}: {exc.msg}")
+
+    return {
+        "ok": len(errors) == 0,
+        "model_name": cleaned_model,
+        "step_name": cleaned_step,
+        "line_count": line_count,
+        "errors": errors,
+    }
+
+
+def list_projects(
+    samples_root: Path = SAMPLES_DIR,
+    samples_generated_dir: Path = SAMPLES_GENERATED_DIR,
+    public_generated_dir: Path = PUBLIC_GENERATED_DIR,
+    solvers_input_dir: Path = SOLVERS_INPUT_DIR,
+) -> list[dict[str, Any]]:
+    """List bundled fictional samples and Studio-generated models for Wave 3A Project Browser."""
+    items: dict[str, dict[str, Any]] = {}
+
+    if samples_root.is_dir():
+        for seq_path in sorted(samples_root.glob("*.seq.json")):
+            stem = seq_path.name[: -len(".seq.json")]
+            if not MODEL_NAME_RE.match(stem):
+                continue
+            title = stem
+            fictional = True
+            try:
+                raw = json.loads(seq_path.read_text(encoding="utf-8"))
+                title = str(raw.get("title") or stem)
+                fictional = bool(raw.get("fictional", True))
+            except Exception:
+                pass
+            items[stem] = {
+                "id": stem,
+                "title": title,
+                "source": "fictional_sample",
+                "fictional": fictional,
+                "has_step": False,
+                "has_glb": False,
+                "has_seq": True,
+                "step_name": None,
+                "cad_autoload_url": None,
+                "procedure_url": f"/?mode=procedure&seq={seq_path.name}",
+            }
+
+    gen_ids: set[str] = set()
+    for folder, suffix in (
+        (samples_generated_dir, ".step"),
+        (solvers_input_dir, ".step"),
+        (public_generated_dir, ".step"),
+        (public_generated_dir, ".glb"),
+        (samples_generated_dir, ".seq.json"),
+    ):
+        if not folder.is_dir():
+            continue
+        for p in folder.glob(f"*{suffix}"):
+            stem = p.name[: -len(suffix)]
+            if MODEL_NAME_RE.match(stem):
+                gen_ids.add(stem)
+
+    for stem in sorted(gen_ids):
+        step_name = f"{stem}.step"
+        has_step = any(
+            (d / step_name).is_file()
+            for d in (samples_generated_dir, solvers_input_dir, public_generated_dir)
+            if d.is_dir()
+        )
+        has_glb = (public_generated_dir / f"{stem}.glb").is_file()
+        seq_file = samples_generated_dir / f"{stem}.seq.json"
+        has_seq = seq_file.is_file()
+        title = f"{stem} (Studio Generated)"
+        fictional = True
+        if has_seq:
+            try:
+                raw = json.loads(seq_file.read_text(encoding="utf-8"))
+                title = str(raw.get("title") or title)
+                fictional = bool(raw.get("fictional", True))
+            except Exception:
+                pass
+        items[stem] = {
+            "id": stem,
+            "title": title,
+            "source": "generated",
+            "fictional": fictional,
+            "has_step": has_step,
+            "has_glb": has_glb,
+            "has_seq": has_seq,
+            "step_name": step_name if has_step else None,
+            "cad_autoload_url": f"/?mode=cad&step={step_name}" if has_step else None,
+            "procedure_url": f"/?mode=procedure&seq=generated/{stem}.seq.json" if has_seq else None,
+        }
+
+    return [items[k] for k in sorted(items)]
+
+
+def get_project_detail(
+    model_name: str,
+    samples_root: Path = SAMPLES_DIR,
+    samples_generated_dir: Path = SAMPLES_GENERATED_DIR,
+    public_generated_dir: Path = PUBLIC_GENERATED_DIR,
+    solvers_input_dir: Path = SOLVERS_INPUT_DIR,
+) -> dict[str, Any]:
+    valid = validate_model_name(model_name)
+    for item in list_projects(
+        samples_root=samples_root,
+        samples_generated_dir=samples_generated_dir,
+        public_generated_dir=public_generated_dir,
+        solvers_input_dir=solvers_input_dir,
+    ):
+        if item["id"] == valid:
+            return item
+    raise FileNotFoundError(f"Project '{valid}' not found in samples or generated folders.")
 
 
 def build_parametric_script(params: dict[str, float]) -> str:
@@ -330,7 +481,7 @@ def create_app():
     from fastapi.responses import PlainTextResponse
     from pydantic import BaseModel, Field
 
-    app = FastAPI(title="Methorium 3D Studio Sidecar", version="0.1.0")
+    app = FastAPI(title="Methorium 3D Studio Sidecar", version="0.2.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=_local_cors_origins(),
@@ -351,14 +502,38 @@ def create_app():
     class ExportRequest(BaseModel):
         model_name: str = Field(default="studio-jacket")
 
+    class ValidateRequest(BaseModel):
+        model_name: str = Field(default="studio-jacket")
+        step_name: str | None = None
+        script: str | None = None
+
     @app.get("/health")
     def health() -> dict[str, Any]:
         return {
             "status": "ok",
             "port": 8010,
+            "version": "0.2.0",
             "build123d": importlib.util.find_spec("build123d") is not None,
             "mujoco": importlib.util.find_spec("mujoco") is not None,
         }
+
+    @app.get("/projects")
+    def projects() -> dict[str, Any]:
+        items = list_projects()
+        return {"count": len(items), "projects": items}
+
+    @app.get("/projects/{model_name}")
+    def project_detail(model_name: str) -> dict[str, Any]:
+        try:
+            return get_project_detail(model_name)
+        except StudioValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.post("/projects/validate")
+    def project_validate(req: ValidateRequest) -> dict[str, Any]:
+        return validate_project_payload(req.model_name, req.step_name, req.script)
 
     @app.post("/compile")
     def compile_model(req: CompileRequest) -> dict[str, Any]:
@@ -403,7 +578,7 @@ def create_app():
         steps = sorted(
             {
                 p.name
-                for folder in (SAMPLES_GENERATED_DIR, SOLVERS_INPUT_DIR)
+                for folder in (SAMPLES_GENERATED_DIR, SOLVERS_INPUT_DIR, PUBLIC_GENERATED_DIR)
                 if folder.is_dir()
                 for p in folder.glob("*.step")
                 if STEP_NAME_RE.match(p.name)

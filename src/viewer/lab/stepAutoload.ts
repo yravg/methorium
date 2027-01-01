@@ -169,13 +169,13 @@ export function mountStepAutoload(
 
   const overlay = document.createElement("div");
   overlay.className = "step-autoload-panel";
-  overlay.style.cssText =
-    "position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:auto minmax(0,1fr);background:#f7f8fa;color:#162730;";
-  overlay.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid #d8e0e4;font-size:12px">
-    <div id="step-autoload-status" role="status"><strong>Auto-loading STEP…</strong></div>
-    <button type="button" id="step-autoload-close">Return to Jacket CAD</button>
+  overlay.dataset.screen = "W-S07";
+  overlay.dataset.feature = "FM-18";
+  overlay.innerHTML = `<div class="step-autoload-bar">
+    <div id="step-autoload-status" class="step-autoload-status" role="status"><strong>Auto-loading STEP…</strong></div>
+    <button type="button" id="step-autoload-close" class="step-autoload-close">Return to CAD</button>
   </div>
-  <div id="step-autoload-body" style="position:relative;min-height:0;overflow:auto;padding:16px"></div>`;
+  <div id="step-autoload-body" class="step-autoload-body"></div>`;
   host.append(overlay);
 
   const statusEl = overlay.querySelector<HTMLElement>("#step-autoload-status")!;
@@ -189,21 +189,21 @@ export function mountStepAutoload(
       if (disposed) return;
       const solids = loaded.metadata.counts.MANIFOLD_SOLID_BREP ?? 0;
       const faces = loaded.metadata.counts.ADVANCED_FACE ?? 0;
-      statusEl.innerHTML = `<span style="background:#d1fadf;color:#05603a;padding:2px 7px;border-radius:4px;font-weight:600;margin-right:8px">AUTO-LOADED</span>
-        <strong>${loaded.fileName}</strong> · ${loaded.metadata.schema || "STEP"} · ${solids} solids · ${faces} faces`;
+      statusEl.innerHTML = `<span class="step-autoload-badge ok">AUTO-LOADED</span>
+        <strong>${loaded.fileName}</strong> <span class="step-autoload-meta">· ${loaded.metadata.schema || "STEP"} · ${solids} solids · ${faces} faces</span>`;
 
       if (loaded.glbModel) {
         bodyEl.style.padding = "0";
         releaseGlb = mountGlbViewport(bodyEl, loaded.glbModel);
       } else {
         const labels = loaded.metadata.labels.length ? loaded.metadata.labels.join(", ") : "Unnamed part";
-        bodyEl.innerHTML = `<div style="max-width:640px;background:#fff;border:1px solid #d8e0e4;border-radius:8px;padding:16px">
-          <h3 style="margin:0 0 8px;font-size:15px">STEP Ready for CFD / FEA Solver</h3>
-          <p style="margin:0 0 10px;color:#536570;font-size:13px">Loaded automatically from <code>${loaded.sourceUrl}</code>. Paired GLB preview not present; STEP geometry records verified.</p>
-          <dl style="display:grid;grid-template-columns:160px 1fr;gap:6px;font-size:12px;margin:0">
-            <dt style="color:#536570">Schema</dt><dd style="margin:0;font-family:ui-monospace,monospace">${loaded.metadata.schema}</dd>
-            <dt style="color:#536570">Products</dt><dd style="margin:0">${labels}</dd>
-            <dt style="color:#536570">Solids / Faces</dt><dd style="margin:0;font-family:ui-monospace,monospace">${solids} / ${faces}</dd>
+        bodyEl.innerHTML = `<div class="step-autoload-card">
+          <h3>STEP Ready for CFD / FEA Solver</h3>
+          <p>Loaded automatically from <code>${loaded.sourceUrl}</code>. Paired GLB preview not present; STEP geometry records verified.</p>
+          <dl class="step-autoload-dl">
+            <dt>Schema</dt><dd>${loaded.metadata.schema}</dd>
+            <dt>Products</dt><dd>${labels}</dd>
+            <dt>Solids / Faces</dt><dd>${solids} / ${faces}</dd>
           </dl>
         </div>`;
       }
@@ -211,8 +211,8 @@ export function mountStepAutoload(
     .catch((err) => {
       if (disposed) return;
       const msg = err instanceof Error ? err.message : "Failed to auto-load STEP.";
-      statusEl.innerHTML = `<span style="background:#fee4e2;color:#b42318;padding:2px 7px;border-radius:4px;font-weight:600;margin-right:8px">BLOCKED</span>${msg}`;
-      bodyEl.innerHTML = `<div role="alert" style="max-width:560px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;border-radius:8px;padding:14px;font-size:13px">${msg}</div>`;
+      statusEl.innerHTML = `<span class="step-autoload-badge err">BLOCKED</span>${msg}`;
+      bodyEl.innerHTML = `<div role="alert" class="step-autoload-err">${msg}</div>`;
     });
 
   return () => {

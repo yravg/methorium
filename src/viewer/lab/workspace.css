@@ -607,3 +607,128 @@ body:not(.dark) #transport {
     margin: 0;
   }
 }
+
+/* Visual QA Fixes DEF-05 & DEF-06: Responsive STEP Auto-Load Banner & Card */
+.step-autoload-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #f7f8fa;
+  color: #162730;
+}
+.step-autoload-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid #d8e0e4;
+  font-size: 12px;
+}
+.step-autoload-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.4;
+}
+.step-autoload-meta {
+  color: #536570;
+}
+.step-autoload-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font: 700 10.5px/1.3 ui-monospace, monospace;
+  white-space: nowrap;
+}
+.step-autoload-badge.ok {
+  background: #d1fadf;
+  color: #05603a;
+}
+.step-autoload-badge.err {
+  background: #fee4e2;
+  color: #b42318;
+}
+.step-autoload-close {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  cursor: pointer;
+}
+.step-autoload-close:hover {
+  background: #f0f4f5;
+}
+.step-autoload-body {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+.step-autoload-card {
+  max-width: 640px;
+  background: #fff;
+  border: 1px solid #d8e0e4;
+  border-radius: 8px;
+  padding: 16px;
+}
+.step-autoload-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.step-autoload-card p {
+  margin: 0 0 12px;
+  color: #536570;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.step-autoload-dl {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px 10px;
+  font-size: 12px;
+  margin: 0;
+}
+.step-autoload-dl dt {
+  color: #536570;
+}
+.step-autoload-dl dd {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.step-autoload-err {
+  max-width: 560px;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 13px;
+}
+@media (max-width: 590px) {
+  .step-autoload-bar {
+    padding: 8px 10px;
+  }
+  .step-autoload-meta {
+    display: none;
+  }
+  .step-autoload-body {
+    padding: 12px;
+  }
+  .step-autoload-dl {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+}

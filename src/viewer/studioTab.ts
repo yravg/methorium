@@ -38,9 +38,10 @@ export function mountStudioTab(host: HTMLElement, api: StudioTabApi): () => void
   let script = PYTHON_TEMPLATES[0]!.code;
   let releaseScene: (() => void) | undefined;
 
+  host.dataset.screen = "W-S04";
   host.innerHTML = `<div class="st-viewport">
     <div class="st-topbar">
-      <div><strong>3D Studio</strong> <span style="color:#536570;font-size:12px">· Design it · Try it · Build it (build123d + MuJoCo sidecar)</span></div>
+      <div class="st-topbar-title"><strong>3D Studio</strong> <span class="st-subtitle">· Design it · Try it · Build it <span class="st-subtitle-detail">(build123d + MuJoCo sidecar)</span></span></div>
       <span id="st-health" class="st-pill">Checking sidecar :8010…</span>
     </div>
     <div id="st-stage" class="st-stage">
@@ -59,19 +60,19 @@ export function mountStudioTab(host: HTMLElement, api: StudioTabApi): () => void
       <button type="button" data-st-step="build" aria-pressed="false">3 · Build it</button>
     </div>
     <div class="st-scroll">
-      <section class="st-card" data-st-pane="design">
+      <section class="st-card" data-st-pane="design" data-feature="FM-09">
         <div class="st-row">
           <h3>Design it · Parametric CAD &amp; Python Editor</h3>
-          <div style="display:flex;gap:4px">
-            <button type="button" id="st-mode-sliders">Sliders</button>
+          <div class="st-seg" role="group" aria-label="Design input mode">
+            <button type="button" id="st-mode-sliders" aria-pressed="false">Sliders</button>
             <button type="button" id="st-mode-code" aria-pressed="true">Python Code</button>
           </div>
         </div>
         <div class="st-row">
           <label style="font-size:12px;display:flex;align-items:center;gap:6px">Model ID
-            <input id="st-model-name" type="text" value="${modelName}" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,63}" style="width:140px;font-family:ui-monospace,monospace" />
+            <input id="st-model-name" class="st-input" type="text" value="${modelName}" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,63}" />
           </label>
-          <select id="st-template" aria-label="build123d template">
+          <select id="st-template" class="st-select" aria-label="build123d template">
             ${PYTHON_TEMPLATES.map((t) => `<option value="${t.id}">${t.label}</option>`).join("")}
           </select>
         </div>

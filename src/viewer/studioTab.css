@@ -1,6 +1,6 @@
 #studio-lab {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px);
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 480px);
   min-height: 0;
   background: #f7f8fa;
   color: #162730;
@@ -11,23 +11,42 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 .st-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px 12px;
+  flex-wrap: nowrap;
+  min-height: 52px;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px 16px;
   background: #fff;
   border-bottom: 1px solid #d8e0e4;
 }
+body[data-browser-open="true"] .st-subtitle-detail {
+  display: none;
+}
+.st-topbar-title {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-subtitle {
+  color: #536570;
+  font-size: 12px;
+}
 .st-pill {
   font: 600 11px ui-monospace, monospace;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 99px;
   background: #edf1f3;
   color: #536570;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .st-pill.ok {
   background: #d1fadf;
@@ -67,6 +86,7 @@
   padding: 0 16px;
   font-size: 11.5px;
   color: #536570;
+  min-width: 0;
 }
 .st-metrics > div + div {
   border-left: 1px solid #d8e0e4;
@@ -74,7 +94,8 @@
 .st-metrics strong {
   display: block;
   color: #162730;
-  font: 600 14px ui-monospace, monospace;
+  font: 600 13.5px ui-monospace, monospace;
+  overflow-wrap: anywhere;
 }
 .st-panel {
   border-left: 1px solid #d8e0e4;
@@ -86,8 +107,11 @@
 .st-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 10px 12px;
+  gap: 5px;
+  min-height: 52px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 8px 12px;
   border-bottom: 1px solid #d8e0e4;
   background: #f8fafb;
 }
@@ -99,6 +123,7 @@
   font-size: 12px;
   padding: 7px 6px;
   border-radius: 7px;
+  cursor: pointer;
 }
 .st-steps button[aria-pressed="true"] {
   background: #007565;
@@ -133,6 +158,53 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+/* DEF-01: Clear segmented control active state for Sliders / Python Code */
+.st-seg {
+  display: inline-flex;
+  background: #edf1f3;
+  padding: 2px;
+  border-radius: 7px;
+  gap: 2px;
+}
+.st-seg button {
+  border: 0;
+  background: transparent;
+  color: #485e6a;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.st-seg button[aria-pressed="true"] {
+  background: #007565;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(9, 44, 56, 0.16);
+}
+/* DEF-03: Consistent Methorium input & select styling */
+.st-input,
+.st-select {
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  padding: 0 9px;
+  font-size: 12px;
+}
+.st-input {
+  width: 148px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.st-select {
+  max-width: 100%;
+}
+.st-input:focus-visible,
+.st-select:focus-visible {
+  outline: 2px solid #007565;
+  outline-offset: 1px;
+}
 .st-sliders label {
   display: grid;
   grid-template-columns: 105px 1fr 56px;
@@ -145,6 +217,7 @@
   font-family: ui-monospace, monospace;
   font-weight: 600;
 }
+/* DEF-02: Clean editor bounds & non-clipped bottom line */
 .st-py-wrap {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
@@ -152,34 +225,39 @@
   border-radius: 7px;
   background: #0f233d;
   overflow: hidden;
-  min-height: 230px;
-  max-height: 360px;
+  min-height: 260px;
+  max-height: 390px;
 }
 .st-py-gutter {
   margin: 0;
-  padding: 10px 6px;
+  padding: 10px 6px 18px;
   background: #0a192c;
   color: #6b89ad;
   text-align: right;
   user-select: none;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 11.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
   overflow: hidden;
+  box-sizing: border-box;
 }
 .st-py-stack {
   position: relative;
   min-width: 0;
   overflow: auto;
+  scrollbar-color: #355884 #0f233d;
+  scrollbar-width: thin;
 }
 .st-py-highlight,
 .st-py-input {
   margin: 0;
-  padding: 10px;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 10px 12px 18px;
+  box-sizing: border-box;
+  font: 11.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
   tab-size: 4;
   white-space: pre;
   word-wrap: normal;
-  min-height: 230px;
-  width: 100%;
+  min-height: 260px;
+  min-width: 100%;
+  width: max-content;
 }
 .st-py-highlight {
   pointer-events: none;
@@ -188,6 +266,8 @@
 .st-py-input {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   border: 0;
   resize: none;
   background: transparent;
@@ -223,6 +303,12 @@
   overflow: auto;
   white-space: pre-wrap;
 }
+/* DEF-07: Keep topbar single-row and aligned with .st-steps at 1024px */
+@media (max-width: 1240px) {
+  .st-subtitle-detail {
+    display: none;
+  }
+}
 @media (max-width: 960px) {
   #studio-lab {
     grid-template-columns: 1fr;
@@ -231,5 +317,37 @@
   .st-panel {
     border-left: 0;
     border-top: 1px solid #d8e0e4;
+  }
+}
+/* DEF-04: Clean mobile 390px spacing, 2-col metrics, compact empty stage */
+@media (max-width: 590px) {
+  .st-topbar {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    min-height: 0;
+  }
+  .st-stage {
+    min-height: 168px;
+    max-height: 210px;
+  }
+  .st-metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 0;
+    padding: 8px 0;
+  }
+  .st-metrics > div {
+    padding: 0 12px;
+  }
+  .st-metrics > div:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid #edf1f3;
+    padding-top: 8px;
+  }
+  .st-metrics strong {
+    font-size: 12.5px;
+  }
+  .st-scroll {
+    padding: 12px;
   }
 }
