@@ -238,6 +238,22 @@ class StudioEngineTests(unittest.TestCase):
         self.assertIn("steps.1.id", paths)
         self.assertIn("steps.1.duration", paths)
 
+    def test_evaluate_crane_chart_interpolates_and_classifies_status(self) -> None:
+        at40 = engine.evaluate_crane_chart(40.0, 1292.5, 1.25)
+        self.assertEqual(at40["swl_t"], 2500.0)
+        self.assertEqual(at40["status"], "PASS")
+
+        at48 = engine.evaluate_crane_chart(48.0, 1700.0, 1.25)
+        self.assertEqual(at48["swl_t"], 1920.0)
+        self.assertEqual(at48["status"], "WARN")
+
+        over = engine.evaluate_crane_chart(65.0, 1200.0, 1.25)
+        self.assertEqual(over["swl_t"], 950.0)
+        self.assertEqual(over["status"], "FAIL")
+
+        with self.assertRaises(engine.StudioValidationError):
+            engine.evaluate_crane_chart(-5.0, 1000.0, 1.25)
+
 
 if __name__ == "__main__":
     unittest.main()

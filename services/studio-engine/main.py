@@ -182,6 +182,47 @@ def validate_seq_payload(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+HLV_CRANE_CURVE: tuple[tuple[float, float], ...] = (
+    (20.0, 3200.0),
+    (30.0, 2900.0),
+    (40.0, 2500.0),
+    (48.0, 1920.0),
+    (55.0, 1450.0),
+    (65.0, 950.0),
+)
+
+
+def evaluate_crane_chart(radius_m: float, hook_load_t: float, skew_factor: float = 1.25) -> dict[str, Any]:
+    """Interpolate fictional HLV-9000 SWL at radius_m and compute utilization (W-S08)."""
+    if radius_m <= 0 or hook_load_t < 0 or skew_factor < 1.0:
+        raise StudioValidationError("radius_m must be > 0, hook_load_t >= 0, and skew_factor >= 1.0.")
+    if radius_m <= HLV_CRANE_CURVE[0][0]:
+        swl = HLV_CRANE_CURVE[0][1]
+    elif radius_m >= HLV_CRANE_CURVE[-1][0]:
+        swl = HLV_CRANE_CURVE[-1][1]
+    else:
+        swl = HLV_CRANE_CURVE[-1][1]
+        for i in range(len(HLV_CRANE_CURVE) - 1):
+            r0, s0 = HLV_CRANE_CURVE[i]
+            r1, s1 = HLV_CRANE_CURVE[i + 1]
+            if r0 <= radius_m <= r1:
+                t = (radius_m - r0) / (r1 - r0)
+                swl = s0 + t * (s1 - s0)
+                break
+    util_pct = (hook_load_t / swl) * 100.0 if swl > 0 else 999.0
+    status = "FAIL" if util_pct > 100.0 else ("WARN" if util_pct >= 80.0 else "PASS")
+    return {
+        "ok": True,
+        "radius_m": round(radius_m, 2),
+        "swl_t": round(swl, 1),
+        "hook_load_t": round(hook_load_t, 1),
+        "reserve_t": round(swl - hook_load_t, 1),
+        "utilization_pct": round(util_pct, 1),
+        "skew_factor": round(skew_factor, 2),
+        "status": status,
+    }
+
+
 def list_projects(
     samples_root: Path = SAMPLES_DIR,
     samples_generated_dir: Path = SAMPLES_GENERATED_DIR,
@@ -617,6 +658,18 @@ def create_app():
     @app.post("/seq/validate")
     def seq_validate(payload: dict[str, Any]) -> dict[str, Any]:
         return validate_seq_payload(payload)
+
+    class CraneEvalRequest(BaseModel):
+        radius_m: float = Field(default=40.0, gt=0.0, le=120.0)
+        hook_load_t: float = Field(default=1292.5, ge=0.0, le=20000.0)
+        skew_factor: float = Field(default=1.25, ge=1.0, le=2.0)
+
+    @app.post("/crane/evaluate")
+    def crane_evaluate(req: CraneEvalRequest) -> dict[str, Any]:
+        try:
+            return evaluate_crane_chart(req.radius_m, req.hook_load_t, req.skew_factor)
+        except StudioValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/compile")
     def compile_model(req: CompileRequest) -> dict[str, Any]:

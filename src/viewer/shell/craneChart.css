@@ -1,0 +1,218 @@
+/* Wave 3E (W-S08 · FM-21, FM-22, FM-23) — Crane Chart Envelope & DNV Skew-Load Screening */
+
+#lab-crane-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cc-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4f7f8;
+  box-sizing: border-box;
+}
+
+.cc-top-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.cc-card {
+  background: #fff;
+  border: 1px solid #d8e0e4;
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cc-card-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #162730;
+}
+
+.cc-pill {
+  font: 700 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.cc-pill.pass { background: #d1fadf; color: #05603a; }
+.cc-pill.warn { background: #fef3c7; color: #92400e; }
+.cc-pill.fail { background: #fee4e2; color: #b42318; }
+
+.cc-svg-wrap {
+  display: flex;
+  justify-content: center;
+}
+.cc-svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border: 1px solid #e2e9ed;
+  border-radius: 8px;
+}
+
+.cc-slider-row label {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #354954;
+}
+.cc-slider-row input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  accent-color: #007565;
+}
+.cc-slider-row code {
+  font: 600 11.5px/1.2 ui-monospace, monospace;
+  text-align: right;
+  color: #162730;
+}
+
+.cc-skew-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.cc-skew-toggle button {
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 8px;
+  cursor: pointer;
+}
+.cc-skew-toggle button[aria-pressed="true"] {
+  background: #007565;
+  border-color: #007565;
+  color: #fff;
+}
+
+.cc-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cc-mini-kpis > div {
+  background: #f8fafb;
+  border: 1px solid #e2e9ed;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.cc-mini-kpis span {
+  display: block;
+  font-size: 10.5px;
+  color: #536570;
+}
+.cc-mini-kpis strong {
+  display: block;
+  font: 600 13px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #162730;
+}
+
+.cc-hint,
+.cc-hint-inline {
+  margin: 0;
+  font-size: 11px;
+  color: #536570;
+  line-height: 1.4;
+}
+
+.cc-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cc-check-tile {
+  text-align: left;
+  background: #f8fafb;
+  border: 1px solid #d8e0e4;
+  border-radius: 7px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+.cc-check-tile:hover {
+  border-color: #007565;
+  background: #f2faf8;
+}
+.cc-check-tile.fail {
+  border-color: #fecdca;
+  background: #fffafa;
+}
+.cc-check-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: #162730;
+}
+.cc-check-vals {
+  font: 500 11px/1.3 ui-monospace, monospace;
+  color: #485e6a;
+}
+.cc-check-step {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #007565;
+}
+
+@media (max-width: 1280px) {
+  .cc-top-grid {
+    grid-template-columns: 1fr;
+  }
+  .cc-checks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+body[data-browser-open="true"] .cc-top-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 640px) {
+  .cc-root {
+    padding: 10px;
+  }
+  .cc-mini-kpis,
+  .cc-checks-grid {
+    grid-template-columns: 1fr;
+  }
+  .cc-skew-toggle {
+    grid-template-columns: 1fr;
+  }
+}

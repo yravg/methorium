@@ -1,0 +1,229 @@
+/* Wave 3E (W-S06 · FM-15, FM-16, FM-17) — 2D Drafting OSNAP, Dimension Chains & 12-Layer ACI */
+
+#lab-draft-tools {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dt-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4f7f8;
+  box-sizing: border-box;
+}
+
+.dt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.dt-card {
+  background: #fff;
+  border: 1px solid #d8e0e4;
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dt-card-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #162730;
+}
+
+.dt-pill {
+  font: 700 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.dt-pill.ok { background: #d1fadf; color: #05603a; }
+.dt-pill.muted { background: #edf2f4; color: #485e6a; }
+
+.dt-snap-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dt-toggle,
+.dt-btn-sm {
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  font: 600 11.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.dt-btn-sm {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.dt-toggle[aria-pressed="true"] {
+  background: #007565;
+  border-color: #007565;
+  color: #fff;
+}
+.dt-toggle.dt-ortho[aria-pressed="true"] {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #fff;
+}
+
+.dt-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: #536570;
+  line-height: 1.4;
+}
+
+.dt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dt-dim-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dt-dim-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #e2e9ed;
+  border-radius: 6px;
+  background: #f8fafb;
+  font-size: 11.5px;
+}
+.dt-dim-list code {
+  font: 600 10.5px/1.2 ui-monospace, monospace;
+  color: #005e56;
+}
+.dt-dim-list span {
+  font: 500 11px/1.2 ui-monospace, monospace;
+  color: #536570;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dt-dim-list strong {
+  font: 700 12px/1.2 ui-monospace, monospace;
+  color: #162730;
+}
+
+.dt-layer-wrap {
+  overflow-x: auto;
+  max-height: 360px;
+  border: 1px solid #e2e9ed;
+  border-radius: 7px;
+}
+.dt-layer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.dt-layer-table th,
+.dt-layer-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #edf2f4;
+  text-align: left;
+  white-space: nowrap;
+}
+.dt-layer-table th {
+  position: sticky;
+  top: 0;
+  background: #f8fafb;
+  color: #485e6a;
+  font-weight: 600;
+}
+.dt-layer-table tr.dimmed {
+  opacity: 0.5;
+}
+.dt-layer-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dt-layer-table .mono {
+  font: 500 11px/1.2 ui-monospace, monospace;
+  color: #536570;
+}
+.dt-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.dt-layer-ops {
+  display: flex;
+  gap: 4px;
+}
+.dt-layer-ops button {
+  border: 1px solid #ccd7dc;
+  border-radius: 4px;
+  background: #fff;
+  color: #162730;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.dt-layer-ops button[aria-pressed="true"] {
+  background: #e6f5ee;
+  border-color: #9ed9c8;
+  color: #05603a;
+}
+
+@media (max-width: 1200px) {
+  .dt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-browser-open="true"] .dt-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 640px) {
+  .dt-root {
+    padding: 10px;
+  }
+}

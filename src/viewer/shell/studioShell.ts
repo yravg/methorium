@@ -24,6 +24,8 @@ export interface StudioShellApi {
   readonly goStage: (stage: "studio" | "cad" | "sim" | "procedure") => void;
   readonly openCadStep: (stepName: string) => void;
   readonly openWeightControl?: () => void;
+  readonly openDraftingTools?: () => void;
+  readonly openCraneChart?: () => void;
   readonly openSeqAuthoring?: () => void;
 }
 
@@ -157,6 +159,8 @@ export function mountStudioShell(api: StudioShellApi): StudioShellHandle {
       { id: "go-sim", label: "Open Simulation & Screening", category: "Stage", shortcut: "2", run: () => api.goStage("sim") },
       { id: "go-proc", label: "Open Procedure Playback", category: "Stage", shortcut: "3", run: () => api.goStage("procedure") },
       { id: "open-weight-cog", label: "Open Weight Control, MTO & CoG Envelope (W-S05)", category: "CAD", keywords: "mto weight cog takeoff", run: () => api.openWeightControl?.() },
+      { id: "open-draft-tools", label: "Open 2D Drafting OSNAP & 12-Layer ACI Manager (W-S06)", category: "CAD", keywords: "osnap ortho layers aci dimensions dxf", run: () => api.openDraftingTools?.() },
+      { id: "open-crane-chart", label: "Open Crane Chart & DNV Skew-Load Screening (W-S08)", category: "Tools", keywords: "crane swl radius skew dnv rigging", run: () => api.openCraneChart?.() },
       { id: "open-seq-author", label: "Open .seq.json Procedure Authoring Editor (W-S03)", category: "Authoring", keywords: "seq json procedure editor steps", run: () => api.openSeqAuthoring?.() },
       {
         id: "toggle-browser",

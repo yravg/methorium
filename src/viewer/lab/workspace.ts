@@ -10,6 +10,8 @@ import { mountStudioTab } from "../studioTab";
 import { mountStudioShell, type StudioShellHandle } from "../shell/studioShell";
 import { mountWeightControlPanel, type WeightControlHandle } from "../shell/weightControlPanel";
 import { mountSeqAuthoringDrawer } from "../shell/seqAuthoringPanel";
+import { mountDraftingToolsPanel, type DraftingToolsHandle } from "../shell/draftingToolsPanel";
+import { mountCraneChartPanel, type CraneChartHandle } from "../shell/craneChartPanel";
 import {
   parseReview,
   readDesign,
@@ -88,11 +90,14 @@ export function mountWorkspace(
   const uploaded = new Map<PhysicsCase, { file: unknown; job: Report }>();
   let design = initial,
     stage = initialStage,
-    cadView: "3d" | "2d" | "weight" = "3d",
+    cadView: "3d" | "2d" | "weight" | "layers" = "3d",
+    showCraneChart = false,
     dirty = false;
   let releaseStudio: (() => void) | undefined,
     releaseStepAutoload: (() => void) | undefined,
     weightPanel: WeightControlHandle | undefined,
+    draftToolsPanel: DraftingToolsHandle | undefined,
+    cranePanel: CraneChartHandle | undefined,
     shell: StudioShellHandle | undefined;
   const resultFor = () => {
     if (report)
@@ -109,14 +114,14 @@ export function mountWorkspace(
   const lab = el("design-lab");
   lab.innerHTML = `<div class="lab-surface">
     <div class="lab-toolbar"><strong id="lab-view-name">Jacket assembly</strong>
-    <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-2d">2D draft</button><button id="lab-weight">Weight &amp; CoG</button></div>
-    <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-solved">FEA &amp; CFD</button></div>
+    <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-2d">2D draft</button><button id="lab-weight">Weight &amp; CoG</button><button id="lab-layers">OSNAP &amp; Layers</button></div>
+    <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-crane">Crane Chart</button><button id="lab-solved">FEA &amp; CFD</button></div>
     <div class="study-picks" id="study-picks" hidden role="group" aria-label="Detailed cases">
     <button data-study="impact">Wave slam</button><button data-study="offshore">Mudmat entry</button><button data-study="joint">Joint FEA</button></div>
     <div class="lab-exports"><button id="lab-undo" title="Undo design edit" aria-label="Undo design edit">↶</button><button id="lab-redo" title="Redo design edit" aria-label="Redo design edit">↷</button>
     <button id="lab-files" aria-haspopup="true" aria-expanded="false">Files ▾</button>
     <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="study-open">Open physics run…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-author-seq">Author .seq.json…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
-    <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="lab-weight-view" hidden></div><div id="study-canvas" hidden></div></div>
+    <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="lab-weight-view" hidden></div><div id="lab-draft-tools" hidden></div><div id="lab-crane-view" hidden></div><div id="study-canvas" hidden></div></div>
     <div id="lab-metrics"></div></div>
     <div class="lab-panel"><div class="lab-scroll">
     <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
@@ -132,15 +137,18 @@ export function mountWorkspace(
     error(e instanceof Error ? e.message.slice(0, 240) : "Unable to read this design.");
   }
   const selected = (id: string, value: boolean) => el(id).setAttribute("aria-pressed", String(value));
-  function setView(mode: "3d" | "2d" | "weight") {
+  function setView(mode: "3d" | "2d" | "weight" | "layers") {
     el("study-canvas").hidden = true;
+    el("lab-crane-view").hidden = true;
     cadView = mode;
     selected("lab-3d", mode === "3d");
     selected("lab-2d", mode === "2d");
     selected("lab-weight", mode === "weight");
+    selected("lab-layers", mode === "layers");
     el("lab-model").hidden = mode !== "3d";
     el("lab-draft").hidden = mode !== "2d";
     el("lab-weight-view").hidden = mode !== "weight";
+    el("lab-draft-tools").hidden = mode !== "layers";
     if (mode === "2d" && !draft) draft = mountDraft(el("lab-draft"), design.cad);
     if (mode === "weight") {
       if (!weightPanel) {
@@ -152,6 +160,16 @@ export function mountWorkspace(
         });
       } else {
         weightPanel.update(design.cad, design.sim.settings.daf, design.sim.settings.hookLimit);
+      }
+    }
+    if (mode === "layers") {
+      if (!draftToolsPanel) {
+        draftToolsPanel = mountDraftingToolsPanel(el("lab-draft-tools"), {
+          cad: design.cad,
+          onExportDimsDxf: (name, content) => save(name, content),
+        });
+      } else {
+        draftToolsPanel.update(design.cad);
       }
     }
     if (mode === "3d" && !clearModel) {
@@ -318,11 +336,14 @@ export function mountWorkspace(
       b.setAttribute("aria-pressed", String(active === b.dataset.study));
     el("lab-edit").hidden = stage === "sim" && (useExternal || !!active);
     el<HTMLButtonElement>("lab-solved").disabled = !resultFor();
-    selected("lab-screen", !useExternal && !active);
+    selected("lab-screen", !useExternal && !active && !showCraneChart);
+    selected("lab-crane", stage === "sim" && showCraneChart && !useExternal && !active);
     selected("lab-solved", useExternal && !active);
     if (active) {
       el("lab-draft").hidden = true;
       el("lab-weight-view").hidden = true;
+      el("lab-draft-tools").hidden = true;
+      el("lab-crane-view").hidden = true;
       el("lab-model").hidden = true;
       el("study-canvas").hidden = false;
       primary();
@@ -350,7 +371,25 @@ export function mountWorkspace(
     inputs();
     summary();
     primary();
-    setView(stage === "cad" ? cadView : "3d");
+    if (stage === "sim" && showCraneChart && !useExternal) {
+      el("lab-model").hidden = true;
+      el("lab-draft").hidden = true;
+      el("lab-weight-view").hidden = true;
+      el("lab-draft-tools").hidden = true;
+      el("study-canvas").hidden = true;
+      el("lab-crane-view").hidden = false;
+      if (!cranePanel) {
+        cranePanel = mountCraneChartPanel(el("lab-crane-view"), {
+          cad: design.cad,
+          sim: design.sim,
+          onJumpStep: (stepId) => go("procedure", stepId),
+        });
+      } else {
+        cranePanel.update(design.cad, design.sim);
+      }
+    } else {
+      setView(stage === "cad" ? cadView : "3d");
+    }
     if (stage === "cad" && activeStepParam) {
       const stageHost = lab.querySelector<HTMLElement>(".lab-stage")!;
       releaseStepAutoload = mountStepAutoload(stageHost, activeStepParam, () => {
@@ -453,17 +492,27 @@ export function mountWorkspace(
     }
   };
   el("lab-screen").onclick = () => {
-    if (useExternal || study) {
+    if (useExternal || study || showCraneChart) {
       study = undefined;
       useExternal = false;
+      showCraneChart = false;
       paint();
       address();
     }
+  };
+  el("lab-crane").onclick = () => {
+    if (!commit()) return;
+    study = undefined;
+    useExternal = false;
+    showCraneChart = true;
+    paint();
+    address();
   };
   el("lab-solved").onclick = () => {
     if (!commit()) return;
     if (!resultFor()) return error("No matching run for this input. Use Files to open a new solver review.");
     study = undefined;
+    showCraneChart = false;
     useExternal = true;
     paint();
     address();
@@ -509,6 +558,7 @@ export function mountWorkspace(
   el("lab-3d").onclick = () => setView("3d");
   el("lab-2d").onclick = () => setView("2d");
   el("lab-weight").onclick = () => setView("weight");
+  el("lab-layers").onclick = () => setView("layers");
   const menu = el("lab-menu"),
     files = el("lab-files"),
     input = el<HTMLInputElement>("lab-input");
@@ -587,6 +637,18 @@ export function mountWorkspace(
       cadView = "weight";
       if (stage === "cad") setView("weight");
       else go("cad");
+    },
+    openDraftingTools: () => {
+      cadView = "layers";
+      if (stage === "cad") setView("layers");
+      else go("cad");
+    },
+    openCraneChart: () => {
+      study = undefined;
+      useExternal = false;
+      showCraneChart = true;
+      if (stage === "sim") paint();
+      else go("sim");
     },
     openSeqAuthoring: () => seqAuthoring.open(),
   });
