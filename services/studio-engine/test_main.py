@@ -254,6 +254,27 @@ class StudioEngineTests(unittest.TestCase):
         with self.assertRaises(engine.StudioValidationError):
             engine.evaluate_crane_chart(-5.0, 1000.0, 1.25)
 
+    def test_evaluate_mesh_convergence_classifies_pass_and_warn(self) -> None:
+        ok = engine.evaluate_mesh_convergence(377.0, 402.9, 412.0)
+        self.assertTrue(ok["ok"])
+        self.assertTrue(ok["converged"])
+        self.assertEqual(ok["status"], "PASS")
+        self.assertLess(ok["fine_vs_medium_delta_pct"], 3.0)
+
+        warn = engine.evaluate_mesh_convergence(340.0, 380.0, 412.0)
+        self.assertFalse(warn["converged"])
+        self.assertEqual(warn["status"], "WARN")
+
+    def test_evaluate_joint_hotspot_extrapolates_and_checks_mesh_gate(self) -> None:
+        passed = engine.evaluate_joint_hotspot(162.8, 96.4, 58.4, 0.41, 2.4e-4, 3.1e-4)
+        self.assertTrue(passed["ok"])
+        self.assertAlmostEqual(passed["hot_spot_mpa"], 189.36, places=1)
+        self.assertEqual(passed["gate_status"], "PASS")
+
+        failed = engine.evaluate_joint_hotspot(162.8, 96.4, 58.4, 0.21, 2.4e-4, 3.1e-4)
+        self.assertEqual(failed["gate_status"], "FAIL")
+        self.assertFalse(failed["jacobian_pass"])
+
 
 if __name__ == "__main__":
     unittest.main()

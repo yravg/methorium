@@ -1,0 +1,253 @@
+/* Wave 3F (W-S09 · FM-24, FM-25, FM-26) — Transient CFD History, Mesh Convergence & Cell Probes */
+
+#lab-cfd-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cfd-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4f7f8;
+  box-sizing: border-box;
+}
+
+.cfd-card {
+  background: #fff;
+  border: 1px solid #d8e0e4;
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cfd-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cfd-card-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #162730;
+}
+
+.cfd-head-controls,
+.cfd-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cfd-seg {
+  display: inline-flex;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cfd-seg button {
+  border: 0;
+  background: #fff;
+  color: #354954;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.cfd-seg button[aria-pressed="true"] {
+  background: #007565;
+  color: #fff;
+}
+
+.cfd-pill {
+  font: 700 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.cfd-pill.pass { background: #d1fadf; color: #05603a; }
+.cfd-pill.warn { background: #fef3c7; color: #92400e; }
+.cfd-pill.muted { background: #edf2f4; color: #485e6a; }
+
+.cfd-svg-wrap {
+  display: flex;
+  justify-content: center;
+}
+.cfd-svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  border: 1px solid #e2e9ed;
+  border-radius: 8px;
+}
+
+.cfd-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cfd-time-slider {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #354954;
+}
+.cfd-time-slider input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  accent-color: #007565;
+}
+.cfd-time-slider code {
+  font: 600 11.5px/1.2 ui-monospace, monospace;
+  text-align: right;
+  color: #162730;
+}
+
+.cfd-jump-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cfd-btn-sm {
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.cfd-btn-sm.primary,
+.cfd-btn-sm[aria-pressed="true"] {
+  background: #007565;
+  border-color: #007565;
+  color: #fff;
+}
+.cfd-btn-sm:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cfd-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cfd-mini-kpis > div {
+  background: #f8fafb;
+  border: 1px solid #e2e9ed;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.cfd-mini-kpis span {
+  display: block;
+  font-size: 10.5px;
+  color: #536570;
+}
+.cfd-mini-kpis strong {
+  display: block;
+  font: 600 13px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #162730;
+}
+
+.cfd-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.cfd-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e9ed;
+  border-radius: 7px;
+}
+.cfd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.cfd-table th,
+.cfd-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #edf2f4;
+  text-align: left;
+  white-space: nowrap;
+}
+.cfd-table th {
+  background: #f8fafb;
+  color: #485e6a;
+  font-weight: 600;
+}
+.cfd-table td.num,
+.cfd-table th.num {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cfd-table td.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #536570;
+}
+
+.cfd-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.cfd-dot.coarse { background: #94a3b8; }
+.cfd-dot.medium { background: #0284c7; }
+.cfd-dot.fine { background: #007565; }
+
+.cfd-del {
+  border: 1px solid #e2e9ed;
+  border-radius: 4px;
+  background: #fff;
+  color: #64748b;
+  font-size: 10px;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+
+@media (max-width: 1240px) {
+  .cfd-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-browser-open="true"] .cfd-bottom-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 640px) {
+  .cfd-root {
+    padding: 10px;
+  }
+  .cfd-mini-kpis {
+    grid-template-columns: 1fr;
+  }
+}

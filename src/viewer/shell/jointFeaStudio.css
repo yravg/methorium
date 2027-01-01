@@ -1,0 +1,235 @@
+/* Wave 3F (W-S10 · FM-27, FM-28, FM-29) — Joint FEA Nodal Contour & Weld-Toe Path Studio */
+
+#lab-joint-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.jf-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4f7f8;
+  box-sizing: border-box;
+}
+
+.jf-card {
+  background: #fff;
+  border: 1px solid #d8e0e4;
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jf-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.jf-card-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #162730;
+}
+
+.jf-seg {
+  display: inline-flex;
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.jf-seg button {
+  border: 0;
+  background: #fff;
+  color: #354954;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.jf-seg button[aria-pressed="true"] {
+  background: #007565;
+  color: #fff;
+}
+
+.jf-ramp-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #485e6a;
+}
+.jf-ramp-bar .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.jf-ramp-grad {
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #0284c7 28%, #007565 55%, #f59e0b 80%, #dc2626 100%);
+  border: 1px solid #d8e0e4;
+}
+
+.jf-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.jf-sliders label {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #354954;
+}
+.jf-sliders input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  accent-color: #007565;
+}
+.jf-sliders code {
+  font: 600 11.5px/1.2 ui-monospace, monospace;
+  text-align: right;
+  color: #162730;
+}
+
+.jf-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.jf-mini-kpis > div {
+  background: #f8fafb;
+  border: 1px solid #e2e9ed;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.jf-mini-kpis span {
+  display: block;
+  font-size: 10.5px;
+  color: #536570;
+}
+.jf-mini-kpis strong {
+  display: block;
+  font: 600 13px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #162730;
+}
+
+.jf-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.jf-svg-wrap {
+  display: flex;
+  justify-content: center;
+}
+.jf-svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border: 1px solid #e2e9ed;
+  border-radius: 8px;
+}
+
+.jf-btn-sm {
+  border: 1px solid #ccd7dc;
+  border-radius: 6px;
+  background: #fff;
+  color: #162730;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.jf-pill {
+  font: 700 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.jf-pill.pass { background: #d1fadf; color: #05603a; }
+.jf-pill.warn { background: #fef3c7; color: #92400e; }
+.jf-pill.fail { background: #fee4e2; color: #b42318; }
+
+.jf-gate-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.jf-gate-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  background: #f8fafb;
+  border: 1px solid #e2e9ed;
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: #354954;
+}
+.jf-gate-list strong {
+  font: 600 11.5px/1.2 ui-monospace, monospace;
+  color: #162730;
+  white-space: nowrap;
+}
+.jf-gate-list strong.ok { color: #05603a; }
+.jf-gate-list strong.fail { color: #b42318; }
+
+.jf-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #536570;
+  line-height: 1.4;
+}
+
+@media (max-width: 1240px) {
+  .jf-bottom-grid,
+  .jf-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-browser-open="true"] .jf-bottom-grid,
+body[data-browser-open="true"] .jf-sliders {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 640px) {
+  .jf-root {
+    padding: 10px;
+  }
+  .jf-mini-kpis {
+    grid-template-columns: 1fr;
+  }
+  .jf-gate-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

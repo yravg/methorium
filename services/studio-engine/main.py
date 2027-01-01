@@ -25,6 +25,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from screening import evaluate_joint_hotspot, evaluate_mesh_convergence
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SAMPLES_DIR = REPO_ROOT / "samples"
 PUBLIC_GENERATED_DIR = REPO_ROOT / "public" / "generated"
@@ -670,6 +672,30 @@ def create_app():
             return evaluate_crane_chart(req.radius_m, req.hook_load_t, req.skew_factor)
         except StudioValidationError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    class CfdConvergenceRequest(BaseModel):
+        coarse_peak_kn: float = Field(default=377.0, gt=0.0)
+        medium_peak_kn: float = Field(default=402.9, gt=0.0)
+        fine_peak_kn: float = Field(default=412.0, gt=0.0)
+
+    @app.post("/cfd/convergence")
+    def cfd_convergence(req: CfdConvergenceRequest) -> dict[str, Any]:
+        return evaluate_mesh_convergence(req.coarse_peak_kn, req.medium_peak_kn, req.fine_peak_kn)
+
+    class JointHotspotRequest(BaseModel):
+        stress_04t_mpa: float = Field(default=162.8, ge=0.0)
+        stress_14t_mpa: float = Field(default=96.4, ge=0.0)
+        nominal_mpa: float = Field(default=58.4, gt=0.0)
+        min_jacobian: float = Field(default=0.41)
+        force_residual: float = Field(default=2.4e-4, ge=0.0)
+        moment_residual: float = Field(default=3.1e-4, ge=0.0)
+
+    @app.post("/joint/hotspot")
+    def joint_hotspot(req: JointHotspotRequest) -> dict[str, Any]:
+        return evaluate_joint_hotspot(
+            req.stress_04t_mpa, req.stress_14t_mpa, req.nominal_mpa,
+            req.min_jacobian, req.force_residual, req.moment_residual,
+        )
 
     @app.post("/compile")
     def compile_model(req: CompileRequest) -> dict[str, Any]:

@@ -12,6 +12,8 @@ import { mountWeightControlPanel, type WeightControlHandle } from "../shell/weig
 import { mountSeqAuthoringDrawer } from "../shell/seqAuthoringPanel";
 import { mountDraftingToolsPanel, type DraftingToolsHandle } from "../shell/draftingToolsPanel";
 import { mountCraneChartPanel, type CraneChartHandle } from "../shell/craneChartPanel";
+import { mountCfdComparePanel, type CfdCompareHandle } from "../shell/cfdComparePanel";
+import { mountJointFeaStudioPanel, type JointStudioHandle } from "../shell/jointFeaStudioPanel";
 import {
   parseReview,
   readDesign,
@@ -91,13 +93,15 @@ export function mountWorkspace(
   let design = initial,
     stage = initialStage,
     cadView: "3d" | "2d" | "weight" | "layers" = "3d",
-    showCraneChart = false,
+    simSubView: "screen" | "crane" | "cfd" | "joint" = "screen",
     dirty = false;
   let releaseStudio: (() => void) | undefined,
     releaseStepAutoload: (() => void) | undefined,
     weightPanel: WeightControlHandle | undefined,
     draftToolsPanel: DraftingToolsHandle | undefined,
     cranePanel: CraneChartHandle | undefined,
+    cfdPanel: CfdCompareHandle | undefined,
+    jointPanel: JointStudioHandle | undefined,
     shell: StudioShellHandle | undefined;
   const resultFor = () => {
     if (report)
@@ -115,13 +119,13 @@ export function mountWorkspace(
   lab.innerHTML = `<div class="lab-surface">
     <div class="lab-toolbar"><strong id="lab-view-name">Jacket assembly</strong>
     <div class="lab-modes" id="lab-modes"><button id="lab-3d">3D model</button><button id="lab-2d">2D draft</button><button id="lab-weight">Weight &amp; CoG</button><button id="lab-layers">OSNAP &amp; Layers</button></div>
-    <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-crane">Crane Chart</button><button id="lab-solved">FEA &amp; CFD</button></div>
+    <div class="lab-modes" id="lab-analysis" hidden><button id="lab-screen">Screening</button><button id="lab-crane">Crane Chart</button><button id="lab-cfd">CFD Compare</button><button id="lab-joint">Joint Studio</button><button id="lab-solved">FEA &amp; CFD</button></div>
     <div class="study-picks" id="study-picks" hidden role="group" aria-label="Detailed cases">
     <button data-study="impact">Wave slam</button><button data-study="offshore">Mudmat entry</button><button data-study="joint">Joint FEA</button></div>
     <div class="lab-exports"><button id="lab-undo" title="Undo design edit" aria-label="Undo design edit">↶</button><button id="lab-redo" title="Redo design edit" aria-label="Redo design edit">↷</button>
     <button id="lab-files" aria-haspopup="true" aria-expanded="false">Files ▾</button>
     <div id="lab-menu" hidden><button id="lab-open">Open recipe or review…</button><button id="study-open">Open physics run…</button><button id="lab-inspect">Inspect STEP or GLB…</button><button id="lab-author-seq">Author .seq.json…</button><button id="lab-save">Save review (no sketch)</button><button id="lab-recipe">CAD recipe</button><button id="lab-dxf">Arrangement DXF</button><button id="lab-bom">Material take-off CSV</button><button id="lab-seq">Linked Procedure</button><button id="lab-cad-json">CAD manifest</button><button id="lab-sim-json">Simulation manifest</button></div></div></div>
-    <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="lab-weight-view" hidden></div><div id="lab-draft-tools" hidden></div><div id="lab-crane-view" hidden></div><div id="study-canvas" hidden></div></div>
+    <div class="lab-stage"><div id="lab-model"></div><div id="lab-draft" hidden></div><div id="lab-weight-view" hidden></div><div id="lab-draft-tools" hidden></div><div id="lab-crane-view" hidden></div><div id="lab-cfd-view" hidden></div><div id="lab-joint-view" hidden></div><div id="study-canvas" hidden></div></div>
     <div id="lab-metrics"></div></div>
     <div class="lab-panel"><div class="lab-scroll">
     <div id="lab-result"></div><form id="lab-edit"><div class="lab-row"><h2 id="lab-heading"></h2><button type="button" id="lab-reset">Reset</button></div><div id="lab-fields"></div></form>
@@ -140,6 +144,8 @@ export function mountWorkspace(
   function setView(mode: "3d" | "2d" | "weight" | "layers") {
     el("study-canvas").hidden = true;
     el("lab-crane-view").hidden = true;
+    el("lab-cfd-view").hidden = true;
+    el("lab-joint-view").hidden = true;
     cadView = mode;
     selected("lab-3d", mode === "3d");
     selected("lab-2d", mode === "2d");
@@ -336,15 +342,13 @@ export function mountWorkspace(
       b.setAttribute("aria-pressed", String(active === b.dataset.study));
     el("lab-edit").hidden = stage === "sim" && (useExternal || !!active);
     el<HTMLButtonElement>("lab-solved").disabled = !resultFor();
-    selected("lab-screen", !useExternal && !active && !showCraneChart);
-    selected("lab-crane", stage === "sim" && showCraneChart && !useExternal && !active);
+    selected("lab-screen", !useExternal && !active && simSubView === "screen");
+    selected("lab-crane", stage === "sim" && simSubView === "crane" && !useExternal && !active);
+    selected("lab-cfd", stage === "sim" && simSubView === "cfd" && !useExternal && !active);
+    selected("lab-joint", stage === "sim" && simSubView === "joint" && !useExternal && !active);
     selected("lab-solved", useExternal && !active);
     if (active) {
-      el("lab-draft").hidden = true;
-      el("lab-weight-view").hidden = true;
-      el("lab-draft-tools").hidden = true;
-      el("lab-crane-view").hidden = true;
-      el("lab-model").hidden = true;
+      for (const id of ["lab-draft", "lab-weight-view", "lab-draft-tools", "lab-crane-view", "lab-cfd-view", "lab-joint-view", "lab-model"]) el(id).hidden = true;
       el("study-canvas").hidden = false;
       primary();
       clearModel = mountStudy({
@@ -371,21 +375,18 @@ export function mountWorkspace(
     inputs();
     summary();
     primary();
-    if (stage === "sim" && showCraneChart && !useExternal) {
-      el("lab-model").hidden = true;
-      el("lab-draft").hidden = true;
-      el("lab-weight-view").hidden = true;
-      el("lab-draft-tools").hidden = true;
-      el("study-canvas").hidden = true;
-      el("lab-crane-view").hidden = false;
-      if (!cranePanel) {
-        cranePanel = mountCraneChartPanel(el("lab-crane-view"), {
-          cad: design.cad,
-          sim: design.sim,
-          onJumpStep: (stepId) => go("procedure", stepId),
-        });
-      } else {
-        cranePanel.update(design.cad, design.sim);
+    if (stage === "sim" && simSubView !== "screen" && !useExternal) {
+      for (const id of ["lab-model", "lab-draft", "lab-weight-view", "lab-draft-tools", "lab-crane-view", "lab-cfd-view", "lab-joint-view", "study-canvas"]) el(id).hidden = true;
+      if (simSubView === "crane") {
+        el("lab-crane-view").hidden = false;
+        if (!cranePanel) cranePanel = mountCraneChartPanel(el("lab-crane-view"), { cad: design.cad, sim: design.sim, onJumpStep: (stepId) => go("procedure", stepId) });
+        else cranePanel.update(design.cad, design.sim);
+      } else if (simSubView === "cfd") {
+        el("lab-cfd-view").hidden = false;
+        if (!cfdPanel) cfdPanel = mountCfdComparePanel(el("lab-cfd-view"), { onExportCsv: (name, csv) => save(name, csv) });
+      } else if (simSubView === "joint") {
+        el("lab-joint-view").hidden = false;
+        if (!jointPanel) jointPanel = mountJointFeaStudioPanel(el("lab-joint-view"), { onExportCsv: (name, csv) => save(name, csv) });
       }
     } else {
       setView(stage === "cad" ? cadView : "3d");
@@ -491,28 +492,25 @@ export function mountWorkspace(
       change(next, false);
     }
   };
-  el("lab-screen").onclick = () => {
-    if (useExternal || study || showCraneChart) {
-      study = undefined;
-      useExternal = false;
-      showCraneChart = false;
-      paint();
-      address();
-    }
-  };
-  el("lab-crane").onclick = () => {
+  const openSimSubView = (view: "screen" | "crane" | "cfd" | "joint") => {
     if (!commit()) return;
     study = undefined;
     useExternal = false;
-    showCraneChart = true;
+    simSubView = view;
     paint();
     address();
   };
+  el("lab-screen").onclick = () => {
+    if (useExternal || study || simSubView !== "screen") openSimSubView("screen");
+  };
+  el("lab-crane").onclick = () => openSimSubView("crane");
+  el("lab-cfd").onclick = () => openSimSubView("cfd");
+  el("lab-joint").onclick = () => openSimSubView("joint");
   el("lab-solved").onclick = () => {
     if (!commit()) return;
     if (!resultFor()) return error("No matching run for this input. Use Files to open a new solver review.");
     study = undefined;
-    showCraneChart = false;
+    simSubView = "screen";
     useExternal = true;
     paint();
     address();
@@ -646,7 +644,21 @@ export function mountWorkspace(
     openCraneChart: () => {
       study = undefined;
       useExternal = false;
-      showCraneChart = true;
+      simSubView = "crane";
+      if (stage === "sim") paint();
+      else go("sim");
+    },
+    openCfdCompare: () => {
+      study = undefined;
+      useExternal = false;
+      simSubView = "cfd";
+      if (stage === "sim") paint();
+      else go("sim");
+    },
+    openJointStudio: () => {
+      study = undefined;
+      useExternal = false;
+      simSubView = "joint";
       if (stage === "sim") paint();
       else go("sim");
     },
