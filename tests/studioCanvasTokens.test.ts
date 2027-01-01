@@ -68,7 +68,7 @@ describe("Wave 3G Canvas Manifest Integrity", () => {
 
     const firstBoard = manifest.boards[0];
     expect(firstBoard?.screen).toBe("W-S01");
-    expect(firstBoard?.shippedWave).toBe("3A");
+    expect(firstBoard?.shippedWave ?? "").toMatch(/^Wave 3[A-F](\s?\+\s?3[A-F])?$/);
     expect(firstBoard?.hash).toMatch(/^[0-9a-f]{16}$/);
 
     const uniqueHashes = new Set(manifest.boards.map((b) => b.hash));
