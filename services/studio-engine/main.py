@@ -145,6 +145,43 @@ def validate_project_payload(
     }
 
 
+def validate_seq_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Validate a .seq.json procedure payload on the sidecar (W-S03 support)."""
+    issues: list[dict[str, str]] = []
+    if payload.get("fictional") is not True:
+        issues.append({"path": "fictional", "message": "Repository procedures must set fictional: true."})
+    steps = payload.get("steps")
+    if not isinstance(steps, list) or len(steps) == 0:
+        issues.append({"path": "steps", "message": "Procedure must contain at least one step."})
+        return {"ok": False, "step_count": 0, "total_duration_min": 0.0, "issues": issues}
+
+    seen_ids: set[str] = set()
+    total_duration = 0.0
+    for idx, step in enumerate(steps):
+        if not isinstance(step, dict):
+            issues.append({"path": f"steps.{idx}", "message": "Step must be a JSON object."})
+            continue
+        sid = str(step.get("id") or "").strip()
+        if not sid:
+            issues.append({"path": f"steps.{idx}.id", "message": "Step id is required."})
+        elif sid in seen_ids:
+            issues.append({"path": f"steps.{idx}.id", "message": f"Duplicate step id '{sid}'."})
+        else:
+            seen_ids.add(sid)
+        dur = step.get("duration", step.get("durationMin"))
+        if not isinstance(dur, (int, float)) or dur <= 0:
+            issues.append({"path": f"steps.{idx}.duration", "message": "Step duration must be > 0 minutes."})
+        else:
+            total_duration += float(dur)
+
+    return {
+        "ok": len(issues) == 0,
+        "step_count": len(steps),
+        "total_duration_min": round(total_duration, 2),
+        "issues": issues,
+    }
+
+
 def list_projects(
     samples_root: Path = SAMPLES_DIR,
     samples_generated_dir: Path = SAMPLES_GENERATED_DIR,
@@ -576,6 +613,10 @@ def create_app():
     @app.post("/projects/validate")
     def project_validate(req: ValidateRequest) -> dict[str, Any]:
         return validate_project_payload(req.model_name, req.step_name, req.script)
+
+    @app.post("/seq/validate")
+    def seq_validate(payload: dict[str, Any]) -> dict[str, Any]:
+        return validate_seq_payload(payload)
 
     @app.post("/compile")
     def compile_model(req: CompileRequest) -> dict[str, Any]:

@@ -209,6 +209,35 @@ class StudioEngineTests(unittest.TestCase):
             self.assertEqual(out["solver_step_rel"], "services/solvers/input/jacket-b.step")
             self.assertEqual(out["seq_rel"], "samples/generated/jacket-b.seq.json")
 
+    def test_validate_seq_payload_accepts_valid_and_flags_errors(self) -> None:
+        valid = engine.validate_seq_payload(
+            {
+                "fictional": True,
+                "steps": [
+                    {"id": "s1", "title": "Lift off", "duration": 15},
+                    {"id": "s2", "title": "Set down", "duration": 20},
+                ],
+            }
+        )
+        self.assertTrue(valid["ok"])
+        self.assertEqual(valid["step_count"], 2)
+        self.assertEqual(valid["total_duration_min"], 35.0)
+
+        invalid = engine.validate_seq_payload(
+            {
+                "fictional": False,
+                "steps": [
+                    {"id": "s1", "duration": 10},
+                    {"id": "s1", "duration": -5},
+                ],
+            }
+        )
+        self.assertFalse(invalid["ok"])
+        paths = [i["path"] for i in invalid["issues"]]
+        self.assertIn("fictional", paths)
+        self.assertIn("steps.1.id", paths)
+        self.assertIn("steps.1.duration", paths)
+
 
 if __name__ == "__main__":
     unittest.main()

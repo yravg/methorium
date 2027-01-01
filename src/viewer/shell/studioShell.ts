@@ -23,6 +23,8 @@ export interface StudioShellApi {
   readonly getStage: () => "studio" | "cad" | "sim" | "procedure";
   readonly goStage: (stage: "studio" | "cad" | "sim" | "procedure") => void;
   readonly openCadStep: (stepName: string) => void;
+  readonly openWeightControl?: () => void;
+  readonly openSeqAuthoring?: () => void;
 }
 
 export interface StudioShellHandle {
@@ -154,6 +156,8 @@ export function mountStudioShell(api: StudioShellApi): StudioShellHandle {
       { id: "go-cad", label: "Open CAD & Drafting", category: "Stage", shortcut: "1", run: () => api.goStage("cad") },
       { id: "go-sim", label: "Open Simulation & Screening", category: "Stage", shortcut: "2", run: () => api.goStage("sim") },
       { id: "go-proc", label: "Open Procedure Playback", category: "Stage", shortcut: "3", run: () => api.goStage("procedure") },
+      { id: "open-weight-cog", label: "Open Weight Control, MTO & CoG Envelope (W-S05)", category: "CAD", keywords: "mto weight cog takeoff", run: () => api.openWeightControl?.() },
+      { id: "open-seq-author", label: "Open .seq.json Procedure Authoring Editor (W-S03)", category: "Authoring", keywords: "seq json procedure editor steps", run: () => api.openSeqAuthoring?.() },
       {
         id: "toggle-browser",
         label: browserOpen ? "Collapse Project Browser" : "Open Project Browser",
