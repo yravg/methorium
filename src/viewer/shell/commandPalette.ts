@@ -5,7 +5,7 @@
 export interface PaletteCommand {
   readonly id: string;
   readonly label: string;
-  readonly category: "Stage" | "Project" | "View" | "Tools";
+  readonly category: "Stage" | "Project" | "View" | "Tools" | "CAD" | "Authoring";
   readonly shortcut?: string;
   readonly keywords?: string;
   readonly run: () => void;

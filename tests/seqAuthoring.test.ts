@@ -24,7 +24,7 @@ describe("W-S03 Local .seq.json Procedure Authoring Editor", () => {
     expect(check.stepCount).toBe(baseline.steps.length);
     const diff = diffProcedureSteps(baseline, edited);
     expect(diff.changed).toBe(true);
-    expect(diff.durationDeltaMin).toBe(45 - baseline.steps[2].duration);
+    expect(diff.durationDeltaMin).toBe(45 - (baseline.steps[2]?.duration ?? 0));
     expect(diff.modifiedCount).toBe(1);
   });
 
@@ -39,7 +39,7 @@ describe("W-S03 Local .seq.json Procedure Authoring Editor", () => {
 
     const syntaxErr = validateSeqDraft("{ broken json");
     expect(syntaxErr.ok).toBe(false);
-    expect(syntaxErr.issues[0].path).toBe("json");
+    expect(syntaxErr.issues[0]?.path).toBe("json");
   });
 
   it("inserts valid offshore lift templates with collision-free IDs (FM-08)", () => {
@@ -48,8 +48,8 @@ describe("W-S03 Local .seq.json Procedure Authoring Editor", () => {
 
     const withSplash = insertStepTemplate(baseline, "splash-zone", 5);
     expect(withSplash.steps.length).toBe(baseline.steps.length + 1);
-    expect(withSplash.steps[6].id).toBe("s11");
-    expect(withSplash.steps[6].action).toBe("lower");
+    expect(withSplash.steps[6]?.id).toBe("s11");
+    expect(withSplash.steps[6]?.action).toBe("lower");
 
     const check = validateSeqDraft(withSplash);
     expect(check.ok).toBe(true);
@@ -57,7 +57,7 @@ describe("W-S03 Local .seq.json Procedure Authoring Editor", () => {
 
   it("reorders and removes steps safely while enforcing minimum 1 step", () => {
     const moved = moveStep(baseline, 1, -1);
-    expect(moved.steps[0].id).toBe(baseline.steps[1].id);
+    expect(moved.steps[0]?.id).toBe(baseline.steps[1]?.id);
 
     const shorter = removeStep(baseline, baseline.steps.length - 1);
     expect(shorter.steps.length).toBe(baseline.steps.length - 1);

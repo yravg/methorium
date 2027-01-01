@@ -141,7 +141,11 @@ export function moveStep(procedure: Procedure, index: number, delta: -1 | 1): Pr
     return procedure;
   }
   const steps = [...procedure.steps];
-  const [item] = steps.splice(index, 1);
+  const item = steps[index];
+  steps.splice(index, 1);
+  if (item === undefined) {
+    return { ...procedure, steps: [...procedure.steps] };
+  }
   steps.splice(target, 0, item);
   return { ...procedure, steps };
 }

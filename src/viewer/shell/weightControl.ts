@@ -195,7 +195,7 @@ export function computeCogEnvelope(
   const rawWeights = corners.map((c) => Math.max(0, 0.25 * (1 + (c.sx * dx) / halfX) * (1 + (c.sz * dz) / halfZ)));
   const totalW = rawWeights.reduce((a, b) => a + b, 0) || 1;
   const padeyes: PadeyeLoad[] = corners.map((c, idx) => {
-    const share = rawWeights[idx] / totalW;
+    const share = (rawWeights[idx] ?? 0) / totalW;
     return {
       id: c.id,
       x: c.sx * halfX,

@@ -31,10 +31,10 @@ describe("W-S05 Interactive Weight Control, MTO & CoG Envelope", () => {
     const rows = buildMtoRows(cad);
     const mudmats = filterMtoRows(rows, "", "mudmat");
     expect(mudmats.length).toBe(1);
-    expect(mudmats[0].quantity).toBe(4);
+    expect(mudmats[0]?.quantity).toBe(4);
 
     const byMassDesc = sortMtoRows(rows, "massT", "desc");
-    expect(byMassDesc[0].massT).toBeGreaterThanOrEqual(byMassDesc[1].massT);
+    expect(byMassDesc[0]?.massT ?? 0).toBeGreaterThanOrEqual(byMassDesc[1]?.massT ?? 0);
   });
 
   it("recalculates hook load and SWL utilization when 5% growth contingency toggles", () => {
@@ -61,7 +61,7 @@ describe("W-S05 Interactive Weight Control, MTO & CoG Envelope", () => {
     const totalSplit = shifted.padeyes.reduce((s, p) => s + p.loadT, 0);
     expect(totalSplit).toBeCloseTo(1200, 4);
     // +X padeyes (P2, P3) carry more than -X padeyes (P1, P4)
-    expect(shifted.padeyes[1].loadT).toBeGreaterThan(shifted.padeyes[0].loadT);
+    expect(shifted.padeyes[1]?.loadT ?? 0).toBeGreaterThan(shifted.padeyes[0]?.loadT ?? 0);
   });
 
   it("renders pure CoG SVG and Weight Control panel HTML", () => {
@@ -75,7 +75,7 @@ describe("W-S05 Interactive Weight Control, MTO & CoG Envelope", () => {
 
     const html = renderWeightControlHtml({
       rows,
-      selectedId: rows[0].id,
+      selectedId: rows[0]?.id ?? "",
       summary,
       envelope,
       options: DEFAULT_WEIGHT_OPTIONS,
