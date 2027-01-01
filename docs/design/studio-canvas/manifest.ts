@@ -1,12 +1,12 @@
 /**
- * Methorium Wave 3 — Canvas Manifest Contract (`canvas-states.json`)
+ * Methorium Wave 3G — Canvas Manifest Contract (`canvas-states.json`)
  *
  * Conforms strictly to the `/canvas-to-app` manifest schema:
  *   board, screen, features, markers, tickets, states, controls, later, hash
  */
 
 import { createHash } from "node:crypto";
-import type { BoardSpec } from "./boards.js";
+import type { BoardSpec } from "./boardTypes.js";
 
 export type MarkerKind = "NEW" | "PARTIAL";
 export type WaveId = "W3A" | "W3B" | "W3C" | "W3D" | "W3E";
@@ -45,6 +45,7 @@ export interface CanvasBoardManifestEntry {
   readonly screen: string;
   readonly title: string;
   readonly wave: WaveId;
+  readonly shippedWave?: string;
   readonly targetFile: string;
   readonly maxLoc: number;
   readonly features: readonly string[];
@@ -60,8 +61,11 @@ export interface CanvasStatesManifest {
   readonly schemaVersion: "1.0.0";
   readonly app: "methorium";
   readonly wave: "wave-3-studio-ui";
+  readonly canvasRevision: "wave-3g-blueprint-cad";
+  readonly defaultTheme: "dark";
   readonly generatedFrom: "docs/design/studio-canvas/build.ts";
   readonly totalBoards: number;
+  readonly shippedBoards: number;
   readonly totalFeatures: number;
   readonly totalStates: number;
   readonly boards: readonly CanvasBoardManifestEntry[];
@@ -69,13 +73,20 @@ export interface CanvasStatesManifest {
 
 export function hashBoard(board: BoardSpec): string {
   const payload = JSON.stringify({
+    revision: "w3g-blueprint-cad",
     screen: board.screen,
     title: board.title,
     wave: board.wave,
+    shippedWave: board.shippedWave ?? null,
     targetFile: board.targetFile,
     markers: board.markers,
     tickets: board.tickets,
-    states: board.states.map((s) => ({ state: s.state, entry: s.entry, data: s.data })),
+    states: board.states.map((s) => ({
+      state: s.state,
+      entry: s.entry,
+      data: s.data,
+      previewHtml: s.previewHtml,
+    })),
     controls: board.controls,
     later: board.later,
   });
@@ -88,6 +99,7 @@ export function buildManifest(boards: readonly BoardSpec[]): CanvasStatesManifes
     screen: b.screen,
     title: b.title,
     wave: b.wave,
+    ...(b.shippedWave ? { shippedWave: b.shippedWave } : {}),
     targetFile: b.targetFile,
     maxLoc: b.maxLoc,
     features: b.tickets.map((t) => t.id),
@@ -105,13 +117,17 @@ export function buildManifest(boards: readonly BoardSpec[]): CanvasStatesManifes
 
   const featureIds = new Set(entries.flatMap((e) => e.features));
   const totalStates = entries.reduce((acc, e) => acc + e.states.length, 0);
+  const shippedBoards = entries.filter((e) => Boolean(e.shippedWave)).length;
 
   return {
     schemaVersion: "1.0.0",
     app: "methorium",
     wave: "wave-3-studio-ui",
+    canvasRevision: "wave-3g-blueprint-cad",
+    defaultTheme: "dark",
     generatedFrom: "docs/design/studio-canvas/build.ts",
     totalBoards: entries.length,
+    shippedBoards,
     totalFeatures: featureIds.size,
     totalStates,
     boards: entries,
@@ -122,6 +138,7 @@ export function validateManifest(manifest: CanvasStatesManifest): string[] {
   const errors: string[] = [];
   const seenScreens = new Set<string>();
   const seenFeatures = new Set<string>();
+  const seenHashes = new Set<string>();
 
   if (manifest.boards.length !== 18) {
     errors.push(`Expected 18 boards (W-S01..W-S18), found ${manifest.boards.length}.`);
@@ -135,6 +152,14 @@ export function validateManifest(manifest: CanvasStatesManifest): string[] {
       errors.push(`Duplicate screen ID: ${b.screen}`);
     }
     seenScreens.add(b.screen);
+
+    if (!/^[0-9a-f]{16}$/.test(b.hash)) {
+      errors.push(`${b.screen}: invalid SHA-256 hash ${b.hash}`);
+    }
+    if (seenHashes.has(b.hash)) {
+      errors.push(`${b.screen}: duplicate hash ${b.hash}`);
+    }
+    seenHashes.add(b.hash);
 
     if (b.maxLoc > 800) {
       errors.push(`${b.screen} maxLoc (${b.maxLoc}) exceeds 800 LOC budget.`);

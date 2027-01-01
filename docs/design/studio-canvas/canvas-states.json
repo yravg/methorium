@@ -2,16 +2,20 @@
   "schemaVersion": "1.0.0",
   "app": "methorium",
   "wave": "wave-3-studio-ui",
+  "canvasRevision": "wave-3g-blueprint-cad",
+  "defaultTheme": "dark",
   "generatedFrom": "docs/design/studio-canvas/build.ts",
   "totalBoards": 18,
+  "shippedBoards": 10,
   "totalFeatures": 50,
-  "totalStates": 21,
+  "totalStates": 20,
   "boards": [
     {
       "board": "W-S01-studio-shell-browser.dc.html",
       "screen": "W-S01",
       "title": "Three-Frame Studio Shell & Project Browser",
       "wave": "W3A",
+      "shippedWave": "Wave 3A",
       "targetFile": "src/viewer/shell/studioShell.ts",
       "maxLoc": 480,
       "features": [
@@ -21,90 +25,90 @@
       ],
       "markers": [
         {
-          "kind": "PARTIAL",
+          "kind": "NEW",
           "feature": "FM-01",
-          "badge": "PARTIAL · FM-01 · 3-FRAME SHELL",
-          "gap": "Has 2 frames (stage + right inspector); missing collapsible left Project/Asset Browser."
+          "badge": "NEW · FM-01 · PROJECT BROWSER"
         },
         {
           "kind": "NEW",
           "feature": "FM-02",
-          "badge": "NEW · FM-02 · PROJECT BROWSER"
+          "badge": "NEW · FM-02 · PROVENANCE BADGE"
         },
         {
           "kind": "NEW",
           "feature": "FM-03",
-          "badge": "NEW · FM-03 · COMMAND PALETTE"
+          "badge": "NEW · FM-03 · ⌘K COMMAND PALETTE"
         }
       ],
       "tickets": [
         {
           "id": "FM-01",
           "source": "AUD-01",
-          "status": "partial",
-          "summary": "Three-frame resizable Browser / Sidebar / Studio shell",
-          "location": "src/viewer/shell/studioShell.ts",
-          "does": "Renders collapsible left Browser, central Studio viewport, and right Inspector with persisted split widths",
-          "blockedBy": "None",
-          "accept": "Toggle left browser rail; viewport resizes cleanly at 1600, 1024, and 890 px without WebGL distortion"
+          "status": "new",
+          "summary": "Collapsible left Project & Asset Browser drawer",
+          "location": "src/viewer/shell/projectBrowser.ts",
+          "does": "Lists bundled fictional samples and sidecar-generated STEP/GLB/SEQ assets",
+          "blockedBy": "none",
+          "accept": "Click project row to open STEP in CAD or SEQ in Procedure; collapses cleanly on mobile"
         },
         {
           "id": "FM-02",
           "source": "AUD-01",
           "status": "new",
-          "summary": "Local project folder & fictional-sample badge switcher",
+          "summary": "Fictional vs. Generated provenance pill on every project card",
           "location": "src/viewer/shell/projectBrowser.ts",
-          "does": "Lists bundled fictional samples and local untracked folders with explicit FICTIONAL / LOCAL UNTRACKED pills",
+          "does": "Tags bundled samples as FICTIONAL SAMPLE and sidecar exports as GENERATED · FICTIONAL",
           "blockedBy": "FM-01",
-          "accept": "Switch between jacket-lift and generated models; badge reflects fictional:true state"
+          "accept": "Provenance badge updates live when switching active project"
         },
         {
           "id": "FM-03",
           "source": "AUD-01",
           "status": "new",
-          "summary": "Keyboard command palette (Cmd/Ctrl+K) and unit-system toggle",
+          "summary": "⌘K / Ctrl+K keyboard Command Palette",
           "location": "src/viewer/shell/commandPalette.ts",
-          "does": "Opens quick-jump palette for boards, steps, CAD commands, and SI / Metric-ton unit display",
+          "does": "Multi-token fuzzy search across stages, W-S03..W-S10 tools, units, and projects",
           "blockedBy": "FM-01",
-          "accept": "Press Cmd+K, type 's3', press Enter; viewer seeks directly to Step s3"
+          "accept": "Press ⌘K, type 'crane', press Enter; navigates directly to Crane Chart"
         }
       ],
       "states": [
         {
-          "state": "default-3frame",
-          "entry": "App start > North Basin B-04 sample",
-          "data": "samples/jacket-lift.seq.json + samples/jacket-lift.cad.json"
+          "state": "shell-default",
+          "entry": "App load · Projects drawer open",
+          "data": "samples/jacket-lift.seq.json + :8010/projects"
         },
         {
-          "state": "palette-open",
-          "entry": "App start > Press Cmd/Ctrl+K",
-          "data": "In-memory command registry"
+          "state": "command-palette",
+          "entry": "Header ⌘K button or Cmd+K",
+          "data": "Live stage, tool & project index"
         }
       ],
       "controls": [
         {
-          "does": "Toggles left Project Browser rail width between 236 px and collapsed 0 px",
-          "feature": "FM-01"
+          "feature": "FM-01",
+          "does": "Toggles collapsible left Project Browser drawer"
         },
         {
-          "does": "Loads selected project bundle and updates FICTIONAL / LOCAL UNTRACKED badge",
-          "feature": "FM-02"
+          "feature": "FM-02",
+          "does": "Displays FICTIONAL SAMPLE / GENERATED provenance pill"
         },
         {
-          "does": "Opens keyboard command palette and switches SI / Metric-ton units",
-          "feature": "FM-03"
+          "feature": "FM-03",
+          "does": "Opens ⌘K fuzzy Command Palette"
         }
       ],
       "later": [
-        "Cloud/SharePoint read-only sync indicator (local-first remains default)"
+        "Cloud Drive folder sync"
       ],
-      "hash": "6abb3ae8fcbafc29"
+      "hash": "8879d885f9dfeee4"
     },
     {
-      "board": "W-S02-stage-ribbon-layouts.dc.html",
+      "board": "W-S02-stage-ribbon-layout.dc.html",
       "screen": "W-S02",
       "title": "Workspace Header, Stage Ribbon & Layout Presets",
       "wave": "W3A",
+      "shippedWave": "Wave 3A",
       "targetFile": "src/viewer/shell/stageRibbon.ts",
       "maxLoc": 360,
       "features": [
@@ -115,13 +119,13 @@
         {
           "kind": "PARTIAL",
           "feature": "FM-04",
-          "badge": "PARTIAL · FM-04 · STAGE RIBBON",
-          "gap": "Currently 3 stages only; missing 0 Studio, 4 Schedule/4D, 5 MEDR, 6 Swarm tabs."
+          "badge": "PARTIAL · FM-04 · 4-STAGE RIBBON",
+          "gap": "Extended from 3 to 4 stages with Projects, Units, and Dirty state."
         },
         {
           "kind": "NEW",
           "feature": "FM-05",
-          "badge": "NEW · FM-05 · VIEWPORT PRESETS"
+          "badge": "NEW · FM-05 · UNITS & LAYOUT PRESETS"
         }
       ],
       "tickets": [
@@ -129,51 +133,52 @@
           "id": "FM-04",
           "source": "AUD-01",
           "status": "partial",
-          "summary": "Unified engineering stage ribbon including ?mode=studio",
-          "location": "index.html + src/viewer/shell/stageRibbon.ts",
-          "does": "Switches cleanly between 0 3D Studio, 1 CAD, 2 Simulation, 3 Procedure, 4 Gantt/4D, 5 MEDR, and 6 Swarm",
-          "blockedBy": "FM-01",
-          "accept": "Click each stage pill; URL ?mode= updates via history.replaceState without losing undo stack"
+          "summary": "Four-stage engineering ribbon with live Saved/Unsaved pill",
+          "location": "src/viewer/shell/stageRibbon.ts",
+          "does": "Routes cleanly between 3D Studio, CAD, Simulation, and Procedure with dirty-state guard",
+          "blockedBy": "none",
+          "accept": "Editing any CAD input flips pill from Saved to Unsaved until applied"
         },
         {
           "id": "FM-05",
-          "source": "AUD-05",
+          "source": "AUD-01",
           "status": "new",
-          "summary": "Viewport split presets (Single / 2-Up / Quad) and Save/Dirty pill",
+          "summary": "SI (m/kg) vs. Metric (mm/t) unit switch and Single/2-Up preset",
           "location": "src/viewer/shell/stageRibbon.ts",
-          "does": "Switches Studio stage between single canvas, 3D+2D split, and 4-pane engineering view with live dirty/undo badge",
+          "does": "Updates body[data-units] and body[data-layout-preset] across workspace surfaces",
           "blockedBy": "FM-04",
-          "accept": "Select 2-Up preset; 3D model and 2D A3 elevation synchronize active step and selection"
+          "accept": "Click SI · m/kg; toggles to Metric · mm/t with zero layout shift"
         }
       ],
       "states": [
         {
-          "state": "ribbon-full",
-          "entry": "Top header > Stage navigation",
-          "data": "URLSearchParams ?mode="
+          "state": "ribbon-saved",
+          "entry": "Global #workspace-head",
+          "data": "body[data-units='si']"
         }
       ],
       "controls": [
         {
-          "does": "Switches active engineering stage and syncs ?mode= query parameter",
-          "feature": "FM-04"
+          "feature": "FM-04",
+          "does": "Switches active stage across 0 Studio / 1 CAD / 2 Sim / 3 Procedure"
         },
         {
-          "does": "Applies Single, 2-Up, or Quad viewport layout preset",
-          "feature": "FM-05"
+          "feature": "FM-05",
+          "does": "Toggles SI/Metric display units and Single/2-Up layout preset"
         }
       ],
       "later": [
-        "Custom user-saved dockable workspace presets"
+        "Custom keyboard shortcut editor"
       ],
-      "hash": "4d3df80613dbde21"
+      "hash": "a0d11998788c0333"
     },
     {
-      "board": "W-S03-seq-json-authoring.dc.html",
+      "board": "W-S03-seq-procedure-authoring.dc.html",
       "screen": "W-S03",
       "title": "Local .seq.json Procedure Authoring Editor",
       "wave": "W3B",
-      "targetFile": "src/viewer/authoring/seqEditor.ts",
+      "shippedWave": "Wave 3D",
+      "targetFile": "src/viewer/shell/seqAuthoringPanel.ts",
       "maxLoc": 640,
       "features": [
         "FM-06",
@@ -189,12 +194,12 @@
         {
           "kind": "NEW",
           "feature": "FM-07",
-          "badge": "NEW · FM-07 · LIVE ZOD DIFF"
+          "badge": "NEW · FM-07 · LIVE ZOD DIAGNOSTICS"
         },
         {
           "kind": "NEW",
           "feature": "FM-08",
-          "badge": "NEW · FM-08 · ACTION TEMPLATES"
+          "badge": "NEW · FM-08 · 5 ACTION TEMPLATES"
         }
       ],
       "tickets": [
@@ -202,64 +207,65 @@
           "id": "FM-06",
           "source": "AUD-02",
           "status": "new",
-          "summary": "Structured Procedure Step table with inline duration, slew, and hoist editing",
-          "location": "src/viewer/authoring/seqEditor.ts",
-          "does": "Edits .seq.json steps in a spreadsheet-like table and recompiles Timeline live via src/core/compile.ts",
+          "summary": "Structured step table with inline edits and row reorder",
+          "location": "src/viewer/shell/seqAuthoring.ts",
+          "does": "Edits step title, duration, action parameter, and step order with delta pill",
           "blockedBy": "FM-04",
-          "accept": "Edit Step s3 duration from 35 to 45 min; total procedure duration and 3D timeline update immediately"
+          "accept": "Reorder s3 and edit duration; delta pill updates immediately"
         },
         {
           "id": "FM-07",
           "source": "AUD-02",
           "status": "new",
-          "summary": "Split raw JSON drawer with live Zod schema diagnostics",
-          "location": "src/viewer/authoring/seqJsonPane.ts",
-          "does": "Shows raw .seq.json beside the table with inline line/path validation errors from parseProcedure()",
+          "summary": "Split raw .seq.json editor with live src/core Zod validation",
+          "location": "src/viewer/shell/seqAuthoring.ts",
+          "does": "Runs parseProcedure() + compile() live and prints exact field path diagnostics",
           "blockedBy": "FM-06",
-          "accept": "Enter invalid negative hoist speed; red inline diagnostic cites exact Zod path without crashing viewer"
+          "accept": "Invalid duration triggers inline error banner without crashing"
         },
         {
           "id": "FM-08",
           "source": "AUD-02",
           "status": "new",
-          "summary": "One-click offshore step templates (lift-off, splash-zone, seabed set-down)",
-          "location": "src/viewer/authoring/seqTemplates.ts",
-          "does": "Inserts pre-validated offshore lift actions with default pace, hold, and caption templates",
+          "summary": "5 pre-validated offshore lift action templates",
+          "location": "src/viewer/shell/seqAuthoring.ts",
+          "does": "Inserts Lift-off, Slew overboard, Splash lowering, Seabed set-down, or Barge sail",
           "blockedBy": "FM-06",
-          "accept": "Click '+ Splash-zone lowering'; new step appears with speedLimit check and valid pacing"
+          "accept": "Click '+ Splash-zone lowering'; appends valid step and updates total minutes"
         }
       ],
       "states": [
         {
-          "state": "split-table-json",
-          "entry": "Procedure / Authoring > Open Step Editor",
+          "state": "seq-split-dialog",
+          "entry": "Files ▾ → Author .seq.json… or ⌘K",
           "data": "samples/jacket-lift.seq.json"
         }
       ],
       "controls": [
         {
-          "does": "Reorders or edits a procedure step and triggers pure compile()",
-          "feature": "FM-06"
+          "feature": "FM-06",
+          "does": "Edits, reorders, or deletes procedure steps inline"
         },
         {
-          "does": "Applies raw JSON edits after parseProcedure() validation",
-          "feature": "FM-07"
+          "feature": "FM-07",
+          "does": "Validates raw JSON via src/core parseProcedure + compile"
         },
         {
-          "does": "Inserts a typed offshore lift step template at cursor",
-          "feature": "FM-08"
+          "feature": "FM-08",
+          "does": "Appends pre-validated offshore lift action templates"
         }
       ],
       "later": [
-        "AI-assisted procedure patch proposal drawer (returns patches + assumptions list per AGENTS.md)"
+        "Multi-user CRDT live editing"
       ],
-      "hash": "447777ce80ef72c9"
+      "hash": "88878e868363ac97"
     },
     {
-      "board": "W-S04-studio-3d-build123d.dc.html",
+      "board": "W-S04-3d-studio-design-try-build.dc.html",
       "screen": "W-S04",
       "title": "3D Studio (?mode=studio): Design it · Try it · Build it",
       "wave": "W3A",
+      "shippedWave": "Wave 3A + 3C",
       "targetFile": "src/viewer/studioTab.ts",
       "maxLoc": 680,
       "features": [
@@ -271,17 +277,17 @@
         {
           "kind": "NEW",
           "feature": "FM-09",
-          "badge": "NEW · FM-09 · DESIGN IT + PY EDITOR"
+          "badge": "NEW · FM-09 · DESIGN IT (SLIDERS + PYTHON)"
         },
         {
           "kind": "NEW",
           "feature": "FM-10",
-          "badge": "NEW · FM-10 · TRY IT MUJOCO + STEP"
+          "badge": "NEW · FM-10 · TRY IT (MUJOCO STABILITY)"
         },
         {
           "kind": "NEW",
           "feature": "FM-11",
-          "badge": "NEW · FM-11 · BUILD IT SEQ EXPORT"
+          "badge": "NEW · FM-11 · BUILD IT (EXPORT WORKFLOW)"
         }
       ],
       "tickets": [
@@ -289,70 +295,71 @@
           "id": "FM-09",
           "source": "DIR-3DS",
           "status": "new",
-          "summary": "Design it: Real-time sliders + offline in-browser Python build123d code editor",
-          "location": "src/viewer/studioTab.ts + services/studio-engine/main.py",
-          "does": "Compiles slider params or custom build123d Python script via POST :8010/compile to public/generated/<model>.glb and samples/generated/<model>.step",
-          "blockedBy": "None",
-          "accept": "Edit Python script in offline editor, press Cmd+Enter; GLB preview updates and .step is saved"
+          "summary": "Real-time sliders + offline Python build123d script editor",
+          "location": "src/viewer/studioTab.ts",
+          "does": "Compiles parametric jacket/spreader via isolated :8010/compile to .glb + .step",
+          "blockedBy": "none",
+          "accept": "Edit script offline, switch tabs cleanly, and compile when sidecar is online"
         },
         {
           "id": "FM-10",
           "source": "DIR-3DS",
           "status": "new",
-          "summary": "Try it: MuJoCo drop+push stability test & 'Kirim .STEP ke CFD/FEA Solver' link",
-          "location": "src/viewer/studioTab.ts + services/studio-engine/main.py",
-          "does": "Runs POST :8010/mujoco-test stability check and opens /?mode=cad&step=<nama>.step auto-loading into CAD",
+          "summary": "MuJoCo drop + lateral push stability results panel",
+          "location": "src/viewer/shell/studioTryBuild.ts",
+          "does": "Calls POST /mujoco-test and renders settling time, max tilt, residual oscillation, and pass/fail pills",
           "blockedBy": "FM-09",
-          "accept": "Click MuJoCo test for tilt/slip readout; click Kirim .STEP to open CAD with geometry auto-loaded"
+          "accept": "Updates KPI from 'Not tested' to PASS/FAIL or honest Offline error"
         },
         {
           "id": "FM-11",
           "source": "DIR-3DS",
           "status": "new",
-          "summary": "Build it: POST /export-workflow -> solver .step + fictional .seq.json animation",
-          "location": "src/viewer/studioTab.ts + services/studio-engine/main.py",
-          "does": "Copies .step to services/solvers/input/ and generates samples/generated/<model>.seq.json with fictional:true",
+          "summary": "One-click Build it export to solver .step and fictional .seq.json",
+          "location": "src/viewer/shell/studioTryBuild.ts",
+          "does": "Calls POST /export-workflow, copies .step to services/solvers/input/, renders provenance + links",
           "blockedBy": "FM-10",
-          "accept": "Click Generate Sequence; .seq.json has fictional:true and Open Animation launches ?mode=procedure"
+          "accept": "Shows EXPORTED + FICTIONAL SAMPLE badges with Open in CAD / Procedure links"
         }
       ],
       "states": [
         {
-          "state": "design-it-editor",
-          "entry": "Header > 0 3D Studio (?mode=studio) > Design it",
-          "data": "POST localhost:8010/compile -> public/generated/<model>.glb"
+          "state": "studio-try-it",
+          "entry": "0 3D Studio → Try it",
+          "data": "POST :8010/mujoco-test"
         },
         {
-          "state": "sidecar-offline",
-          "entry": "Header > 0 3D Studio (sidecar port 8010 stopped)",
-          "data": "Fallback diagnostic + local start command"
+          "state": "studio-build-it",
+          "entry": "0 3D Studio → Build it",
+          "data": "POST :8010/export-workflow"
         }
       ],
       "controls": [
         {
-          "does": "Compiles slider parameters or custom build123d Python script via POST :8010/compile",
-          "feature": "FM-09"
+          "feature": "FM-09",
+          "does": "Compiles sliders or Python script via :8010/compile"
         },
         {
-          "does": "Runs MuJoCo stability test and navigates to /?mode=cad&step=<nama>.step",
-          "feature": "FM-10"
+          "feature": "FM-10",
+          "does": "Runs MuJoCo drop + push stability check via :8010/mujoco-test"
         },
         {
-          "does": "Exports solver STEP and fictional:true .seq.json then opens Procedure playback",
-          "feature": "FM-11"
+          "feature": "FM-11",
+          "does": "Exports .step + fictional .seq.json via :8010/export-workflow"
         }
       ],
       "later": [
-        "Multi-part assembly import from _fleet/ presets into build123d workspace"
+        "Parametric rigging hardware library"
       ],
-      "hash": "b5982123376c0dcf"
+      "hash": "69ef961c63d46fdb"
     },
     {
-      "board": "W-S05-cad-takeoff-weight-cog.dc.html",
+      "board": "W-S05-weight-control-cog.dc.html",
       "screen": "W-S05",
       "title": "Interactive CAD Take-Off, Weight Control & CoG Envelope",
       "wave": "W3B",
-      "targetFile": "src/viewer/cad/weightControlPanel.ts",
+      "shippedWave": "Wave 3D",
+      "targetFile": "src/viewer/shell/weightControlPanel.ts",
       "maxLoc": 520,
       "features": [
         "FM-12",
@@ -361,86 +368,86 @@
       ],
       "markers": [
         {
-          "kind": "PARTIAL",
+          "kind": "NEW",
           "feature": "FM-12",
-          "badge": "PARTIAL · FM-12 · LIVE MTO TABLE",
-          "gap": "CSV export exists in design.ts; no interactive sortable table in UI."
+          "badge": "NEW · FM-12 · SORTABLE MTO + CSV"
         },
         {
           "kind": "NEW",
           "feature": "FM-13",
-          "badge": "NEW · FM-13 · CONTINGENCY & RIGGED WT"
+          "badge": "NEW · FM-13 · GROWTH & DAF ROLLUP"
         },
         {
           "kind": "NEW",
           "feature": "FM-14",
-          "badge": "NEW · FM-14 · COG ENVELOPE PLOT"
+          "badge": "NEW · FM-14 · COG ELLIPSE & SLING SPLIT"
         }
       ],
       "tickets": [
         {
           "id": "FM-12",
           "source": "AUD-03",
-          "status": "partial",
-          "summary": "Interactive Material Take-Off (MTO) table synchronized with 3D selection",
-          "location": "src/viewer/cad/weightControlPanel.ts",
-          "does": "Displays every tubular member and mudmat with OD, WT, length, mass, and click-to-highlight in 3D",
+          "status": "new",
+          "summary": "Interactive MTO table matching takeoff() to <0.01 t",
+          "location": "src/viewer/shell/weightControl.ts",
+          "does": "Filters/sorts legs, braces, and mudmats with one-click CSV export",
           "blockedBy": "FM-04",
-          "accept": "Click row LEG-1 in MTO table; LEG-1 highlights in 3D and total matches takeoff() CSV to 0.01 t"
+          "accept": "Total dry mass matches design.ts#takeoff() within 0.01 t"
         },
         {
           "id": "FM-13",
           "source": "AUD-03",
           "status": "new",
-          "summary": "Weight Control summary (Dry, Growth/Weld Contingency, Rigging, Submerged)",
-          "location": "src/viewer/cad/weightControlMath.ts",
-          "does": "Computes dry steel, +5% fabrication growth, rigging allowance, and buoyancy-adjusted submerged weight",
+          "summary": "Weight control rollup (Dry, +5% Growth, Rigging, DAF, SWL%)",
+          "location": "src/viewer/shell/weightControl.ts",
+          "does": "Computes lifted hook weight, submerged weight, and crane utilization",
           "blockedBy": "FM-12",
-          "accept": "Toggle 5% growth contingency; hook load and SWL utilization update deterministically"
+          "accept": "Adjusting DAF updates lifted weight and SWL % live"
         },
         {
           "id": "FM-14",
           "source": "AUD-03",
           "status": "new",
-          "summary": "Plan-view CoG (X, Z) shift envelope vs. 4-point lift padeyes",
-          "location": "src/viewer/cad/cogEnvelopePlot.ts",
-          "does": "Plots nominal CoG and ±0.5 m tolerance ellipse against padeye polygon and sling load split",
-          "blockedBy": "FM-13",
-          "accept": "Shift CoG X by +0.4 m; unequal sling load distribution updates on all 4 legs"
+          "summary": "SVG plan-view CoG shift ellipse & 4-leg bilinear sling split",
+          "location": "src/viewer/shell/weightControl.ts",
+          "does": "Shifts CoG ±0.5m and computes P1..P4 tensions and skew factor",
+          "blockedBy": "FM-12",
+          "accept": "Zero SVG label clipping across 1440px, 1024px, and 390px"
         }
       ],
       "states": [
         {
-          "state": "mto-and-cog",
-          "entry": "1 CAD > Weight Control tab",
-          "data": "design.cad.members + takeoff(design.cad)"
+          "state": "weight-cog-default",
+          "entry": "1 CAD & drafting → Weight & CoG",
+          "data": "design.cad.members + takeoff()"
         }
       ],
       "controls": [
         {
-          "does": "Highlights clicked MTO row member inside 3D CAD viewport",
-          "feature": "FM-12"
+          "feature": "FM-12",
+          "does": "Sorts/filters MTO rows and exports jacket-takeoff.csv"
         },
         {
-          "does": "Recalculates dry, growth, rigging, and submerged weights",
-          "feature": "FM-13"
+          "feature": "FM-13",
+          "does": "Adjusts fabrication growth % and rigging allowance"
         },
         {
-          "does": "Applies CoG shift offset and recalculates 4-leg sling tension split",
-          "feature": "FM-14"
+          "feature": "FM-14",
+          "does": "Shifts CoG X/Z sliders to recompute 4-leg sling split"
         }
       ],
       "later": [
-        "Direct Excel (.xlsx) Weight Control Report export"
+        "Weighing-cell import (.xlsx)"
       ],
-      "hash": "cad77d68cbd9416d"
+      "hash": "3a85527ab1c80e78"
     },
     {
       "board": "W-S06-drafting-osnap-layers.dc.html",
       "screen": "W-S06",
       "title": "2D Drafting Sheet, OSNAP & Layer/ACI Manager",
       "wave": "W3B",
-      "targetFile": "src/viewer/cad/draftingStudio.ts",
+      "shippedWave": "Wave 3E",
+      "targetFile": "src/viewer/shell/draftingToolsPanel.ts",
       "maxLoc": 620,
       "features": [
         "FM-15",
@@ -449,86 +456,85 @@
       ],
       "markers": [
         {
-          "kind": "PARTIAL",
+          "kind": "NEW",
           "feature": "FM-15",
-          "badge": "PARTIAL · FM-15 · OSNAP + ORTHO",
-          "gap": "Freehand pointer picking exists; no geometric snap targets or F8 ortho lock."
+          "badge": "NEW · FM-15 · OSNAP + F8 ORTHO"
         },
         {
           "kind": "NEW",
           "feature": "FM-16",
-          "badge": "NEW · FM-16 · DIM CHAINS"
+          "badge": "NEW · FM-16 · DIM_ANNOT DXF CHAINS"
         },
         {
-          "kind": "PARTIAL",
+          "kind": "NEW",
           "feature": "FM-17",
-          "badge": "PARTIAL · FM-17 · 12-LAYER ACI PANEL",
-          "gap": "Only 4 boolean checkboxes exist; missing lock, color swatch, and entity counts."
+          "badge": "NEW · FM-17 · 12-LAYER ACI MANAGER"
         }
       ],
       "tickets": [
         {
           "id": "FM-15",
           "source": "AUD-03",
-          "status": "partial",
-          "summary": "OSNAP (End, Mid, Center, Intersect) and Ortho (F8) drafting aids",
-          "location": "src/viewer/cad/osnapEngine.ts",
-          "does": "Snaps cursor to jacket vertices, circle centers, and orthogonal axes with visual snap glyph",
+          "status": "new",
+          "summary": "Pure OSNAP target engine (END/MID/CEN/INT) + F8 Ortho lock",
+          "location": "src/viewer/shell/draftingTools.ts",
+          "does": "Extracts plan-view snap vertices and toggles F8 orthogonal constraint",
           "blockedBy": "FM-04",
-          "accept": "Enable END snap and draw LINE between two mudmat corners; coordinates match within 0.0001 m"
+          "accept": "Press F8 to toggle ORTHO; nearest snap badge updates live"
         },
         {
           "id": "FM-16",
           "source": "AUD-03",
           "status": "new",
-          "summary": "Linear, aligned, and radial dimension chains on DIM_ANNOT layer",
-          "location": "src/viewer/cad/dimTools.ts",
-          "does": "Places associative dimensions exported directly into DXF DIMENSION / TEXT entities",
+          "summary": "Associative linear dimension chains + ASCII DXF export",
+          "location": "src/viewer/shell/draftingTools.ts",
+          "does": "Adds top/base/diagonal dimensions on DIM_ANNOT and exports jacket-dims.dxf",
           "blockedBy": "FM-15",
-          "accept": "Place linear dimension across 18.00 m top bay; DXF export includes exact 18.00 m annotation"
+          "accept": "Click '+ Diagonal Dim' and 'Export DXF Dims'; emits valid LINE+TEXT entities"
         },
         {
           "id": "FM-17",
           "source": "AUD-03",
-          "status": "partial",
-          "summary": "12-layer AutoCAD ACI manager matching seq_to_dxf.rs",
-          "location": "src/viewer/cad/layerManager.ts",
-          "does": "Controls visibility, lock state, and ACI color preview for all 12 standard Method-Statement layers",
+          "status": "new",
+          "summary": "12-layer AutoCAD ACI visibility & lock manager",
+          "location": "src/viewer/shell/draftingTools.ts",
+          "does": "Mirrors seq_to_dxf.rs layers (STRUCT_MAIN..TITLE_BLOCK) with Show/Hide & Lock toggles",
           "blockedBy": "FM-15",
-          "accept": "Lock STRUCT_MAIN and hide HIDDEN_EDGE; canvas updates immediately and preserves DXF layer tags"
+          "accept": "Toggling Show/Hide updates visible layer counter live"
         }
       ],
       "states": [
         {
-          "state": "draft-osnap-active",
-          "entry": "1 CAD > 2D Draft mode",
-          "data": "design.cad + draft history"
+          "state": "osnap-layers-active",
+          "entry": "1 CAD & drafting → OSNAP & Layers",
+          "data": "design.cad + 12 ACI layers"
         }
       ],
       "controls": [
         {
-          "does": "Toggles END, MID, CEN, INT, and ORTHO snap modes",
-          "feature": "FM-15"
+          "feature": "FM-15",
+          "does": "Toggles END/MID/CEN/INT OSNAP and F8 Ortho lock"
         },
         {
-          "does": "Places associative linear/radial dimension on DIM_ANNOT layer",
-          "feature": "FM-16"
+          "feature": "FM-16",
+          "does": "Appends diagonal dimension and exports DIM_ANNOT DXF"
         },
         {
-          "does": "Toggles layer visibility and lock state across all 12 ACI layers",
-          "feature": "FM-17"
+          "feature": "FM-17",
+          "does": "Toggles visibility and lock state on all 12 ACI layers"
         }
       ],
       "later": [
-        "Hatch fills and spline/polyline offset"
+        "Direct canvas click-to-dimension drafting"
       ],
-      "hash": "dabf41906c7a78bc"
+      "hash": "e6cf8358aac461ab"
     },
     {
       "board": "W-S07-cad-3d-step-autoload.dc.html",
       "screen": "W-S07",
       "title": "3D CAD Viewport, Section Planes & Auto-Load .STEP",
       "wave": "W3A",
+      "shippedWave": "Wave 3A",
       "targetFile": "src/viewer/lab/stepAutoload.ts",
       "maxLoc": 540,
       "features": [
@@ -540,19 +546,18 @@
         {
           "kind": "NEW",
           "feature": "FM-18",
-          "badge": "NEW · FM-18 · AUTO-LOAD ?STEP="
+          "badge": "NEW · FM-18 · ?MODE=CAD&STEP= AUTOLOAD"
         },
         {
           "kind": "PARTIAL",
           "feature": "FM-19",
-          "badge": "PARTIAL · FM-19 · 3D SECTION PLANES",
-          "gap": "SVG orbit exists in model.ts; missing WebGL clipping planes and 3D tape measure."
+          "badge": "PARTIAL · FM-19 · STEP METADATA CARD",
+          "gap": "Displays AP214 schema, entity count, and Return to Jacket CAD banner."
         },
         {
-          "kind": "PARTIAL",
+          "kind": "NEW",
           "feature": "FM-20",
-          "badge": "PARTIAL · FM-20 · EMBEDDED STEP/GLB",
-          "gap": "exchange.ts runs in a modal dialog; needs docked viewport banner and metadata card."
+          "badge": "NEW · FM-20 · PATH TRAVERSAL GUARD"
         }
       ],
       "tickets": [
@@ -560,70 +565,66 @@
           "id": "FM-18",
           "source": "DIR-STEP",
           "status": "new",
-          "summary": "Safe auto-load of /?mode=cad&step=<nama>.step from generated folders only",
-          "location": "src/viewer/lab/stepAutoload.ts + src/viewer/lab/workspace.ts",
-          "does": "Validates step filename against strict regex (no path traversal), fetches from generated folders, and mounts STEP metadata + paired GLB automatically",
-          "blockedBy": "None",
-          "accept": "Open /?mode=cad&step=jacket-demo.step; loads automatically; ?step=../etc/passwd is rejected with error banner"
+          "summary": "URL query ?mode=cad&step=<name>.step automatic loader",
+          "location": "src/viewer/lab/stepAutoload.ts",
+          "does": "Fetches generated STEP from sidecar or public/generated/ without manual picker",
+          "blockedBy": "none",
+          "accept": "Opening ?mode=cad&step=studio-demo.step mounts STEP Ready card directly"
         },
         {
           "id": "FM-19",
           "source": "AUD-03",
           "status": "partial",
-          "summary": "Interactive X/Y/Z clipping planes and 3D point-to-point tape measure",
-          "location": "src/viewer/cad/viewport3dTools.ts",
-          "does": "Slices 3D geometry along X/Y/Z elevations and measures true 3D clearance distances",
+          "summary": "Docked STEP metadata inspector and return banner",
+          "location": "src/viewer/lab/stepAutoload.ts",
+          "does": "Shows ISO-10303-21 schema, entity breakdown, and one-click Return to Jacket CAD",
           "blockedBy": "FM-18",
-          "accept": "Set Z-clip to 15.0 m; internal tubular bracing is revealed cleanly"
+          "accept": "Banner stays single-row at 1024px/1440px and wraps cleanly at 390px"
         },
         {
           "id": "FM-20",
-          "source": "AUD-03",
-          "status": "partial",
-          "summary": "Docked STEP AP214/AP242 schema & geometry summary banner inside CAD stage",
+          "source": "DIR-STEP",
+          "status": "new",
+          "summary": "Strict flat-filename allowlist blocking path traversal",
           "location": "src/viewer/lab/stepAutoload.ts",
-          "does": "Reuses inspectStep() from exchangeFiles.ts to display schema, PRODUCT labels, and solid counts inline",
+          "does": "Rejects ../, slashes, and non-.step extensions on both client and sidecar",
           "blockedBy": "FM-18",
-          "accept": "Auto-loaded .step displays schema, MANIFOLD_SOLID_BREP count, and 'Run CFD/FEA' action"
+          "accept": "Traversal query string shows explicit validation alert and makes zero fetch"
         }
       ],
       "states": [
         {
-          "state": "step-autoloaded",
-          "entry": "3D Studio > Click 'Kirim .STEP ke CFD/FEA Solver' (/?mode=cad&step=b04-spreader.step)",
-          "data": "samples/generated/b04-spreader.step + public/generated/b04-spreader.glb"
-        },
-        {
-          "state": "step-traversal-blocked",
-          "entry": "Navigate to /?mode=cad&step=../../secret.step",
-          "data": "validateStepFileName() rejection"
+          "state": "step-autoload-ready",
+          "entry": "/?mode=cad&step=studio-demo.step",
+          "data": "samples/generated/studio-demo.step"
         }
       ],
       "controls": [
         {
-          "does": "Validates ?step= query parameter and auto-loads geometry into CAD viewport",
-          "feature": "FM-18"
+          "feature": "FM-18",
+          "does": "Auto-loads validated generated .step file from URL query"
         },
         {
-          "does": "Adjusts X/Y/Z clipping plane and 3D tape measure",
-          "feature": "FM-19"
+          "feature": "FM-19",
+          "does": "Inspects STEP schema/entities and returns to parametric jacket"
         },
         {
-          "does": "Displays inline STEP metadata banner reusing exchangeFiles.inspectStep()",
-          "feature": "FM-20"
+          "feature": "FM-20",
+          "does": "Rejects path traversal outside generated allowlist"
         }
       ],
       "later": [
-        "Client-side OpenCascade WASM direct STEP tessellation when paired GLB is absent"
+        "Interactive 3-axis WebGL clipping planes"
       ],
-      "hash": "cf8f121378a9e69c"
+      "hash": "c96c211ae12b9212"
     },
     {
       "board": "W-S08-screening-crane-chart.dc.html",
       "screen": "W-S08",
       "title": "Screening Lift Physics & Crane Chart Envelope",
       "wave": "W3C",
-      "targetFile": "src/viewer/sim/craneChartPanel.ts",
+      "shippedWave": "Wave 3E",
+      "targetFile": "src/viewer/shell/craneChartPanel.ts",
       "maxLoc": 560,
       "features": [
         "FM-21",
@@ -634,18 +635,17 @@
         {
           "kind": "NEW",
           "feature": "FM-21",
-          "badge": "NEW · FM-21 · CRANE CHART CURVE"
+          "badge": "NEW · FM-21 · HLV-9000 SWL CURVE"
         },
         {
-          "kind": "PARTIAL",
+          "kind": "NEW",
           "feature": "FM-22",
-          "badge": "PARTIAL · FM-22 · 4-LEG SKEW LOAD",
-          "gap": "Symmetric sling tension exists; missing 75/25 skew-load factor (DNV-ST-N001)."
+          "badge": "NEW · FM-22 · DNV 75/25 SKEW-LOAD"
         },
         {
           "kind": "NEW",
           "feature": "FM-23",
-          "badge": "NEW · FM-23 · OPERABILITY MARGINS"
+          "badge": "NEW · FM-23 · 5-CHECK TRAFFIC LIGHT"
         }
       ],
       "tickets": [
@@ -653,65 +653,66 @@
           "id": "FM-21",
           "source": "AUD-04",
           "status": "new",
-          "summary": "Interactive Crane Radius vs. SWL capacity curve with live operating dot",
-          "location": "src/viewer/sim/craneChartPanel.ts",
-          "does": "Plots HLV crane capacity curve (20–65 m radius) and highlights current step operating point and reserve margin",
+          "summary": "Interactive HLV-9000 Radius-vs-SWL SVG capacity curve",
+          "location": "src/viewer/shell/craneChart.ts",
+          "does": "Interpolates SWL across 20–65m radius with live hook-load operating dot",
           "blockedBy": "FM-04",
-          "accept": "Drag working radius from 40 m to 48 m; SWL updates from 2,500 t to 1,920 t and utilization updates live"
+          "accept": "At 40m radius, SWL = 2500 t and reserve updates live as slider moves"
         },
         {
           "id": "FM-22",
           "source": "AUD-04",
-          "status": "partial",
-          "summary": "4-leg sling geometry, fleet angle, and DNV skew-load factor check",
-          "location": "src/viewer/sim/riggingCheck.ts",
-          "does": "Computes sling angle, DAF × skew-load leg tension, and shackle WLL utilization per corner",
+          "status": "new",
+          "summary": "4-leg rigging angle & DNV-ST-N001 75/25 skew-load check",
+          "location": "src/viewer/shell/craneChart.ts",
+          "does": "Switches 1.00× symmetric vs 1.25× skew and evaluates shackle WLL %",
           "blockedBy": "FM-21",
-          "accept": "Apply 1.25 skew factor; peak leg tension and shackle WLL % recalculate deterministically"
+          "accept": "Peak skewed leg tension equals 1.25 × nominal leg tension"
         },
         {
           "id": "FM-23",
           "source": "AUD-04",
           "status": "new",
-          "summary": "Traffic-light code screening summary (Hook, Sling, Axial, Bearing, Splash)",
-          "location": "src/viewer/sim/craneChartPanel.ts",
-          "does": "Summarizes all 5 screening checks with explicit PASS (<80%), WARN (80–100%), FAIL (>100%) thresholds",
+          "summary": "5-check code screening grid with jump-to-step",
+          "location": "src/viewer/shell/craneChart.ts",
+          "does": "Flags Hook, Sling, Axial, Bearing, Splash as PASS/WARN/FAIL and jumps to procedure step",
           "blockedBy": "FM-21",
-          "accept": "Lower hook limit below 1,292.5 t; Hook pill flips to FAIL and links to offending Procedure steps"
+          "accept": "Clicking 'Inspect step S3 →' opens Procedure at step s3"
         }
       ],
       "states": [
         {
-          "state": "crane-chart-pass",
-          "entry": "2 Simulation > Screening > Crane Chart",
-          "data": "design.sim + HLV-9000 fictional chart"
+          "state": "crane-chart-40m",
+          "entry": "2 Simulation → Crane Chart",
+          "data": "HLV-9000 curve + POST :8010/crane/evaluate"
         }
       ],
       "controls": [
         {
-          "does": "Adjusts working radius on Crane Chart and recomputes SWL utilization",
-          "feature": "FM-21"
+          "feature": "FM-21",
+          "does": "Scrubs crane radius 20–65m on HLV-9000 SWL envelope"
         },
         {
-          "does": "Toggles DNV skew-load factor (1.00 / 1.25) on 4-leg sling tensions",
-          "feature": "FM-22"
+          "feature": "FM-22",
+          "does": "Toggles Symmetric (1.00×) vs DNV 75/25 Skew (1.25×)"
         },
         {
-          "does": "Jumps from any FAIL/WARN screening pill to the matching Procedure step",
-          "feature": "FM-23"
+          "feature": "FM-23",
+          "does": "Jumps from any traffic-light check directly to governing step"
         }
       ],
       "later": [
-        "Multi-crane tandem lift load-sharing envelope"
+        "Multi-crane tandem lift chart"
       ],
-      "hash": "ab2cb86a99ee5519"
+      "hash": "126471d8935766f4"
     },
     {
-      "board": "W-S09-cfd-wave-mudmat-viewer.dc.html",
+      "board": "W-S09-cfd-wave-slam-compare.dc.html",
       "screen": "W-S09",
       "title": "Wave-Slam & Mudmat Entry Transient CFD Viewer",
       "wave": "W3C",
-      "targetFile": "src/viewer/sim/cfdCompareView.ts",
+      "shippedWave": "Wave 3F",
+      "targetFile": "src/viewer/shell/cfdComparePanel.ts",
       "maxLoc": 600,
       "features": [
         "FM-24",
@@ -722,8 +723,8 @@
         {
           "kind": "PARTIAL",
           "feature": "FM-24",
-          "badge": "PARTIAL · FM-24 · SYNCED RASTER+PLOT",
-          "gap": "Single-run sync exists in waveView.ts; needs unified time-cursor crosshair and zoom."
+          "badge": "PARTIAL · FM-24 · SYNCED HISTORY",
+          "gap": "Shipped unified time cursor + Peak |F| & First Contact jumps in cfdCompare.ts."
         },
         {
           "kind": "NEW",
@@ -734,7 +735,7 @@
           "kind": "PARTIAL",
           "feature": "FM-26",
           "badge": "PARTIAL · FM-26 · CELL PROBE PIN TABLE",
-          "gap": "Single cell probe exists; missing multi-probe comparison list and CSV export."
+          "gap": "Shipped up to 6 pinned (x,y) probes with live α/Pa and CSV export."
         }
       ],
       "tickets": [
@@ -742,65 +743,66 @@
           "id": "FM-24",
           "source": "AUD-04",
           "status": "partial",
-          "summary": "Synchronized alpha/pressure raster and zoomable force-time history",
-          "location": "src/viewer/lab/waveView.ts",
-          "does": "Links water-fraction / gauge-pressure raster frames with peak force & first-contact markers",
+          "summary": "Synchronized force-time history with Peak |F| & First Contact jumps",
+          "location": "src/viewer/shell/cfdCompare.ts",
+          "does": "Scrubs Wave Slam or Mudmat Entry history with crisp SVG cursor and KPIs",
           "blockedBy": "FM-04",
-          "accept": "Click 'Peak Fy' button; raster and history cursor jump to identical timestamp"
+          "accept": "Click Peak |F|; cursor jumps to exact peak timestamp"
         },
         {
           "id": "FM-25",
           "source": "AUD-04",
           "status": "new",
-          "summary": "Multi-mesh convergence curve overlay (coarse / medium / fine)",
-          "location": "src/viewer/sim/cfdCompareView.ts",
-          "does": "Plots peak force and max wall pressure across mesh levels with relative delta % badge",
+          "summary": "Coarse / medium / fine mesh convergence curve overlay",
+          "location": "src/viewer/shell/cfdCompare.ts",
+          "does": "Plots 3 mesh levels with Fine-vs-Medium delta % badge and convergence table",
           "blockedBy": "FM-24",
-          "accept": "Toggle 'Overlay Mesh Levels'; coarse and fine histories render on shared time axis"
+          "accept": "Toggle Overlay Mesh Levels; all 3 curves render on shared time axis"
         },
         {
           "id": "FM-26",
           "source": "AUD-04",
           "status": "partial",
-          "summary": "Multi-point cell probe table with pinned coordinates and CSV export",
-          "location": "src/viewer/sim/cfdCompareView.ts",
-          "does": "Lets engineer pin up to 6 (x, y) cells to track α and Pa across playback frames",
+          "summary": "Multi-point cell probe table (up to 6 cells) + CSV export",
+          "location": "src/viewer/shell/cfdCompare.ts",
+          "does": "Tracks α water fraction and Pa pressure per pinned coordinate and exports CSV",
           "blockedBy": "FM-24",
-          "accept": "Pin 2 probe cells and scrub time; both cells update live and export cleanly to CSV"
+          "accept": "Pin extra probes up to 6 and export cfd-probes-*.csv cleanly"
         }
       ],
       "states": [
         {
           "state": "wave-slam-peak",
-          "entry": "2 Simulation > Wave slam > Click Peak |F|",
-          "data": "samples/physics/impact.physics.json"
+          "entry": "2 Simulation → CFD Compare",
+          "data": "POST :8010/cfd/convergence"
         }
       ],
       "controls": [
         {
-          "does": "Jumps raster and history plot to Peak or First Contact timestamp",
-          "feature": "FM-24"
+          "feature": "FM-24",
+          "does": "Jumps history cursor to First Contact or Peak |F|"
         },
         {
-          "does": "Toggles coarse/medium/fine mesh convergence overlay",
-          "feature": "FM-25"
+          "feature": "FM-25",
+          "does": "Toggles coarse / medium / fine mesh convergence overlay"
         },
         {
-          "does": "Pins cell probes and exports time-history CSV",
-          "feature": "FM-26"
+          "feature": "FM-26",
+          "does": "Pins/removes cell probes and exports time-history CSV"
         }
       ],
       "later": [
-        "3D iso-surface VOF streaming from local OpenFOAM runs"
+        "Live OpenFOAM VTK slice streaming"
       ],
-      "hash": "89a3a79dbde54f36"
+      "hash": "4fe0e975b2de40b1"
     },
     {
-      "board": "W-S10-joint-fea-studio.dc.html",
+      "board": "W-S10-joint-fea-weld-studio.dc.html",
       "screen": "W-S10",
       "title": "Joint FEA Nodal Contour & Weld-Toe Path Studio",
       "wave": "W3C",
-      "targetFile": "src/viewer/sim/jointFeaStudio.ts",
+      "shippedWave": "Wave 3F",
+      "targetFile": "src/viewer/shell/jointFeaStudioPanel.ts",
       "maxLoc": 560,
       "features": [
         "FM-27",
@@ -812,7 +814,7 @@
           "kind": "PARTIAL",
           "feature": "FM-27",
           "badge": "PARTIAL · FM-27 · NODAL CONTOUR",
-          "gap": "Three.js solid view exists; missing color-scale clamp and deformed-shape exaggeration slider."
+          "gap": "Shipped yield-cap clamp, disp. scale, and Axial/Bending switch in jointFeaStudio.ts."
         },
         {
           "kind": "NEW",
@@ -823,7 +825,7 @@
           "kind": "PARTIAL",
           "feature": "FM-29",
           "badge": "PARTIAL · FM-29 · JACOBIAN GATE",
-          "gap": "Shows raw numbers in dl; missing explicit quality threshold pill."
+          "gap": "Shipped explicit PASS/WARN/FAIL Jacobian & residual verification gate."
         }
       ],
       "tickets": [
@@ -831,65 +833,65 @@
           "id": "FM-27",
           "source": "AUD-04",
           "status": "partial",
-          "summary": "3D solid nodal von Mises contour with scale clamp and displacement scale",
-          "location": "src/viewer/lab/jointView.ts",
-          "does": "Renders CalculiX solid mesh contours with interactive yield-cap slider and load-case switch",
+          "summary": "Nodal von Mises contour ramp with yield-cap & displacement scale",
+          "location": "src/viewer/shell/jointFeaStudio.ts",
+          "does": "Switches 1.0 MN Axial vs 0.8 MN·m Bending with interactive clamp sliders",
           "blockedBy": "FM-04",
-          "accept": "Switch Axial <-> Bending; contour ramp and peak MPa update with zero WebGL leaks"
+          "accept": "Switching load cases updates peak MPa, utilization %, and hot-spot SCF live"
         },
         {
           "id": "FM-28",
           "source": "AUD-04",
           "status": "new",
-          "summary": "Weld-toe crown stress decay chart with 0.4t / 1.4t extrapolation markers",
-          "location": "src/viewer/sim/jointFeaStudio.ts",
-          "does": "Plots von Mises stress vs. distance from weld toe with DNV-RP-C203 read-out guides",
+          "summary": "DNV-RP-C203 weld-toe stress decay chart (0.4t / 1.4t) + CSV",
+          "location": "src/viewer/shell/jointFeaStudio.ts",
+          "does": "Extrapolates σ_hs = 1.4·σ(0.4t) - 0.4·σ(1.4t), computes SCF, exports CSV",
           "blockedBy": "FM-27",
-          "accept": "Hover path points; displays exact distance_mm, MPa, and crown/nominal ratio"
+          "accept": "Displays exact 0.4t=22mm, 1.4t=77mm, σ_hs=189.4 MPa (SCF 3.24)"
         },
         {
           "id": "FM-29",
           "source": "AUD-04",
           "status": "partial",
-          "summary": "Mesh quality & equilibrium residual verification badge",
-          "location": "src/viewer/sim/jointFeaStudio.ts",
-          "does": "Flags min scaled Jacobian, force residual, and moment residual against engineering thresholds",
+          "summary": "Mesh scaled Jacobian & force/moment residual verification gate",
+          "location": "src/viewer/shell/jointFeaStudio.ts",
+          "does": "Flags Jacobian >= 0.30 and residuals < 1e-3 with PASS/WARN/FAIL badge",
           "blockedBy": "FM-27",
-          "accept": "Displays green PASS pill when Jacobian >= 0.30 and residuals < 1e-3 relative"
+          "accept": "Displays green PASS pill when Jacobian=0.41 and residuals < 1e-3"
         }
       ],
       "states": [
         {
           "state": "joint-axial",
-          "entry": "2 Simulation > Joint FEA > 1 MN axial",
-          "data": "samples/physics/joint.physics.json"
+          "entry": "2 Simulation → Joint Studio",
+          "data": "POST :8010/joint/hotspot"
         }
       ],
       "controls": [
         {
-          "does": "Switches load case and adjusts contour yield clamp",
-          "feature": "FM-27"
+          "feature": "FM-27",
+          "does": "Switches Axial/Bending and adjusts yield-cap & disp. scale"
         },
         {
-          "does": "Inspects weld-toe path decay chart and exports path CSV",
-          "feature": "FM-28"
+          "feature": "FM-28",
+          "does": "Inspects 0.4t/1.4t DNV-RP-C203 decay chart and exports CSV"
         },
         {
-          "does": "Expands mesh Jacobian and force/moment equilibrium diagnostics",
-          "feature": "FM-29"
+          "feature": "FM-29",
+          "does": "Verifies mesh Jacobian and force/moment equilibrium gate"
         }
       ],
       "later": [
-        "In-plane + out-of-plane combined load superposition matrix"
+        "Direct CalculiX .frd WebGL mesh uploader"
       ],
-      "hash": "d9387a740af12a4b"
+      "hash": "6bf6e735197019a9"
     },
     {
       "board": "W-S11-solver-job-queue.dc.html",
       "screen": "W-S11",
       "title": "Solver Job Queue & Local Docker/CLI Runner",
       "wave": "W3C",
-      "targetFile": "src/viewer/sim/solverQueuePanel.ts",
+      "targetFile": "src/viewer/shell/solverQueuePanel.ts",
       "maxLoc": 440,
       "features": [
         "FM-30",
@@ -912,44 +914,44 @@
           "id": "FM-30",
           "source": "AUD-04",
           "status": "new",
-          "summary": "Recipe-hash staleness badge across FEA, CFD, Wave Slam, Mudmat, and Joint runs",
-          "location": "src/viewer/sim/solverQueuePanel.ts",
-          "does": "Compares current CAD recipe hash against each loaded solver artifact and marks FRESH vs STALE",
+          "summary": "Recipe SHA-256 freshness badge flagging stale solver runs",
+          "location": "src/viewer/shell/solverQueuePanel.ts",
+          "does": "Compares current CAD recipe hash against saved FEA/CFD run metadata",
           "blockedBy": "FM-04",
-          "accept": "Change legWall from 50 to 55 mm; solver matrix immediately marks prior runs STALE"
+          "accept": "Editing leg OD flips CalculiX run badge from FRESH to STALE"
         },
         {
           "id": "FM-31",
           "source": "AUD-04",
           "status": "new",
-          "summary": "Local solver command builder (Gmsh, CalculiX, OpenFOAM, build123d) + dropzone",
-          "location": "src/viewer/sim/solverQueuePanel.ts",
-          "does": "Generates exact copyable CLI commands and accepts drag-drop of resulting *.physics.json runs",
+          "summary": "Local Docker/CLI solver job queue with copyable commands",
+          "location": "src/viewer/shell/solverQueuePanel.ts",
+          "does": "Lists queued/completed Gmsh, CalculiX, and OpenFOAM jobs with duration and exit status",
           "blockedBy": "FM-30",
-          "accept": "Click Copy CLI; exact `npm run sim:physics -- ...` command is copied to clipboard"
+          "accept": "Displays exact local CLI invocation without spawning unauthorized remote jobs"
         }
       ],
       "states": [
         {
-          "state": "queue-stale-check",
-          "entry": "2 Simulation > Solver Queue",
-          "data": "design.cad.recipe hash vs loaded solver runs"
+          "state": "solver-queue-active",
+          "entry": "2 Simulation → FEA & CFD → Queue",
+          "data": "services/solvers/manifests"
         }
       ],
       "controls": [
         {
-          "does": "Checks recipe-hash freshness across all solver artifacts",
-          "feature": "FM-30"
+          "feature": "FM-30",
+          "does": "Compares CAD recipe SHA-256 against saved solver outputs"
         },
         {
-          "does": "Copies local CLI solver command or ingests dropped .physics.json",
-          "feature": "FM-31"
+          "feature": "FM-31",
+          "does": "Copies local Docker/CLI command for stale solver case"
         }
       ],
       "later": [
-        "Live WebSocket stdout log tail from local Docker Compose solver container"
+        "Remote HPC cluster submission"
       ],
-      "hash": "0d2195ce3db1028a"
+      "hash": "2781f4282a02e1de"
     },
     {
       "board": "W-S12-procedure-multi-viewport.dc.html",
@@ -968,7 +970,7 @@
           "kind": "PARTIAL",
           "feature": "FM-32",
           "badge": "PARTIAL · FM-32 · MULTI-VIEWPORT",
-          "gap": "Single Three.js canvas exists; missing synchronized 2D Elevation/Plan inset."
+          "gap": "Adds synced 2D Elevation/Plan inset alongside 3D Three.js stage."
         },
         {
           "kind": "NEW",
@@ -979,7 +981,7 @@
           "kind": "PARTIAL",
           "feature": "FM-34",
           "badge": "PARTIAL · FM-34 · CAMERA BOOKMARKS",
-          "gap": "Static style camera only; missing per-step camera presets (Iso, Crane Tip, Seabed)."
+          "gap": "Adds Iso / Crane Tip / Seabed per-step camera presets."
         }
       ],
       "tickets": [
@@ -987,61 +989,61 @@
           "id": "FM-32",
           "source": "AUD-05",
           "status": "partial",
-          "summary": "Synchronized 3D Procedure + live 2D Lift Elevation inset",
+          "summary": "Synchronized 3D stage + 2D elevation inset viewport",
           "location": "src/viewer/procedure/playbackStudio.ts",
-          "does": "Keeps 3D Three.js stage and 2D scaled elevation synced to exact timeline time t",
+          "does": "Renders live elevation clearance lines alongside Three.js playback",
           "blockedBy": "FM-05",
-          "accept": "Scrub timeline; both 3D jacket and 2D hook/sling elevation move in lockstep"
+          "accept": "Scrubbing step s3 updates 3D jacket and 2D hook-height inset together"
         },
         {
           "id": "FM-33",
           "source": "AUD-05",
           "status": "new",
-          "summary": "Transport speed selector (0.25×..4×), loop active step, and frame-step keys",
-          "location": "src/viewer/procedure/transportBar.ts",
-          "does": "Adds speed multiplier, step loop toggle, and +/-0.1 s fine stepping to playback footer",
+          "summary": "Playback speed selector (0.25×–4×) and single-step loop toggle",
+          "location": "src/viewer/procedure/playbackStudio.ts",
+          "does": "Controls playback rate and loops active step for toolbox-talk briefing",
           "blockedBy": "FM-32",
-          "accept": "Enable Loop Step on s3 and press Play; playback loops strictly inside s3 bounds"
+          "accept": "Enabling Step Loop repeats s3 cleanly at selected speed"
         },
         {
           "id": "FM-34",
           "source": "AUD-05",
           "status": "partial",
-          "summary": "Engineering camera presets (Iso, Boom Tip, Barge Deck, Seabed Target)",
-          "location": "src/viewer/procedure/cameraPresets.ts",
-          "does": "Switches deterministic camera viewpoints without mutating SceneState",
+          "summary": "Per-step camera bookmarks (Iso, Crane Tip, Splash Zone, Seabed)",
+          "location": "src/viewer/procedure/playbackStudio.ts",
+          "does": "Interpolates Three.js camera smoothly between saved engineering viewpoints",
           "blockedBy": "FM-32",
-          "accept": "Click 'Seabed Target'; camera frames mudmat touchdown zone deterministically"
+          "accept": "Clicking Crane Tip frames boom tip and rigging hook cleanly"
         }
       ],
       "states": [
         {
-          "state": "playback-active",
-          "entry": "3 Procedure > Play Step s3",
-          "data": "samples/jacket-lift.seq.json evaluated at t=14.2 s"
+          "state": "procedure-dual-view",
+          "entry": "3 Procedure → 2-Up Split",
+          "data": "samples/jacket-lift.seq.json"
         }
       ],
       "controls": [
         {
-          "does": "Toggles synchronized 2D Lift Elevation picture-in-picture inset",
-          "feature": "FM-32"
+          "feature": "FM-32",
+          "does": "Toggles synchronized 2D elevation inset viewport"
         },
         {
-          "does": "Sets playback speed (0.25×–4×) and active-step loop toggle",
-          "feature": "FM-33"
+          "feature": "FM-33",
+          "does": "Sets playback speed (0.25×–4×) and step loop"
         },
         {
-          "does": "Applies deterministic camera preset bookmark",
-          "feature": "FM-34"
+          "feature": "FM-34",
+          "does": "Switches camera between Iso, Crane Tip, and Seabed bookmarks"
         }
       ],
       "later": [
-        "One-click Blender film render queue trigger from transport bar"
+        "MP4 video capture export"
       ],
-      "hash": "173efdabbafc4908"
+      "hash": "12da96a2d9c0821b"
     },
     {
-      "board": "W-S13-findings-pacing-voiceover.dc.html",
+      "board": "W-S13-diagnostics-pacing-vo-rail.dc.html",
       "screen": "W-S13",
       "title": "Findings, Pacing Gate & Voice-Over Narration Rail",
       "wave": "W3D",
@@ -1057,19 +1059,19 @@
           "kind": "PARTIAL",
           "feature": "FM-35",
           "badge": "PARTIAL · FM-35 · TABBED INSPECTOR",
-          "gap": "Single vertical scroll dump; needs Steps / Findings / Pacing / VO tabs with badge counts."
+          "gap": "Splits Steps / Findings / Pacing / VO into tabs with badge counts."
         },
         {
           "kind": "PARTIAL",
           "feature": "FM-36",
           "badge": "PARTIAL · FM-36 · ADR-0005 PACING BARS",
-          "gap": "Text-only pacing list; needs visual lead-in/motion/settle bar per shot."
+          "gap": "Visual lead-in / motion / settle bar per shot."
         },
         {
           "kind": "PARTIAL",
           "feature": "FM-37",
           "badge": "PARTIAL · FM-37 · VO CLIP PREVIEW",
-          "gap": "Only prints vo.note text; needs per-step clip duration and reading-speed indicator."
+          "gap": "Shows clip duration and WPM reading-speed indicator."
         }
       ],
       "tickets": [
@@ -1077,61 +1079,61 @@
           "id": "FM-35",
           "source": "AUD-05",
           "status": "partial",
-          "summary": "Tabbed Procedure Inspector (Steps, Findings, Pacing, Voice-Over) with severity counts",
+          "summary": "Tabbed Procedure inspector (Steps / Findings / Pacing / VO)",
           "location": "src/viewer/procedure/diagnosticsRail.ts",
-          "does": "Organizes procedure sidebar into crisp tabs and highlights offending 3D actor on Finding click",
-          "blockedBy": "FM-32",
-          "accept": "Click a warning in Findings tab; seeks to step and highlights the affected actor in 3D"
+          "does": "Groups right-rail diagnostics into 4 scannable tabs with live counts",
+          "blockedBy": "FM-04",
+          "accept": "Switching tabs preserves active step selection without scrolling"
         },
         {
           "id": "FM-36",
           "source": "AUD-05",
           "status": "partial",
-          "summary": "Visual ADR 0005 Pacing Gate timeline bars (lead-in / motion / settle)",
-          "location": "src/viewer/procedure/pacingBars.ts",
-          "does": "Renders proportional shot timing bars and blocks export badge whenever decideGate() === 'blocked'",
+          "summary": "Visual ADR-0005 lead-in / motion / settle pacing bars",
+          "location": "src/viewer/procedure/diagnosticsRail.ts",
+          "does": "Renders proportional shot timing bars from src/core/pacing/",
           "blockedBy": "FM-35",
-          "accept": "Every step displays lead-in (0.5 s), motion, and settle segments matching buildPacingPlan()"
+          "accept": "Flags shots under minimum dwell threshold in amber"
         },
         {
           "id": "FM-37",
           "source": "AUD-05",
           "status": "partial",
-          "summary": "yravg-vo narration segment list with clip timing & missing-audio status",
+          "summary": "Voice-over clip duration and WPM reading-speed gauge",
           "location": "src/viewer/procedure/diagnosticsRail.ts",
-          "does": "Displays each step's narration clipStart, speech duration, and 0.3 s / 0.7 s padding margins",
+          "does": "Estimates narration duration against shot length to catch clipped VO",
           "blockedBy": "FM-35",
-          "accept": "When manifest.json is absent, shows clean 'Narration offline' state without console errors"
+          "accept": "Displays green WPM badge when narration fits inside shot window"
         }
       ],
       "states": [
         {
-          "state": "pacing-gate-pass",
-          "entry": "3 Procedure > Inspector > Pacing tab",
-          "data": "compile().pacing + decideGate(pacing)"
+          "state": "rail-pacing-tab",
+          "entry": "3 Procedure → Right Rail → Pacing",
+          "data": "src/core/pacing/ + vo.note"
         }
       ],
       "controls": [
         {
-          "does": "Switches inspector tabs (Steps / Findings / Pacing / VO)",
-          "feature": "FM-35"
+          "feature": "FM-35",
+          "does": "Switches inspector between Steps, Findings, Pacing, and VO"
         },
         {
-          "does": "Clicks a pacing bar to jump directly to shot start",
-          "feature": "FM-36"
+          "feature": "FM-36",
+          "does": "Inspects ADR-0005 lead-in/motion/settle shot timing"
         },
         {
-          "does": "Auditions individual step voice-over segment",
-          "feature": "FM-37"
+          "feature": "FM-37",
+          "does": "Audits VO clip duration vs. shot length"
         }
       ],
       "later": [
-        "Export gate override audit log with reviewer signature"
+        "In-browser WebSpeech TTS preview"
       ],
-      "hash": "ec488f4719c1b932"
+      "hash": "4db7b992cd58574c"
     },
     {
-      "board": "W-S14-cadswarm-split-bridge.dc.html",
+      "board": "W-S14-cadswarm-live-bridge.dc.html",
       "screen": "W-S14",
       "title": "CadSwarmPlayer Split-Screen Authoring & TCP Live Bridge",
       "wave": "W3D",
@@ -1146,7 +1148,7 @@
         {
           "kind": "NEW",
           "feature": "FM-38",
-          "badge": "NEW · FM-38 · TCP BRIDGE STATUS"
+          "badge": "NEW · FM-38 · TCP :7890 BRIDGE STATUS"
         },
         {
           "kind": "NEW",
@@ -1164,58 +1166,58 @@
           "id": "FM-38",
           "source": "AUD-06",
           "status": "new",
-          "summary": "Local CadSwarmPlayer bridge status pill (port 7890) and reconnect",
+          "summary": "TCP 127.0.0.1:7890 live-bridge connection pill",
           "location": "src/viewer/swarm/swarmBridgePanel.ts",
-          "does": "Probes local bridge health and shows Connected / Not Running state with exact launch hint",
+          "does": "Reports connected/offline status and last streamed entity count (e.g. 312 entities)",
           "blockedBy": "FM-04",
-          "accept": "When player is offline, displays clean 'Not connected' badge with zero unhandled rejections"
+          "accept": "Shows honest Offline state when CadSwarmPlayer is not running"
         },
         {
           "id": "FM-39",
           "source": "AUD-06",
           "status": "new",
-          "summary": "Step & sheet selector (elevation / deck-plan / combined) + Stream Live button",
+          "summary": "Stream active procedure step as JSONL primitives",
           "location": "src/viewer/swarm/swarmBridgePanel.ts",
-          "does": "Compiles active step via seq-to-dxf bridge and streams JSONL entities to CadSwarmPlayer",
+          "does": "Triggers compile-seq bridge for active step s3/s6/s8",
           "blockedBy": "FM-38",
-          "accept": "Click 'Stream Step s3 (Combined)'; streams 312 entities and shows entity count + physics summary"
+          "accept": "Streams 312 entities (313 JSONL messages incl. Reset) to :7890"
         },
         {
           "id": "FM-40",
           "source": "AUD-06",
           "status": "new",
-          "summary": "In-browser split-screen preview of streamed 2D Method-Statement geometry",
-          "location": "src/viewer/swarm/swarmPreviewCanvas.ts",
-          "does": "Mirrors the compiled 2D elevation + deck-plan vector entities beside the .seq.json step list",
-          "blockedBy": "FM-39",
-          "accept": "Selecting Step s5 updates split preview radius, boom angle, and sling utilization immediately"
+          "summary": "Split-screen A3 drafting preview synced to active step",
+          "location": "src/viewer/swarm/swarmBridgePanel.ts",
+          "does": "Shows live elevation + plan drafting sheet next to procedure controls",
+          "blockedBy": "FM-38",
+          "accept": "Switching step updates boom angle, radius, and hook load callouts"
         }
       ],
       "states": [
         {
-          "state": "swarm-connected",
-          "entry": "Header > 6 Swarm > Connected",
-          "data": "cad-swarm-player JSONL stream (312 entities)"
+          "state": "swarm-bridge-live",
+          "entry": "3 Procedure → CadSwarm Bridge",
+          "data": "127.0.0.1:7890 JSONL stream"
         }
       ],
       "controls": [
         {
-          "does": "Checks local CadSwarmPlayer TCP bridge connectivity",
-          "feature": "FM-38"
+          "feature": "FM-38",
+          "does": "Probes local CadSwarmPlayer TCP :7890 health"
         },
         {
-          "does": "Streams selected step & sheet (elevation / deck-plan / combined) live",
-          "feature": "FM-39"
+          "feature": "FM-39",
+          "does": "Streams current step JSONL entities to CadSwarmPlayer"
         },
         {
-          "does": "Toggles split-screen 2D vector preview alongside step controls",
-          "feature": "FM-40"
+          "feature": "FM-40",
+          "does": "Previews compiled combined A3 drafting sheet"
         }
       ],
       "later": [
-        "Multi-cursor playback speed scrubbing directly from web UI"
+        "Bidirectional selection from egui back to web"
       ],
-      "hash": "b9a25c4857c1fb54"
+      "hash": "10ebc9977134e82f"
     },
     {
       "board": "W-S15-a3-sheet-composer.dc.html",
@@ -1245,47 +1247,47 @@
           "id": "FM-41",
           "source": "AUD-06",
           "status": "new",
-          "summary": "ISO A3 (420×297 mm) sheet preview with editable Title Block & Revision rows",
+          "summary": "ISO A3 title & revision block editor (Doc No, Rev, Scale, Checker)",
           "location": "src/viewer/swarm/sheetComposer.ts",
-          "does": "Previews 1..8 / A..F grid zones, SWL schedule, BOM, and editable Rev/Originator/Checker fields",
-          "blockedBy": "FM-40",
-          "accept": "Edit Drawing No. and Rev 0B; A3 title block preview updates live with FICTIONAL SAMPLE guard"
+          "does": "Edits drawing metadata and previews live A3 border + title block",
+          "blockedBy": "FM-16",
+          "accept": "All title-block fields stay fictional-tagged and export verbatim into DXF"
         },
         {
           "id": "FM-42",
           "source": "AUD-06",
           "status": "new",
-          "summary": "Batch all-steps DXF / PDF Method-Statement lift-pack generator",
+          "summary": "Batch multi-step lift-pack DXF/PDF sheet bundler",
           "location": "src/viewer/swarm/sheetComposer.ts",
-          "does": "Exports combined A3 sheets for all procedure steps in either paper-mm or 1:1 model-mm space",
+          "does": "Queues selected steps (s1..s8) into a numbered A3 sheet set",
           "blockedBy": "FM-41",
-          "accept": "Click 'Export All 10 Steps (.dxf)'; produces clean AC1009 DXF bundle with valid TABLES"
+          "accept": "Generates deterministic sheet index SH-01..SH-04"
         }
       ],
       "states": [
         {
-          "state": "a3-preview",
-          "entry": "6 Swarm > Sheet Composer",
-          "data": "A3 420x297 mm layout + Step s3 BOM"
+          "state": "a3-sheet-preview",
+          "entry": "1 CAD & drafting → Files ▾ → A3 Composer",
+          "data": "ISO A3 420×297mm · 1:250"
         }
       ],
       "controls": [
         {
-          "does": "Updates A3 Title Block and bottom-up Revision Block metadata",
-          "feature": "FM-41"
+          "feature": "FM-41",
+          "does": "Edits ISO A3 title block and revision metadata"
         },
         {
-          "does": "Exports single or all-steps Method-Statement DXF bundle",
-          "feature": "FM-42"
+          "feature": "FM-42",
+          "does": "Exports multi-step A3 lift-pack DXF set"
         }
       ],
       "later": [
-        "Vector PDF lift-pack binder with cover sheet and table of contents"
+        "Vector PDF direct plot export"
       ],
-      "hash": "6c75fb4b9e07d739"
+      "hash": "b7f20a7653759884"
     },
     {
-      "board": "W-S16-medr-register.dc.html",
+      "board": "W-S16-medr-document-register.dc.html",
       "screen": "W-S16",
       "title": "MEDR (Master Engineering Document Register)",
       "wave": "W3E",
@@ -1318,58 +1320,58 @@
           "id": "FM-43",
           "source": "AUD-07",
           "status": "new",
-          "summary": "Master Engineering Document Register linking .seq, .cad, .dxf, and physics artifacts",
+          "summary": "Filterable MEDR table of project CAD, SEQ, DXF, and physics deliverables",
           "location": "src/viewer/medr/medrRegister.ts",
-          "does": "Lists every project deliverable with Doc No, Discipline, Rev, Status (IFA/IFR/AFC), and one-click open",
-          "blockedBy": "FM-04",
-          "accept": "Click Doc NB04-TI-MS-003 in MEDR; opens exact Step s3 A3 sheet in Studio"
+          "does": "Tracks doc number, title, discipline, revision, and freshness hash",
+          "blockedBy": "FM-01",
+          "accept": "Filters by discipline/status and exports MEDR CSV"
         },
         {
           "id": "FM-44",
           "source": "AUD-07",
           "status": "new",
-          "summary": "Revision lifecycle tracker (0A -> 0B IFR -> 0C AFC) with Originator/Checker/Approver",
-          "location": "src/viewer/medr/medrModel.ts",
-          "does": "Enforces pure state transitions and blocks AFC issue if any Pacing Gate or Error Finding is open",
+          "summary": "Revision progression pills (0A → 0B → IFR → IFA → AFC)",
+          "location": "src/viewer/medr/medrRegister.ts",
+          "does": "Records originator, checker, and approver sign-off milestones",
           "blockedBy": "FM-43",
-          "accept": "Attempt AFC promotion with open error finding; blocked with explicit finding count"
+          "accept": "Blocks AFC promotion when open critical CRS count > 0"
         },
         {
           "id": "FM-45",
           "source": "AUD-07",
           "status": "new",
-          "summary": "Open CRS (Comment Resolution Sheet) counter & filter per MEDR row",
+          "summary": "Linked CRS comment counts per deliverable row",
           "location": "src/viewer/medr/medrRegister.ts",
-          "does": "Displays open vs closed CRS comment badges and filters register by discipline or status",
+          "does": "Cross-links open redline comments directly to 2D/3D coordinates",
           "blockedBy": "FM-43",
-          "accept": "Filter by 'Open CRS > 0'; table isolates only deliverables awaiting engineer response"
+          "accept": "Clicking CRS pill opens pinned comments on target board"
         }
       ],
       "states": [
         {
-          "state": "medr-populated",
-          "entry": "Header > 5 MEDR",
-          "data": "samples/north-basin-b04.medr.json (fictional)"
+          "state": "medr-grid",
+          "entry": "Project Browser → MEDR Register",
+          "data": "Fictional MEDR manifest"
         }
       ],
       "controls": [
         {
-          "does": "Filters MEDR by discipline, status, or open CRS count and opens linked artifact",
-          "feature": "FM-43"
+          "feature": "FM-43",
+          "does": "Filters MEDR deliverables by discipline and revision"
         },
         {
-          "does": "Promotes document revision with Pacing/Findings pre-check",
-          "feature": "FM-44"
+          "feature": "FM-44",
+          "does": "Advances revision gate with checker/approver validation"
         },
         {
-          "does": "Opens CRS comment drawer for the selected MEDR row",
-          "feature": "FM-45"
+          "feature": "FM-45",
+          "does": "Jumps from MEDR row to open CRS comment threads"
         }
       ],
       "later": [
-        "Import/Export Aconex & Procore MEDR CSV templates"
+        "Aconex / Procore transmittal export"
       ],
-      "hash": "cf5484816f3a3a6f"
+      "hash": "e0394cfbe60e4215"
     },
     {
       "board": "W-S17-procedure-gantt-spread.dc.html",
@@ -1399,47 +1401,47 @@
           "id": "FM-46",
           "source": "AUD-08",
           "status": "new",
-          "summary": "Time-scaled Procedure Gantt bidirectionally synced with .seq.json & scrubber",
+          "summary": "Time-scaled Procedure Gantt derived from src/core/timeline.ts",
           "location": "src/viewer/schedule/procedureGantt.ts",
-          "does": "Renders step bars, hold diamonds, and live playhead synchronized with evaluate(timeline, t)",
+          "does": "Plots step bars, hold-point diamonds, and total operation duration",
           "blockedBy": "FM-06",
-          "accept": "Click bar s5 in Gantt; 3D procedure seeks to s5 start and playhead aligns to T+02:15"
+          "accept": "Editing step duration in W-S03 updates Gantt bar widths immediately"
         },
         {
           "id": "FM-47",
           "source": "AUD-08",
           "status": "new",
-          "summary": "Marine spread resource swimlanes (HLV-9000, Cargo Barge CB-12, Tugs, ROV)",
-          "location": "src/viewer/schedule/spreadLanes.ts",
-          "does": "Shows equipment occupancy, standby buffers, and weather-window contingency float",
+          "summary": "Marine spread swimlanes (HLV-9000, CB-12 Barge, AHT Tugs, ROV)",
+          "location": "src/viewer/schedule/procedureGantt.ts",
+          "does": "Visualizes vessel occupancy and weather contingency buffer",
           "blockedBy": "FM-46",
-          "accept": "Displays total 4h 35m operational duration + 1h 30m weather contingency buffer"
+          "accept": "Highlights overlapping vessel critical-path commitments"
         }
       ],
       "states": [
         {
-          "state": "gantt-spread",
-          "entry": "Header > 4 Gantt & 4D > Gantt view",
-          "data": "compile(procedure).timeline.steps"
+          "state": "gantt-marine-spread",
+          "entry": "3 Procedure → Gantt Schedule",
+          "data": "timeline.steps (370 min total)"
         }
       ],
       "controls": [
         {
-          "does": "Clicks or drags Gantt step bar to seek 3D timeline or adjust duration",
-          "feature": "FM-46"
+          "feature": "FM-46",
+          "does": "Scrubs time-scaled procedure Gantt and hold points"
         },
         {
-          "does": "Toggles marine spread resource swimlanes and weather contingency float",
-          "feature": "FM-47"
+          "feature": "FM-47",
+          "does": "Filters marine spread occupancy swimlanes"
         }
       ],
       "later": [
-        "Primavera P6 (.xer) / Solvarium schedule interchange"
+        ".slv / .yrm interchange with Solvarium & Milestonium"
       ],
-      "hash": "acd42133a42ba694"
+      "hash": "8e4b31140ffc4193"
     },
     {
-      "board": "W-S18-fourd-clock-tide-crs.dc.html",
+      "board": "W-S18-fourd-clock-weather-crs.dc.html",
       "screen": "W-S18",
       "title": "4D Clock, Tide/Weather Window & Redline/CRS Review",
       "wave": "W3E",
@@ -1465,7 +1467,7 @@
           "kind": "PARTIAL",
           "feature": "FM-50",
           "badge": "PARTIAL · FM-50 · PINNED 2D/3D CRS",
-          "gap": "sharing/team.js captures text notes only; needs coordinate-pinned redlines linked to MEDR."
+          "gap": "Upgrades sharing/team.js notes into coordinate-pinned CRS threads."
         }
       ],
       "tickets": [
@@ -1473,58 +1475,58 @@
           "id": "FM-48",
           "source": "AUD-09",
           "status": "new",
-          "summary": "4D Calendar Clock (UTC / Local) synchronized with tidal height curve (LAT/MSL)",
+          "summary": "4D calendar clock synced to LAT/MSL tidal elevation curve",
           "location": "src/viewer/schedule/fourDClockPanel.ts",
-          "does": "Maps T+HH:MM to real operational start time and plots tide level against under-keel / seabed clearance",
+          "does": "Maps T+HH:MM onto real UTC/local tide height for under-keel clearance",
           "blockedBy": "FM-46",
-          "accept": "Shift T0 start by +2 hours; tidal elevation at Step s5 splash-zone updates automatically"
+          "accept": "Scrubbing 4D clock updates tide elevation and clearance margin"
         },
         {
           "id": "FM-49",
           "source": "AUD-09",
           "status": "new",
-          "summary": "Weather-window operability strip (Hs, Tp, Wind kt) against lift limits",
-          "location": "src/viewer/schedule/weatherWindow.ts",
-          "does": "Overlays forecast Hs (m) and wind (kt) against max allowable lift criteria (Hs <= 1.5 m, Wind <= 20 kt)",
+          "summary": "Hs / Tp / Wind GO/NO-GO weather window operability strip",
+          "location": "src/viewer/schedule/fourDClockPanel.ts",
+          "does": "Flags forecast windows exceeding Hs <= 1.5m or wind <= 20 kt limits",
           "blockedBy": "FM-48",
-          "accept": "Highlights green GO window vs amber/red NO-GO window across the 24-hour forecast"
+          "accept": "Displays green GO window and amber/red NO-GO exceedance bands"
         },
         {
           "id": "FM-50",
           "source": "AUD-09",
           "status": "partial",
-          "summary": "Pinned 2D/3D engineering redline & CRS review threads (replacing team.js modal)",
-          "location": "src/viewer/review/crsPinLayer.ts",
-          "does": "Anchors CRS comments to exact (stepId, x, y, z) coordinates and syncs open count to MEDR",
+          "summary": "Coordinate-pinned 2D/3D CRS redlines linked to MEDR",
+          "location": "src/viewer/schedule/fourDClockPanel.ts",
+          "does": "Pins reviewer comments to (x,y,z) coordinates with Open/Resolved state",
           "blockedBy": "FM-45",
-          "accept": "Drop pin on Padeye LP2 in Step s3; clicking pin later seeks to s3 and focuses LP2"
+          "accept": "Clicking pinned CRS row focuses viewport on target coordinate"
         }
       ],
       "states": [
         {
-          "state": "fourd-go-window",
-          "entry": "Header > 4 Gantt & 4D > 4D Clock & Tide",
-          "data": "Fictional 24h tide + Hs/wind forecast + CRS pins"
+          "state": "4d-weather-crs",
+          "entry": "3 Procedure → 4D Clock & CRS",
+          "data": "Fictional tide + metocean + CRS pins"
         }
       ],
       "controls": [
         {
-          "does": "Adjusts operational T0 start time and recomputes tidal clearance",
-          "feature": "FM-48"
+          "feature": "FM-48",
+          "does": "Scrubs 4D clock across LAT/MSL tide curve"
         },
         {
-          "does": "Checks forecast Hs/Tp/Wind against allowable lift operability limits",
-          "feature": "FM-49"
+          "feature": "FM-49",
+          "does": "Audits Hs/Tp/wind GO/NO-GO weather operability window"
         },
         {
-          "does": "Drops or focuses coordinate-pinned 2D/3D CRS redline threads",
-          "feature": "FM-50"
+          "feature": "FM-50",
+          "does": "Pins and resolves coordinate-linked 2D/3D CRS redlines"
         }
       ],
       "later": [
-        "Live MetOcean GRIB/JSON forecast file import"
+        "Live metocean GRIB forecast feed"
       ],
-      "hash": "d59a85ddac452e6f"
+      "hash": "722927b19c6a7f2c"
     }
   ]
 }
