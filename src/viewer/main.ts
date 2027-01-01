@@ -57,8 +57,15 @@ const preview = (d: Design) => compileLinked(linkProcedure(sample, d), d.cad, d.
 const original = parsed.procedure;
 let design = readDesign(new URLSearchParams());
 let warning: string | undefined;
+const modeParam = params.get("mode");
 let stageName: Stage =
-  params.get("mode") === "cad" ? "cad" : params.get("mode") === "sim" ? "sim" : "procedure";
+  modeParam === "studio"
+    ? "studio"
+    : modeParam === "cad"
+      ? "cad"
+      : modeParam === "sim"
+        ? "sim"
+        : "procedure";
 try {
   design = readDesign(params);
   const result = preview(design);
@@ -68,7 +75,7 @@ try {
   stageName = "cad";
   warning = "Invalid design link. Showing the fictional example, not the supplied inputs.";
 }
-let linked = params.has("mode") && ["cad", "sim", "procedure"].includes(params.get("mode")!);
+let linked = params.has("mode") && ["studio", "cad", "sim", "procedure"].includes(params.get("mode")!);
 let { timeline, findings, pacing } = linked ? preview(design) : compile(original, undefined, options);
 let narration = createNarrationPlayer(timeline.narration, vo.base);
 let gate = decideGate(pacing);

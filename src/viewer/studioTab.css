@@ -1,0 +1,235 @@
+#studio-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px);
+  min-height: 0;
+  background: #f7f8fa;
+  color: #162730;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.st-viewport {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.st-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #d8e0e4;
+}
+.st-pill {
+  font: 600 11px ui-monospace, monospace;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #edf1f3;
+  color: #536570;
+}
+.st-pill.ok {
+  background: #d1fadf;
+  color: #05603a;
+}
+.st-pill.warn {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.st-pill.fail {
+  background: #fee4e2;
+  color: #b42318;
+}
+.st-stage {
+  position: relative;
+  min-height: 280px;
+  background: linear-gradient(180deg, #f7f9fa, #eef2f5);
+  overflow: hidden;
+}
+.st-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  color: #536570;
+}
+.st-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #fff;
+  border-top: 1px solid #d8e0e4;
+  padding: 10px 0;
+}
+.st-metrics > div {
+  padding: 0 16px;
+  font-size: 11.5px;
+  color: #536570;
+}
+.st-metrics > div + div {
+  border-left: 1px solid #d8e0e4;
+}
+.st-metrics strong {
+  display: block;
+  color: #162730;
+  font: 600 14px ui-monospace, monospace;
+}
+.st-panel {
+  border-left: 1px solid #d8e0e4;
+  background: #fff;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.st-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #d8e0e4;
+  background: #f8fafb;
+}
+.st-steps button {
+  border: 1px solid #d8e0e4;
+  background: #fff;
+  color: #354954;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 7px 6px;
+  border-radius: 7px;
+}
+.st-steps button[aria-pressed="true"] {
+  background: #007565;
+  border-color: #007565;
+  color: #fff;
+}
+.st-scroll {
+  overflow: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.st-card {
+  border: 1px solid #d8e0e4;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fbfcfd;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.st-card h3 {
+  margin: 0;
+  font-size: 13.5px;
+  letter-spacing: -0.2px;
+}
+.st-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.st-sliders label {
+  display: grid;
+  grid-template-columns: 105px 1fr 56px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.st-sliders output {
+  text-align: right;
+  font-family: ui-monospace, monospace;
+  font-weight: 600;
+}
+.st-py-wrap {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  border: 1px solid #1e3a5f;
+  border-radius: 7px;
+  background: #0f233d;
+  overflow: hidden;
+  min-height: 230px;
+  max-height: 360px;
+}
+.st-py-gutter {
+  margin: 0;
+  padding: 10px 6px;
+  background: #0a192c;
+  color: #6b89ad;
+  text-align: right;
+  user-select: none;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow: hidden;
+}
+.st-py-stack {
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+}
+.st-py-highlight,
+.st-py-input {
+  margin: 0;
+  padding: 10px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  tab-size: 4;
+  white-space: pre;
+  word-wrap: normal;
+  min-height: 230px;
+  width: 100%;
+}
+.st-py-highlight {
+  pointer-events: none;
+  color: #e8f0fb;
+}
+.st-py-input {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: #ffd166;
+  outline: none;
+}
+.py-kw { color: #7dd3fc; font-weight: 600; }
+.py-api { color: #5eead4; font-weight: 600; }
+.py-str { color: #fcd34d; }
+.py-num { color: #fda4af; }
+.py-cm { color: #7f9bb8; font-style: italic; }
+.st-btn-primary {
+  background: #007565;
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.st-btn-primary:hover:not(:disabled) {
+  background: #005e55;
+}
+.st-console {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #0f233d;
+  color: #d9e6f6;
+  font: 11.5px/1.45 ui-monospace, monospace;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+@media (max-width: 960px) {
+  #studio-lab {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+  .st-panel {
+    border-left: 0;
+    border-top: 1px solid #d8e0e4;
+  }
+}

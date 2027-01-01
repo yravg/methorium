@@ -1,7 +1,7 @@
 #app {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
-body:is([data-stage="cad"], [data-stage="sim"]) #app {
+body:is([data-stage="studio"], [data-stage="cad"], [data-stage="sim"]) #app {
   grid-template-rows: auto minmax(0, 1fr);
 }
 #workspace-head,

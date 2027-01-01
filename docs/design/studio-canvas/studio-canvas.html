@@ -1,0 +1,1738 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Methorium Wave 3 — Studio UI Design Canvas (W-S01..W-S18)</title>
+<style>
+:root {
+  --bg-canvas: #f1f4f6;
+  --bg-chrome: #f7f9fa;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f8fafb;
+  --bg-hover: #edf2f4;
+  --bg-selected: #e3f3ee;
+  --border: #d8e0e4;
+  --border-strong: #b8c6cd;
+  --ink-primary: #162730;
+  --ink-secondary: #354954;
+  --ink-muted: #536570;
+  --brand-teal: #007565;
+  --brand-teal-hover: #005e55;
+  --brand-teal-soft: #e3f3ee;
+  --blueprint-navy: #0f2f57;
+  --blueprint-ink: #e8f0fb;
+  --status-pass: #05603a;
+  --status-pass-bg: #d1fadf;
+  --status-warn: #9a3412;
+  --status-warn-bg: #ffedd5;
+  --status-fail: #b42318;
+  --status-fail-bg: #fee4e2;
+  --status-info: #1d4ed8;
+  --status-info-bg: #dbeafe;
+  --cad-struct-main: #162730;
+  --cad-rigging-sling: #007565;
+  --cad-crane-boom: #b54708;
+  --cad-barge-deck: #1d4ed8;
+  --cad-waterline: #0284c7;
+  --cad-seabed-target: #7c3aed;
+  --cad-cog-envelope: #dc2626;
+  --cad-dim-annot: #475569;
+  --cad-centerline: #0f766e;
+  --cad-hidden-edge: #64748b;
+  --cad-title-border: #0f172a;
+  --cad-redline-crs: #e11d48;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+[data-theme="dark"] {
+  --bg-canvas: #0b192c;
+  --bg-chrome: #0f233d;
+  --bg-surface: #132c4c;
+  --bg-surface-alt: #17355b;
+  --bg-hover: #1e416d;
+  --bg-selected: #124b4a;
+  --border: rgba(232, 240, 251, 0.16);
+  --border-strong: rgba(232, 240, 251, 0.30);
+  --ink-primary: #e8f0fb;
+  --ink-secondary: #c1d4ec;
+  --ink-muted: #8da9cc;
+  --brand-teal: #2dd4bf;
+  --brand-teal-hover: #14b8a6;
+  --brand-teal-soft: rgba(45, 212, 191, 0.15);
+  --blueprint-navy: #081424;
+  --blueprint-ink: #f8fafc;
+  --status-pass: #6ee7b7;
+  --status-pass-bg: rgba(16, 185, 129, 0.18);
+  --status-warn: #fcd34d;
+  --status-warn-bg: rgba(245, 158, 11, 0.18);
+  --status-fail: #fda4af;
+  --status-fail-bg: rgba(244, 63, 94, 0.22);
+  --status-info: #93c5fd;
+  --status-info-bg: rgba(59, 130, 246, 0.20);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-canvas);color:var(--ink-primary);font:13px/1.45 var(--font-sans)}
+code,pre{font-family:var(--font-mono)}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--bg-surface);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.3px}
+.brand-badge{font:600 10.5px var(--font-mono);padding:2px 7px;border-radius:99px;background:var(--brand-teal-soft);color:var(--brand-teal)}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.controls input,.controls select,.controls button{font:12px var(--font-sans);padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-surface);color:var(--ink-primary);cursor:pointer}
+.controls button.active{background:var(--brand-teal);color:#fff;border-color:var(--brand-teal)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--bg-chrome);border-bottom:1px solid var(--border);font-size:12px;color:var(--ink-secondary)}
+.stats b{color:var(--ink-primary);font-family:var(--font-mono)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 88px)}
+.workspace.stories-hidden{grid-template-columns:minmax(0,1fr)}
+.workspace.stories-hidden .stories-rail{display:none}
+.canvas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:16px;padding:16px;align-content:start}
+.canvas-grid.focus-mode{grid-template-columns:minmax(0,1040px);justify-content:center}
+.board{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.board-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:8px}
+.board-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.board-title h2{margin:0;font-size:15px;letter-spacing:-.2px}
+.scr-id{font:700 11px var(--font-mono);padding:2px 7px;border-radius:5px;background:var(--blueprint-navy);color:var(--blueprint-ink)}
+.wave-pill{font:600 10.5px var(--font-mono);padding:2px 6px;border-radius:4px;background:var(--bg-hover);color:var(--ink-secondary)}
+.board-target{font-size:11.5px;color:var(--ink-muted)}
+.board-gap{margin:0;font-size:12px;color:var(--ink-secondary)}
+.marker-row,.state-bar,.ctrl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.newtag{font:600 10.5px var(--font-mono);padding:2px 7px;border-radius:4px;background:var(--status-pass-bg);color:var(--status-pass)}
+.parttag{font:600 10.5px var(--font-mono);padding:2px 7px;border-radius:4px;background:var(--status-warn-bg);color:var(--status-warn)}
+.latertag{font:600 10.5px var(--font-mono);padding:2px 7px;border-radius:4px;background:var(--bg-hover);color:var(--ink-muted);border:1px dashed var(--border-strong);cursor:not-allowed}
+.st-btn{font:600 11.5px var(--font-sans);padding:4px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-surface-alt);color:var(--ink-secondary);cursor:pointer}
+.st-btn.active{background:var(--brand-teal-soft);color:var(--brand-teal);border-color:var(--brand-teal)}
+.st-panel{display:none;flex-direction:column;gap:8px}
+.st-panel.active{display:flex}
+.st-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--ink-muted)}
+.st-summary{margin:0;font-size:12px;color:var(--ink-secondary)}
+.win{border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--bg-chrome);padding:10px;overflow:hidden}
+.ctrl-chip{font:11.5px var(--font-sans);padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg-surface-alt);color:var(--ink-primary);cursor:pointer;text-align:left}
+.ctrl-chip:hover{border-color:var(--brand-teal);background:var(--brand-teal-soft)}
+.tkt-drawer{border-top:1px solid var(--border);padding-top:8px;font-size:12px}
+.tkt-drawer summary{cursor:pointer;font-weight:600;color:var(--ink-secondary)}
+.tkt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.tkt{border:1px solid var(--border);border-left:3px solid var(--brand-teal);border-radius:6px;padding:8px 10px;background:var(--bg-surface-alt);display:flex;flex-direction:column;gap:4px}
+.tkt[data-status="partial"]{border-left-color:var(--status-warn)}
+.tkt-head{display:flex;align-items:center;gap:6px;font:600 11px var(--font-mono)}
+.tkt-id{color:var(--brand-teal)}
+.tkt-src{color:var(--ink-muted)}
+.tkt-st{margin-left:auto;padding:1px 5px;border-radius:4px;font-size:10px}
+.tkt-st.new{background:var(--status-pass-bg);color:var(--status-pass)}
+.tkt-st.partial{background:var(--status-warn-bg);color:var(--status-warn)}
+.tkt-sum{font-weight:600;font-size:12px}
+.tkt-dl{display:grid;grid-template-columns:72px 1fr;gap:2px 6px;margin:2px 0 0;font-size:11px}
+.tkt-dl dt{color:var(--ink-muted);font-weight:600}
+.tkt-dl dd{margin:0;color:var(--ink-secondary);overflow-wrap:anywhere}
+.stories-rail{border-left:1px solid var(--border);background:var(--bg-surface);padding:12px;overflow:auto;max-height:calc(100vh - 88px);position:sticky;top:88px}
+.story-group{margin-bottom:14px}
+.story-gh{display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.story-gh span{font:700 10.5px var(--font-mono);color:var(--brand-teal)}
+.tkt.compact{margin-bottom:6px}
+.tkt-acc{font-size:11px;color:var(--ink-muted)}
+.matrix-view{padding:16px}
+.matrix-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-surface)}
+.matrix-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.matrix-tbl th,.matrix-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+.matrix-tbl th{background:var(--bg-chrome);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}
+.jump-link{font:700 11.5px var(--font-mono);color:var(--brand-teal);text-decoration:none}
+/* Mock board interior components */
+.mock-3frame{display:grid;grid-template-columns:138px minmax(0,1fr) 128px;gap:8px;font-size:11px}
+.mock-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px}
+.mock-card{display:flex;flex-direction:column;gap:8px;font-size:11.5px}
+.m-rail,.m-stage,.m-side,.m-pane{background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;padding:7px;min-width:0}
+.m-hd{font:700 10px var(--font-mono);color:var(--ink-muted);letter-spacing:.05em;margin-bottom:5px}
+.m-pill{display:inline-block;font:600 10px var(--font-mono);padding:1px 6px;border-radius:4px}
+.m-pill.pass{background:var(--status-pass-bg);color:var(--status-pass)}
+.m-pill.warn{background:var(--status-warn-bg);color:var(--status-warn)}
+.m-pill.fail{background:var(--status-fail-bg);color:var(--status-fail)}
+.m-pill.info{background:var(--status-info-bg);color:var(--status-info)}
+.m-tree{display:flex;flex-direction:column;gap:2px;margin-top:5px}
+.m-node{font-weight:600;padding:2px 4px;border-radius:4px}
+.m-node.active{background:var(--brand-teal-soft);color:var(--brand-teal)}
+.m-leaf{padding-left:12px;color:var(--ink-muted);font-family:var(--font-mono);font-size:10px}
+.m-bar,.m-subbar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+.m-kbd{font:600 10px var(--font-mono);padding:1px 5px;border:1px solid var(--border);border-radius:4px}
+.m-svg{width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:4px;margin:5px 0}
+.m-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.m-kpis>div{background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:5px;padding:5px 6px}
+.m-kpis span{display:block;font-size:10px;color:var(--ink-muted)}
+.m-kpis b{font:600 11.5px var(--font-mono)}
+.m-kpis b.ok,.ok{color:var(--status-pass)}
+.m-kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--border);font-size:11px}
+.m-kv span{color:var(--ink-muted)}
+.m-ribbon{display:flex;gap:4px;flex-wrap:wrap}
+.m-tab{padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-surface-alt);font-size:11px}
+.m-tab.active{background:var(--brand-teal-soft);color:var(--brand-teal);border-color:var(--brand-teal);font-weight:600}
+.m-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.m-tbl th,.m-tbl td{padding:4px 5px;border-bottom:1px solid var(--border);text-align:left}
+.m-tbl tr.sel{background:var(--brand-teal-soft)}
+.m-code{margin:0;padding:7px;background:var(--blueprint-navy);color:var(--blueprint-ink);border-radius:5px;font-size:10.5px;overflow:auto;line-height:1.45}
+.m-btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.m-btn{padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--bg-surface-alt);font-weight:600;font-size:11px}
+.m-btn.primary{background:var(--brand-teal);color:#fff;border-color:var(--brand-teal)}
+.m-note{margin:0;color:var(--ink-secondary);font-size:11.5px}
+.m-modal-wrap{display:flex;justify-content:center;padding:6px}
+.m-palette{width:100%;max-width:400px;background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:8px;padding:8px}
+.m-pal-in{padding:5px 7px;border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);margin-bottom:4px}
+.m-pal-row{display:flex;justify-content:space-between;padding:4px 6px;border-radius:4px;font-size:11px}
+.m-pal-row.active{background:var(--brand-teal-soft);color:var(--brand-teal);font-weight:600}
+.m-a3{border:2px solid var(--ink-primary);border-radius:4px;padding:8px;display:grid;grid-template-columns:1fr 140px;gap:8px;background:var(--bg-surface)}
+.m-a3-main{display:flex;flex-direction:column;justify-content:center;gap:4px;border-right:1px solid var(--border);padding-right:8px}
+.m-a3-tb>div{border-bottom:1px solid var(--border);padding:3px 0;font-size:10px}
+.m-a3-tb span{display:block;color:var(--ink-muted)}
+.m-gantt{display:flex;flex-direction:column;gap:5px}
+.m-g-row{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center}
+.m-g-track{position:relative;height:18px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:4px}
+.m-g-track i{position:absolute;top:2px;bottom:2px;border-radius:3px;background:var(--brand-teal-soft);color:var(--brand-teal);font:600 9.5px/14px var(--font-mono);padding:0 4px;font-style:normal;white-space:nowrap}
+.m-g-track i.accent{background:var(--brand-teal);color:#fff}
+.toast{position:fixed;bottom:14px;right:14px;z-index:50;background:var(--blueprint-navy);color:var(--blueprint-ink);padding:8px 12px;border-radius:7px;font-size:12px;display:none}
+@media (max-width:1050px){.workspace{grid-template-columns:1fr}.stories-rail{display:none}.canvas-grid{grid-template-columns:1fr}.mock-3frame,.mock-split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 9L16 2l14 7v14l-14 7-14-7z" fill="#007565"/><path d="M7 22V10l9 5 9-5v12m-9-7v11" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+    Methorium Wave 3 Studio Canvas
+    <span class="brand-badge">FICTIONAL SAMPLE</span>
+  </div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Filter W-Sxx, FM-xx, title…" aria-label="Filter boards" />
+    <select id="wave-filter" aria-label="Filter by wave">
+      <option value="ALL">All Waves (W3A–W3E)</option>
+      <option value="W3A">W3A · Shell &amp; 3D Studio</option>
+      <option value="W3B">W3B · Authoring &amp; CAD</option>
+      <option value="W3C">W3C · Physics &amp; Solvers</option>
+      <option value="W3D">W3D · Procedure &amp; Swarm</option>
+      <option value="W3E">W3E · MEDR, Gantt &amp; 4D</option>
+    </select>
+    <select id="kind-filter" aria-label="Filter by marker">
+      <option value="ALL">All Markers</option>
+      <option value="NEW">NEW only</option>
+      <option value="PARTIAL">PARTIAL only</option>
+    </select>
+    <button type="button" id="view-grid" class="active">Canvas Grid</button>
+    <button type="button" id="view-focus">Focus</button>
+    <button type="button" id="view-matrix">Coverage Matrix</button>
+    <button type="button" id="toggle-stories" class="active">Stories Panel</button>
+    <button type="button" id="toggle-theme">Blueprint Dark</button>
+  </div>
+</header>
+<div class="stats">
+  <span>Boards: <b>18</b> (W-S01..W-S18)</span>
+  <span>Features: <b>50</b> (FM-01..FM-50)</span>
+  <span>Markers: <b>32 NEW</b> · <b>18 PARTIAL</b></span>
+  <span>States: <b>21</b></span>
+  <span>Sample: <b>North Basin B-04 Jacket Lift</b> (HLV-9000 / Cargo Barge CB-12)</span>
+</div>
+<div id="ws" class="workspace">
+  <main id="grid" class="canvas-grid">
+    <section class="board" id="W-S01" data-screen="W-S01" data-wave="W3A" data-kinds="PARTIAL NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S01</span>
+        <span class="wave-pill">W3A</span>
+        <h2>Three-Frame Studio Shell &amp; Project Browser</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/shell/studioShell.ts</code> · <span>&lt;480 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Workspace 2.0 is a 2-frame layout locked to a single hardcoded jacket sample; lacks a persistent Project Browser, local untracked folder indicator, and command palette.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-01" title="Has 2 frames (stage + right inspector); missing collapsible left Project/Asset Browser.">PARTIAL · FM-01 · 3-FRAME SHELL</span><span class="newtag" data-feature="FM-02" title="NEW · FM-02 · PROJECT BROWSER">NEW · FM-02 · PROJECT BROWSER</span><span class="newtag" data-feature="FM-03" title="NEW · FM-03 · COMMAND PALETTE">NEW · FM-03 · COMMAND PALETTE</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S01"><button type="button" class="st-btn active" data-state-btn="default-3frame" aria-pressed="true">3-Frame Active</button><button type="button" class="st-btn" data-state-btn="palette-open" aria-pressed="false">⌘K Palette</button></div>
+    <div class="st-panel active" data-state-panel="default-3frame">
+          <div class="st-meta"><span><b>Entry:</b> App start &gt; North Basin B-04 sample</span><span><b>Data:</b> <code>samples/jacket-lift.seq.json + samples/jacket-lift.cad.json</code></span></div>
+          <p class="st-summary">Left Project Browser expanded (236 px), central Studio stage, right Inspector (320 px).</p>
+          <div class="win"><div class="mock-3frame">
+          <div class="m-rail"><div class="m-hd">PROJECT BROWSER</div><div class="m-pill pass">FICTIONAL SAMPLE</div>
+            <div class="m-tree"><div class="m-node active">▸ North Basin B-04</div><div class="m-leaf">jacket-lift.seq.json</div><div class="m-leaf">jacket-lift.cad.json</div><div class="m-leaf">spreader-bar.step</div><div class="m-node">▸ Generated Studio</div><div class="m-leaf">padeye-lug-v2.glb</div></div></div>
+          <div class="m-stage"><div class="m-bar"><span>Studio Stage · Orthographic Iso</span><span class="m-kbd">⌘K Palette</span></div>
+            <svg viewBox="0 0 320 140" class="m-svg"><rect width="320" height="140" fill="var(--bg-surface-alt)"/><line x1="20" y1="115" x2="300" y2="115" stroke="var(--cad-waterline)" stroke-dasharray="4 3"/><polygon points="120,108 135,34 185,34 200,108" fill="none" stroke="var(--cad-struct-main)" stroke-width="2"/><line x1="160" y1="12" x2="135" y2="34" stroke="var(--cad-rigging-sling)" stroke-width="1.5"/><line x1="160" y1="12" x2="185" y2="34" stroke="var(--cad-rigging-sling)" stroke-width="1.5"/><circle cx="160" cy="68" r="4" fill="var(--cad-cog-envelope)"/><text x="170" y="71" font-size="9" fill="var(--cad-cog-envelope)">CoG</text></svg>
+            <div class="m-kpis"><div><span>Dry Mass</span><b>1,175.0 t</b></div><div><span>Hook Load</span><b>1,292.5 t</b></div><div><span>SWL Util</span><b>51.7%</b></div><div><span>Depth</span><b>68.5 m</b></div></div></div>
+          <div class="m-side"><div class="m-hd">INSPECTOR</div><div class="m-kv"><span>Asset</span><b>4-Leg Jacket</b></div><div class="m-kv"><span>Units</span><b>SI (m, t, MPa)</b></div><div class="m-kv"><span>Source</span><b>Bundled Sample</b></div></div>
+        </div></div>
+        </div><div class="st-panel" data-state-panel="palette-open">
+          <div class="st-meta"><span><b>Entry:</b> App start &gt; Press Cmd/Ctrl+K</span><span><b>Data:</b> <code>In-memory command registry</code></span></div>
+          <p class="st-summary">Fuzzy command palette floating over the 3-frame shell with instant jump to stages, steps, and exports.</p>
+          <div class="win"><div class="mock-modal-wrap"><div class="m-palette"><div class="m-pal-in">⌘K  Jump to step, board, CAD tool, or export…</div>
+          <div class="m-pal-row active"><span>Go to 3D Studio (?mode=studio)</span><kbd>0</kbd></div>
+          <div class="m-pal-row"><span>Load STEP in CAD (?mode=cad&amp;step=...)</span><kbd>1</kbd></div>
+          <div class="m-pal-row"><span>Stream Step s3 to CadSwarmPlayer :7890</span><kbd>⇧S</kbd></div>
+          <div class="m-pal-row"><span>Open MEDR Register (W-S16)</span><kbd>M</kbd></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-01" data-does="Toggles left Project Browser rail width between 236 px and collapsed 0 px"><b>FM-01</b> Toggles left Project Browser rail width between 236 px and collapsed 0 px</button><button type="button" class="ctrl-chip" data-feature="FM-02" data-does="Loads selected project bundle and updates FICTIONAL / LOCAL UNTRACKED badge"><b>FM-02</b> Loads selected project bundle and updates FICTIONAL / LOCAL UNTRACKED badge</button><button type="button" class="ctrl-chip" data-feature="FM-03" data-does="Opens keyboard command palette and switches SI / Metric-ton units"><b>FM-03</b> Opens keyboard command palette and switches SI / Metric-ton units</button><button type="button" class="latertag" data-later="true" disabled title="Later: Cloud/SharePoint read-only sync indicator (local-first remains default)">LATER · Cloud/SharePoint read-only sync indicator (local-first remains default)</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/workspace.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-01" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-01</span><span class="tkt-src">AUD-01</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Three-frame resizable Browser / Sidebar / Studio shell</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/shell/studioShell.ts</code></dd>
+            <dt>Does</dt><dd>Renders collapsible left Browser, central Studio viewport, and right Inspector with persisted split widths</dd>
+            <dt>Blocked by</dt><dd>None</dd>
+            <dt>Accept</dt><dd>Toggle left browser rail; viewport resizes cleanly at 1600, 1024, and 890 px without WebGL distortion</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-02" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-02</span><span class="tkt-src">AUD-01</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Local project folder &amp; fictional-sample badge switcher</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/shell/projectBrowser.ts</code></dd>
+            <dt>Does</dt><dd>Lists bundled fictional samples and local untracked folders with explicit FICTIONAL / LOCAL UNTRACKED pills</dd>
+            <dt>Blocked by</dt><dd>FM-01</dd>
+            <dt>Accept</dt><dd>Switch between jacket-lift and generated models; badge reflects fictional:true state</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-03" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-03</span><span class="tkt-src">AUD-01</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Keyboard command palette (Cmd/Ctrl+K) and unit-system toggle</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/shell/commandPalette.ts</code></dd>
+            <dt>Does</dt><dd>Opens quick-jump palette for boards, steps, CAD commands, and SI / Metric-ton unit display</dd>
+            <dt>Blocked by</dt><dd>FM-01</dd>
+            <dt>Accept</dt><dd>Press Cmd+K, type 's3', press Enter; viewer seeks directly to Step s3</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S02" data-screen="W-S02" data-wave="W3A" data-kinds="PARTIAL NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S02</span>
+        <span class="wave-pill">W3A</span>
+        <h2>Workspace Header, Stage Ribbon &amp; Layout Presets</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/shell/stageRibbon.ts</code> · <span>&lt;360 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Header only exposes 3 linear buttons (CAD, Sim, Procedure) with no 3D Studio tab, no Schedule/MEDR/Swarm access, and no multi-pane layout presets.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-04" title="Currently 3 stages only; missing 0 Studio, 4 Schedule/4D, 5 MEDR, 6 Swarm tabs.">PARTIAL · FM-04 · STAGE RIBBON</span><span class="newtag" data-feature="FM-05" title="NEW · FM-05 · VIEWPORT PRESETS">NEW · FM-05 · VIEWPORT PRESETS</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S02"><button type="button" class="st-btn active" data-state-btn="ribbon-full" aria-pressed="true">7-Stage Ribbon</button></div>
+    <div class="st-panel active" data-state-panel="ribbon-full">
+          <div class="st-meta"><span><b>Entry:</b> Top header &gt; Stage navigation</span><span><b>Data:</b> <code>URLSearchParams ?mode=</code></span></div>
+          <p class="st-summary">All seven engineering stages accessible in one row with active teal highlight and dirty-state indicator.</p>
+          <div class="win"><div class="mock-card"><div class="m-ribbon">
+          <span class="m-tab active"><b>0</b> 3D Studio</span><span class="m-tab"><b>1</b> CAD</span><span class="m-tab"><b>2</b> Simulation</span><span class="m-tab"><b>3</b> Procedure</span><span class="m-tab"><b>4</b> Gantt &amp; 4D</span><span class="m-tab"><b>5</b> MEDR</span><span class="m-tab"><b>6</b> Swarm</span>
+        </div><div class="m-subbar"><span>Layout: <b>2-Up Split</b> (3D + Elevation)</span><span class="m-pill warn">2 Unsaved Edits</span><span>Undo (4) · Redo (0)</span></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-04" data-does="Switches active engineering stage and syncs ?mode= query parameter"><b>FM-04</b> Switches active engineering stage and syncs ?mode= query parameter</button><button type="button" class="ctrl-chip" data-feature="FM-05" data-does="Applies Single, 2-Up, or Quad viewport layout preset"><b>FM-05</b> Applies Single, 2-Up, or Quad viewport layout preset</button><button type="button" class="latertag" data-later="true" disabled title="Later: Custom user-saved dockable workspace presets">LATER · Custom user-saved dockable workspace presets</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (2) · Closest screen: <code>src/viewer/lab/workspace.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-04" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-04</span><span class="tkt-src">AUD-01</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Unified engineering stage ribbon including ?mode=studio</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>index.html + src/viewer/shell/stageRibbon.ts</code></dd>
+            <dt>Does</dt><dd>Switches cleanly between 0 3D Studio, 1 CAD, 2 Simulation, 3 Procedure, 4 Gantt/4D, 5 MEDR, and 6 Swarm</dd>
+            <dt>Blocked by</dt><dd>FM-01</dd>
+            <dt>Accept</dt><dd>Click each stage pill; URL ?mode= updates via history.replaceState without losing undo stack</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-05" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-05</span><span class="tkt-src">AUD-05</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Viewport split presets (Single / 2-Up / Quad) and Save/Dirty pill</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/shell/stageRibbon.ts</code></dd>
+            <dt>Does</dt><dd>Switches Studio stage between single canvas, 3D+2D split, and 4-pane engineering view with live dirty/undo badge</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Select 2-Up preset; 3D model and 2D A3 elevation synchronize active step and selection</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S03" data-screen="W-S03" data-wave="W3B" data-kinds="NEW NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S03</span>
+        <span class="wave-pill">W3B</span>
+        <h2>Local .seq.json Procedure Authoring Editor</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/authoring/seqEditor.ts</code> · <span>&lt;640 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> No in-app .seq.json editor exists; engineers must download JSON, edit externally, and reload to change step durations, slews, or holds.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-06" title="NEW · FM-06 · STEP TABLE EDITOR">NEW · FM-06 · STEP TABLE EDITOR</span><span class="newtag" data-feature="FM-07" title="NEW · FM-07 · LIVE ZOD DIFF">NEW · FM-07 · LIVE ZOD DIFF</span><span class="newtag" data-feature="FM-08" title="NEW · FM-08 · ACTION TEMPLATES">NEW · FM-08 · ACTION TEMPLATES</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S03"><button type="button" class="st-btn active" data-state-btn="split-table-json" aria-pressed="true">Table + JSON Split</button></div>
+    <div class="st-panel active" data-state-panel="split-table-json">
+          <div class="st-meta"><span><b>Entry:</b> Procedure / Authoring &gt; Open Step Editor</span><span><b>Data:</b> <code>samples/jacket-lift.seq.json</code></span></div>
+          <p class="st-summary">Left structured step grid synced bidirectionally with right Zod-validated JSON pane.</p>
+          <div class="win"><div class="mock-split">
+          <div class="m-pane"><div class="m-hd">STEPS (10) · + Add Template</div>
+            <table class="m-tbl"><thead><tr><th>ID</th><th>Step</th><th>Action</th><th>Min</th><th>Gate</th></tr></thead>
+            <tbody><tr><td>s1</td><td>Rigging attach</td><td>attach</td><td>20</td><td><span class="m-pill pass">OK</span></td></tr>
+            <tr class="sel"><td>s3</td><td>Lift-off &amp; 5 m hold</td><td>hoist+hold</td><td>35</td><td><span class="m-pill pass">OK</span></td></tr>
+            <tr><td>s5</td><td>Splash-zone entry</td><td>lower</td><td>25</td><td><span class="m-pill warn">Rate</span></td></tr></tbody></table></div>
+          <div class="m-pane mono"><div class="m-hd">RAW .SEQ.JSON · ZOD VALID ✓</div>
+            <pre class="m-code">{ "id": "s3", "title": "Lift-off &amp; 5 m hold",
+  "durationMin": 35, "holdSec": 3.0,
+  "actions": [{ "kind": "hoist", "toM": 18.5 }] }</pre></div>
+        </div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-06" data-does="Reorders or edits a procedure step and triggers pure compile()"><b>FM-06</b> Reorders or edits a procedure step and triggers pure compile()</button><button type="button" class="ctrl-chip" data-feature="FM-07" data-does="Applies raw JSON edits after parseProcedure() validation"><b>FM-07</b> Applies raw JSON edits after parseProcedure() validation</button><button type="button" class="ctrl-chip" data-feature="FM-08" data-does="Inserts a typed offshore lift step template at cursor"><b>FM-08</b> Inserts a typed offshore lift step template at cursor</button><button type="button" class="latertag" data-later="true" disabled title="Later: AI-assisted procedure patch proposal drawer (returns patches + assumptions list per AGENTS.md)">LATER · AI-assisted procedure patch proposal drawer (returns patches + assumptions list per AGENTS.md)</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/main.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-06" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-06</span><span class="tkt-src">AUD-02</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Structured Procedure Step table with inline duration, slew, and hoist editing</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/authoring/seqEditor.ts</code></dd>
+            <dt>Does</dt><dd>Edits .seq.json steps in a spreadsheet-like table and recompiles Timeline live via src/core/compile.ts</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Edit Step s3 duration from 35 to 45 min; total procedure duration and 3D timeline update immediately</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-07" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-07</span><span class="tkt-src">AUD-02</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Split raw JSON drawer with live Zod schema diagnostics</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/authoring/seqJsonPane.ts</code></dd>
+            <dt>Does</dt><dd>Shows raw .seq.json beside the table with inline line/path validation errors from parseProcedure()</dd>
+            <dt>Blocked by</dt><dd>FM-06</dd>
+            <dt>Accept</dt><dd>Enter invalid negative hoist speed; red inline diagnostic cites exact Zod path without crashing viewer</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-08" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-08</span><span class="tkt-src">AUD-02</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">One-click offshore step templates (lift-off, splash-zone, seabed set-down)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/authoring/seqTemplates.ts</code></dd>
+            <dt>Does</dt><dd>Inserts pre-validated offshore lift actions with default pace, hold, and caption templates</dd>
+            <dt>Blocked by</dt><dd>FM-06</dd>
+            <dt>Accept</dt><dd>Click '+ Splash-zone lowering'; new step appears with speedLimit check and valid pacing</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S04" data-screen="W-S04" data-wave="W3A" data-kinds="NEW NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S04</span>
+        <span class="wave-pill">W3A</span>
+        <h2>3D Studio (?mode=studio): Design it · Try it · Build it</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/studioTab.ts</code> · <span>&lt;680 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Decided 3D Studio workflow (Design it / Try it / Build it) with FastAPI build123d+MuJoCo sidecar on port 8010, offline Python script editor, and one-click STEP handoff to ?mode=cad&amp;step= is not yet mounted.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-09" title="NEW · FM-09 · DESIGN IT + PY EDITOR">NEW · FM-09 · DESIGN IT + PY EDITOR</span><span class="newtag" data-feature="FM-10" title="NEW · FM-10 · TRY IT MUJOCO + STEP">NEW · FM-10 · TRY IT MUJOCO + STEP</span><span class="newtag" data-feature="FM-11" title="NEW · FM-11 · BUILD IT SEQ EXPORT">NEW · FM-11 · BUILD IT SEQ EXPORT</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S04"><button type="button" class="st-btn active" data-state-btn="design-it-editor" aria-pressed="true">1 · Design it (Py Editor)</button><button type="button" class="st-btn" data-state-btn="sidecar-offline" aria-pressed="false">Sidecar Offline State</button></div>
+    <div class="st-panel active" data-state-panel="design-it-editor">
+          <div class="st-meta"><span><b>Entry:</b> Header &gt; 0 3D Studio (?mode=studio) &gt; Design it</span><span><b>Data:</b> <code>POST localhost:8010/compile -&gt; public/generated/&lt;model&gt;.glb</code></span></div>
+          <p class="st-summary">Split Three.js GLB orbit viewport with real-time parameter sliders and offline Python build123d code editor.</p>
+          <div class="win"><div class="mock-split">
+          <div class="m-pane"><div class="m-hd">DESIGN IT · BUILD123D PYTHON EDITOR (OFFLINE)</div>
+            <pre class="m-code">from build123d import *
+with BuildPart() as part:
+    Box(18.0, 18.0, 32.0)
+    Cylinder(radius=0.75, height=32.0)
+export_step(part.part, OUT_STEP)
+export_gltf(part.part, OUT_GLB)</pre>
+            <div class="m-subbar"><span class="m-pill pass">Sidecar :8010 Ready</span><span>⌘↵ Compile GLB + STEP</span></div></div>
+          <div class="m-pane"><div class="m-hd">TRY IT · BUILD IT</div>
+            <div class="m-kv"><span>MuJoCo Drop + Push</span><b class="ok">STABLE · 1.2° tilt</b></div>
+            <div class="m-kv"><span>Generated STEP</span><b>samples/generated/b04.step</b></div>
+            <div class="m-btn-row"><span class="m-btn primary">Kirim .STEP ke CFD/FEA Solver</span><span class="m-btn">Build .seq.json</span></div></div>
+        </div></div>
+        </div><div class="st-panel" data-state-panel="sidecar-offline">
+          <div class="st-meta"><span><b>Entry:</b> Header &gt; 0 3D Studio (sidecar port 8010 stopped)</span><span><b>Data:</b> <code>Fallback diagnostic + local start command</code></span></div>
+          <p class="st-summary">Clean actionable 'not connected' state showing local uvicorn start command without breaking the editor.</p>
+          <div class="win"><div class="mock-card"><div class="m-pill warn">Sidecar :8010 Offline (AGPL-3.0 isolated process)</div><p class="m-note">Run <code>uvicorn services.studio-engine.main:app --port 8010</code> locally. Python editor remains editable offline.</p></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-09" data-does="Compiles slider parameters or custom build123d Python script via POST :8010/compile"><b>FM-09</b> Compiles slider parameters or custom build123d Python script via POST :8010/compile</button><button type="button" class="ctrl-chip" data-feature="FM-10" data-does="Runs MuJoCo stability test and navigates to /?mode=cad&amp;step=&lt;nama&gt;.step"><b>FM-10</b> Runs MuJoCo stability test and navigates to /?mode=cad&amp;step=&lt;nama&gt;.step</button><button type="button" class="ctrl-chip" data-feature="FM-11" data-does="Exports solver STEP and fictional:true .seq.json then opens Procedure playback"><b>FM-11</b> Exports solver STEP and fictional:true .seq.json then opens Procedure playback</button><button type="button" class="latertag" data-later="true" disabled title="Later: Multi-part assembly import from _fleet/ presets into build123d workspace">LATER · Multi-part assembly import from _fleet/ presets into build123d workspace</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/workspace.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-09" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-09</span><span class="tkt-src">DIR-3DS</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Design it: Real-time sliders + offline in-browser Python build123d code editor</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/studioTab.ts + services/studio-engine/main.py</code></dd>
+            <dt>Does</dt><dd>Compiles slider params or custom build123d Python script via POST :8010/compile to public/generated/&lt;model&gt;.glb and samples/generated/&lt;model&gt;.step</dd>
+            <dt>Blocked by</dt><dd>None</dd>
+            <dt>Accept</dt><dd>Edit Python script in offline editor, press Cmd+Enter; GLB preview updates and .step is saved</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-10" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-10</span><span class="tkt-src">DIR-3DS</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Try it: MuJoCo drop+push stability test &amp; 'Kirim .STEP ke CFD/FEA Solver' link</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/studioTab.ts + services/studio-engine/main.py</code></dd>
+            <dt>Does</dt><dd>Runs POST :8010/mujoco-test stability check and opens /?mode=cad&amp;step=&lt;nama&gt;.step auto-loading into CAD</dd>
+            <dt>Blocked by</dt><dd>FM-09</dd>
+            <dt>Accept</dt><dd>Click MuJoCo test for tilt/slip readout; click Kirim .STEP to open CAD with geometry auto-loaded</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-11" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-11</span><span class="tkt-src">DIR-3DS</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Build it: POST /export-workflow -&gt; solver .step + fictional .seq.json animation</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/studioTab.ts + services/studio-engine/main.py</code></dd>
+            <dt>Does</dt><dd>Copies .step to services/solvers/input/ and generates samples/generated/&lt;model&gt;.seq.json with fictional:true</dd>
+            <dt>Blocked by</dt><dd>FM-10</dd>
+            <dt>Accept</dt><dd>Click Generate Sequence; .seq.json has fictional:true and Open Animation launches ?mode=procedure</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S05" data-screen="W-S05" data-wave="W3B" data-kinds="PARTIAL NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S05</span>
+        <span class="wave-pill">W3B</span>
+        <h2>Interactive CAD Take-Off, Weight Control &amp; CoG Envelope</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/cad/weightControlPanel.ts</code> · <span>&lt;520 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> takeoff(cad) only triggers a raw CSV download; engineers have no interactive weight control table, contingency margin, or CoG shift envelope plot.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-12" title="CSV export exists in design.ts; no interactive sortable table in UI.">PARTIAL · FM-12 · LIVE MTO TABLE</span><span class="newtag" data-feature="FM-13" title="NEW · FM-13 · CONTINGENCY &amp; RIGGED WT">NEW · FM-13 · CONTINGENCY &amp; RIGGED WT</span><span class="newtag" data-feature="FM-14" title="NEW · FM-14 · COG ENVELOPE PLOT">NEW · FM-14 · COG ENVELOPE PLOT</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S05"><button type="button" class="st-btn active" data-state-btn="mto-and-cog" aria-pressed="true">MTO + CoG Plot</button></div>
+    <div class="st-panel active" data-state-panel="mto-and-cog">
+          <div class="st-meta"><span><b>Entry:</b> 1 CAD &gt; Weight Control tab</span><span><b>Data:</b> <code>design.cad.members + takeoff(design.cad)</code></span></div>
+          <p class="st-summary">Sortable MTO grid with dry/rigged/submerged breakdown and SVG CoG tolerance ellipse.</p>
+          <div class="win"><div class="mock-split">
+          <div class="m-pane"><div class="m-hd">WEIGHT CONTROL · GROSS 1,175.0 t</div>
+            <table class="m-tbl"><thead><tr><th>Part</th><th>Dims (mm)</th><th>Len (m)</th><th>Mass (t)</th></tr></thead>
+            <tbody><tr class="sel"><td>LEG-1..4</td><td>Ø1500×50</td><td>32.40</td><td>642.8</td></tr>
+            <tr><td>BR-H1..12</td><td>Ø762×25</td><td>14.20</td><td>318.2</td></tr>
+            <tr><td>MUDMAT ×4</td><td>6000×6000×40</td><td>—</td><td>214.0</td></tr></tbody></table></div>
+          <div class="m-pane"><div class="m-hd">CoG ENVELOPE (±0.5 m)</div>
+            <div class="m-kv"><span>Dry Steel</span><b>1,175.0 t</b></div>
+            <div class="m-kv"><span>+5% Growth + Rigging</span><b>1,292.5 t</b></div>
+            <div class="m-kv"><span>Submerged (buoyant)</span><b>1,021.4 t</b></div>
+            <div class="m-kv"><span>CoG (X, Y, Z)</span><b>0.00, 14.82, 0.00 m</b></div></div>
+        </div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-12" data-does="Highlights clicked MTO row member inside 3D CAD viewport"><b>FM-12</b> Highlights clicked MTO row member inside 3D CAD viewport</button><button type="button" class="ctrl-chip" data-feature="FM-13" data-does="Recalculates dry, growth, rigging, and submerged weights"><b>FM-13</b> Recalculates dry, growth, rigging, and submerged weights</button><button type="button" class="ctrl-chip" data-feature="FM-14" data-does="Applies CoG shift offset and recalculates 4-leg sling tension split"><b>FM-14</b> Applies CoG shift offset and recalculates 4-leg sling tension split</button><button type="button" class="latertag" data-later="true" disabled title="Later: Direct Excel (.xlsx) Weight Control Report export">LATER · Direct Excel (.xlsx) Weight Control Report export</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/design.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-12" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-12</span><span class="tkt-src">AUD-03</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Interactive Material Take-Off (MTO) table synchronized with 3D selection</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/weightControlPanel.ts</code></dd>
+            <dt>Does</dt><dd>Displays every tubular member and mudmat with OD, WT, length, mass, and click-to-highlight in 3D</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Click row LEG-1 in MTO table; LEG-1 highlights in 3D and total matches takeoff() CSV to 0.01 t</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-13" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-13</span><span class="tkt-src">AUD-03</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Weight Control summary (Dry, Growth/Weld Contingency, Rigging, Submerged)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/weightControlMath.ts</code></dd>
+            <dt>Does</dt><dd>Computes dry steel, +5% fabrication growth, rigging allowance, and buoyancy-adjusted submerged weight</dd>
+            <dt>Blocked by</dt><dd>FM-12</dd>
+            <dt>Accept</dt><dd>Toggle 5% growth contingency; hook load and SWL utilization update deterministically</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-14" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-14</span><span class="tkt-src">AUD-03</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Plan-view CoG (X, Z) shift envelope vs. 4-point lift padeyes</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/cogEnvelopePlot.ts</code></dd>
+            <dt>Does</dt><dd>Plots nominal CoG and ±0.5 m tolerance ellipse against padeye polygon and sling load split</dd>
+            <dt>Blocked by</dt><dd>FM-13</dd>
+            <dt>Accept</dt><dd>Shift CoG X by +0.4 m; unequal sling load distribution updates on all 4 legs</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S06" data-screen="W-S06" data-wave="W3B" data-kinds="PARTIAL NEW PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S06</span>
+        <span class="wave-pill">W3B</span>
+        <h2>2D Drafting Sheet, OSNAP &amp; Layer/ACI Manager</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/cad/draftingStudio.ts</code> · <span>&lt;620 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> draft.ts lacks OSNAP (End/Mid/Int/Ortho), dimension chains, and AutoCAD ACI layer color/lock controls needed by civil/structural drafters.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-15" title="Freehand pointer picking exists; no geometric snap targets or F8 ortho lock.">PARTIAL · FM-15 · OSNAP + ORTHO</span><span class="newtag" data-feature="FM-16" title="NEW · FM-16 · DIM CHAINS">NEW · FM-16 · DIM CHAINS</span><span class="parttag" data-feature="FM-17" title="Only 4 boolean checkboxes exist; missing lock, color swatch, and entity counts.">PARTIAL · FM-17 · 12-LAYER ACI PANEL</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S06"><button type="button" class="st-btn active" data-state-btn="draft-osnap-active" aria-pressed="true">OSNAP + Layer Panel</button></div>
+    <div class="st-panel active" data-state-panel="draft-osnap-active">
+          <div class="st-meta"><span><b>Entry:</b> 1 CAD &gt; 2D Draft mode</span><span><b>Data:</b> <code>design.cad + draft history</code></span></div>
+          <p class="st-summary">2D plan sheet with active END/MID/ORTHO pills, dimension chain readout, and 12-layer ACI list.</p>
+          <div class="win"><div class="mock-split">
+          <div class="m-pane"><div class="m-hd">2D PLAN · OSNAP [END] [MID] [ORTHO F8]</div>
+            <div class="m-kv"><span>Command</span><code>DIMLINEAR 0,0 18,0 → 18.000 m</code></div>
+            <div class="m-kv"><span>DXF Underlay</span><b>cb12-deck-grid.dxf (412 entities)</b></div></div>
+          <div class="m-pane"><div class="m-hd">LAYERS (ACI)</div>
+            <div class="m-kv"><span>■ STRUCT_MAIN (ACI 7)</span><b>Visible · Unlocked</b></div>
+            <div class="m-kv"><span>■ RIGGING_SLING (ACI 3)</span><b>Visible · Unlocked</b></div>
+            <div class="m-kv"><span>■ COG_ENVELOPE (ACI 1)</span><b>Visible · Locked</b></div></div>
+        </div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-15" data-does="Toggles END, MID, CEN, INT, and ORTHO snap modes"><b>FM-15</b> Toggles END, MID, CEN, INT, and ORTHO snap modes</button><button type="button" class="ctrl-chip" data-feature="FM-16" data-does="Places associative linear/radial dimension on DIM_ANNOT layer"><b>FM-16</b> Places associative linear/radial dimension on DIM_ANNOT layer</button><button type="button" class="ctrl-chip" data-feature="FM-17" data-does="Toggles layer visibility and lock state across all 12 ACI layers"><b>FM-17</b> Toggles layer visibility and lock state across all 12 ACI layers</button><button type="button" class="latertag" data-later="true" disabled title="Later: Hatch fills and spline/polyline offset">LATER · Hatch fills and spline/polyline offset</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/draft.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-15" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-15</span><span class="tkt-src">AUD-03</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">OSNAP (End, Mid, Center, Intersect) and Ortho (F8) drafting aids</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/osnapEngine.ts</code></dd>
+            <dt>Does</dt><dd>Snaps cursor to jacket vertices, circle centers, and orthogonal axes with visual snap glyph</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Enable END snap and draw LINE between two mudmat corners; coordinates match within 0.0001 m</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-16" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-16</span><span class="tkt-src">AUD-03</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Linear, aligned, and radial dimension chains on DIM_ANNOT layer</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/dimTools.ts</code></dd>
+            <dt>Does</dt><dd>Places associative dimensions exported directly into DXF DIMENSION / TEXT entities</dd>
+            <dt>Blocked by</dt><dd>FM-15</dd>
+            <dt>Accept</dt><dd>Place linear dimension across 18.00 m top bay; DXF export includes exact 18.00 m annotation</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-17" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-17</span><span class="tkt-src">AUD-03</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">12-layer AutoCAD ACI manager matching seq_to_dxf.rs</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/layerManager.ts</code></dd>
+            <dt>Does</dt><dd>Controls visibility, lock state, and ACI color preview for all 12 standard Method-Statement layers</dd>
+            <dt>Blocked by</dt><dd>FM-15</dd>
+            <dt>Accept</dt><dd>Lock STRUCT_MAIN and hide HIDDEN_EDGE; canvas updates immediately and preserves DXF layer tags</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S07" data-screen="W-S07" data-wave="W3A" data-kinds="NEW PARTIAL PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S07</span>
+        <span class="wave-pill">W3A</span>
+        <h2>3D CAD Viewport, Section Planes &amp; Auto-Load .STEP</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/lab/stepAutoload.ts</code> · <span>&lt;540 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> 3D CAD uses an SVG projection (model.ts) and exchange.ts isolates STEP/GLB in a manual modal; pressing 'Kirim .STEP ke CFD/FEA Solver' (/?mode=cad&amp;step=&lt;nama&gt;.step) must auto-load geometry safely.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-18" title="NEW · FM-18 · AUTO-LOAD ?STEP=">NEW · FM-18 · AUTO-LOAD ?STEP=</span><span class="parttag" data-feature="FM-19" title="SVG orbit exists in model.ts; missing WebGL clipping planes and 3D tape measure.">PARTIAL · FM-19 · 3D SECTION PLANES</span><span class="parttag" data-feature="FM-20" title="exchange.ts runs in a modal dialog; needs docked viewport banner and metadata card.">PARTIAL · FM-20 · EMBEDDED STEP/GLB</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S07"><button type="button" class="st-btn active" data-state-btn="step-autoloaded" aria-pressed="true">Auto-Loaded ?step=</button><button type="button" class="st-btn" data-state-btn="step-traversal-blocked" aria-pressed="false">Path Traversal Blocked</button></div>
+    <div class="st-panel active" data-state-panel="step-autoloaded">
+          <div class="st-meta"><span><b>Entry:</b> 3D Studio &gt; Click 'Kirim .STEP ke CFD/FEA Solver' (/?mode=cad&amp;step=b04-spreader.step)</span><span><b>Data:</b> <code>samples/generated/b04-spreader.step + public/generated/b04-spreader.glb</code></span></div>
+          <p class="st-summary">CAD viewport automatically displays the validated generated .step geometry and AP214 metadata banner.</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span class="m-pill pass">AUTO-LOADED · b04-spreader.step</span><span>Schema: AP214_IS · 4 Solids · 128 Faces</span></div>
+          <div class="m-kv"><span>Validated Path</span><code>samples/generated/b04-spreader.step</code></div>
+          <div class="m-kv"><span>3D Clip Plane</span><b>Y = +14.80 m (CoG Section)</b></div>
+          <div class="m-kv"><span>3D Measure</span><b>Padeye-to-Padeye: 18.000 m</b></div></div></div>
+        </div><div class="st-panel" data-state-panel="step-traversal-blocked">
+          <div class="st-meta"><span><b>Entry:</b> Navigate to /?mode=cad&amp;step=../../secret.step</span><span><b>Data:</b> <code>validateStepFileName() rejection</code></span></div>
+          <p class="st-summary">Rejects invalid path segments before any network or file fetch occurs.</p>
+          <div class="win"><div class="mock-card"><div class="m-pill fail">BLOCKED · INVALID STEP NAME</div><p class="m-note">Rejected <code>../../secret.step</code>. Only filenames inside generated folders matching <code>^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.step$</code> are permitted.</p></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-18" data-does="Validates ?step= query parameter and auto-loads geometry into CAD viewport"><b>FM-18</b> Validates ?step= query parameter and auto-loads geometry into CAD viewport</button><button type="button" class="ctrl-chip" data-feature="FM-19" data-does="Adjusts X/Y/Z clipping plane and 3D tape measure"><b>FM-19</b> Adjusts X/Y/Z clipping plane and 3D tape measure</button><button type="button" class="ctrl-chip" data-feature="FM-20" data-does="Displays inline STEP metadata banner reusing exchangeFiles.inspectStep()"><b>FM-20</b> Displays inline STEP metadata banner reusing exchangeFiles.inspectStep()</button><button type="button" class="latertag" data-later="true" disabled title="Later: Client-side OpenCascade WASM direct STEP tessellation when paired GLB is absent">LATER · Client-side OpenCascade WASM direct STEP tessellation when paired GLB is absent</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/exchange.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-18" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-18</span><span class="tkt-src">DIR-STEP</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Safe auto-load of /?mode=cad&amp;step=&lt;nama&gt;.step from generated folders only</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/lab/stepAutoload.ts + src/viewer/lab/workspace.ts</code></dd>
+            <dt>Does</dt><dd>Validates step filename against strict regex (no path traversal), fetches from generated folders, and mounts STEP metadata + paired GLB automatically</dd>
+            <dt>Blocked by</dt><dd>None</dd>
+            <dt>Accept</dt><dd>Open /?mode=cad&amp;step=jacket-demo.step; loads automatically; ?step=../etc/passwd is rejected with error banner</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-19" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-19</span><span class="tkt-src">AUD-03</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Interactive X/Y/Z clipping planes and 3D point-to-point tape measure</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/cad/viewport3dTools.ts</code></dd>
+            <dt>Does</dt><dd>Slices 3D geometry along X/Y/Z elevations and measures true 3D clearance distances</dd>
+            <dt>Blocked by</dt><dd>FM-18</dd>
+            <dt>Accept</dt><dd>Set Z-clip to 15.0 m; internal tubular bracing is revealed cleanly</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-20" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-20</span><span class="tkt-src">AUD-03</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Docked STEP AP214/AP242 schema &amp; geometry summary banner inside CAD stage</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/lab/stepAutoload.ts</code></dd>
+            <dt>Does</dt><dd>Reuses inspectStep() from exchangeFiles.ts to display schema, PRODUCT labels, and solid counts inline</dd>
+            <dt>Blocked by</dt><dd>FM-18</dd>
+            <dt>Accept</dt><dd>Auto-loaded .step displays schema, MANIFOLD_SOLID_BREP count, and 'Run CFD/FEA' action</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S08" data-screen="W-S08" data-wave="W3C" data-kinds="NEW PARTIAL NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S08</span>
+        <span class="wave-pill">W3C</span>
+        <h2>Screening Lift Physics &amp; Crane Chart Envelope</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/sim/craneChartPanel.ts</code> · <span>&lt;560 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Simulation screening only shows 3 flat progress bars with no interactive Radius-vs-SWL Crane Chart, no 4-leg skew-load check, and no API/DNV margin indicators.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-21" title="NEW · FM-21 · CRANE CHART CURVE">NEW · FM-21 · CRANE CHART CURVE</span><span class="parttag" data-feature="FM-22" title="Symmetric sling tension exists; missing 75/25 skew-load factor (DNV-ST-N001).">PARTIAL · FM-22 · 4-LEG SKEW LOAD</span><span class="newtag" data-feature="FM-23" title="NEW · FM-23 · OPERABILITY MARGINS">NEW · FM-23 · OPERABILITY MARGINS</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S08"><button type="button" class="st-btn active" data-state-btn="crane-chart-pass" aria-pressed="true">Operating Inside Curve</button></div>
+    <div class="st-panel active" data-state-panel="crane-chart-pass">
+          <div class="st-meta"><span><b>Entry:</b> 2 Simulation &gt; Screening &gt; Crane Chart</span><span><b>Data:</b> <code>design.sim + HLV-9000 fictional chart</code></span></div>
+          <p class="st-summary">Radius 40.0 m, Hook 1,292.5 t vs SWL 2,500.0 t (51.7% utilization), all 5 checks PASS.</p>
+          <div class="win"><div class="mock-card"><div class="m-hd">HLV-9000 CRANE CHART · R = 40.0 m · UTIL 51.7%</div>
+          <svg viewBox="0 0 320 96" class="m-svg"><path d="M24,14 Q140,20 295,82" fill="none" stroke="var(--brand-teal)" stroke-width="2"/><circle cx="152" cy="52" r="4.5" fill="var(--cad-cog-envelope)"/><text x="162" y="55" font-size="9" fill="var(--ink-primary)">1,292.5 t @ 40 m (SWL 2,500 t)</text></svg>
+          <div class="m-kpis"><div><span>Hook</span><b class="ok">51.7%</b></div><div><span>Sling (SKL)</span><b class="ok">64.2%</b></div><div><span>Axial</span><b class="ok">42.0%</b></div><div><span>Splash</span><b class="ok">0.35 m/s</b></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-21" data-does="Adjusts working radius on Crane Chart and recomputes SWL utilization"><b>FM-21</b> Adjusts working radius on Crane Chart and recomputes SWL utilization</button><button type="button" class="ctrl-chip" data-feature="FM-22" data-does="Toggles DNV skew-load factor (1.00 / 1.25) on 4-leg sling tensions"><b>FM-22</b> Toggles DNV skew-load factor (1.00 / 1.25) on 4-leg sling tensions</button><button type="button" class="ctrl-chip" data-feature="FM-23" data-does="Jumps from any FAIL/WARN screening pill to the matching Procedure step"><b>FM-23</b> Jumps from any FAIL/WARN screening pill to the matching Procedure step</button><button type="button" class="latertag" data-later="true" disabled title="Later: Multi-crane tandem lift load-sharing envelope">LATER · Multi-crane tandem lift load-sharing envelope</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/workspace.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-21" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-21</span><span class="tkt-src">AUD-04</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Interactive Crane Radius vs. SWL capacity curve with live operating dot</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/craneChartPanel.ts</code></dd>
+            <dt>Does</dt><dd>Plots HLV crane capacity curve (20–65 m radius) and highlights current step operating point and reserve margin</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Drag working radius from 40 m to 48 m; SWL updates from 2,500 t to 1,920 t and utilization updates live</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-22" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-22</span><span class="tkt-src">AUD-04</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">4-leg sling geometry, fleet angle, and DNV skew-load factor check</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/riggingCheck.ts</code></dd>
+            <dt>Does</dt><dd>Computes sling angle, DAF × skew-load leg tension, and shackle WLL utilization per corner</dd>
+            <dt>Blocked by</dt><dd>FM-21</dd>
+            <dt>Accept</dt><dd>Apply 1.25 skew factor; peak leg tension and shackle WLL % recalculate deterministically</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-23" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-23</span><span class="tkt-src">AUD-04</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Traffic-light code screening summary (Hook, Sling, Axial, Bearing, Splash)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/craneChartPanel.ts</code></dd>
+            <dt>Does</dt><dd>Summarizes all 5 screening checks with explicit PASS (&lt;80%), WARN (80–100%), FAIL (&gt;100%) thresholds</dd>
+            <dt>Blocked by</dt><dd>FM-21</dd>
+            <dt>Accept</dt><dd>Lower hook limit below 1,292.5 t; Hook pill flips to FAIL and links to offending Procedure steps</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S09" data-screen="W-S09" data-wave="W3C" data-kinds="PARTIAL NEW PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S09</span>
+        <span class="wave-pill">W3C</span>
+        <h2>Wave-Slam &amp; Mudmat Entry Transient CFD Viewer</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/sim/cfdCompareView.ts</code> · <span>&lt;600 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> waveView.ts displays only one physics run at a time; engineers cannot overlay coarse/medium/fine mesh convergence curves or compare wave-slam vs. mudmat-entry side-by-side.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-24" title="Single-run sync exists in waveView.ts; needs unified time-cursor crosshair and zoom.">PARTIAL · FM-24 · SYNCED RASTER+PLOT</span><span class="newtag" data-feature="FM-25" title="NEW · FM-25 · MESH CONVERGENCE OVERLAY">NEW · FM-25 · MESH CONVERGENCE OVERLAY</span><span class="parttag" data-feature="FM-26" title="Single cell probe exists; missing multi-probe comparison list and CSV export.">PARTIAL · FM-26 · CELL PROBE PIN TABLE</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S09"><button type="button" class="st-btn active" data-state-btn="wave-slam-peak" aria-pressed="true">Wave Slam @ Peak</button></div>
+    <div class="st-panel active" data-state-panel="wave-slam-peak">
+          <div class="st-meta"><span><b>Entry:</b> 2 Simulation &gt; Wave slam &gt; Click Peak |F|</span><span><b>Data:</b> <code>samples/physics/impact.physics.json</code></span></div>
+          <p class="st-summary">interFoam wet-bed bore impact at peak resultant force with 2 pinned wall probes and mesh delta table.</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span>interFoam · Tube Wave Slam</span><span class="m-pill info">Peak @ 0.4120 s</span><span>Δ Mesh: 3.8%</span></div>
+          <div class="m-kpis"><div><span>Resultant</span><b>48.20 kN/m</b></div><div><span>Max Wall p</span><b>94.60 kPa</b></div><div><span>Impulse X</span><b>11.42 kN·s/m</b></div><div><span>Max Co</span><b>0.48</b></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-24" data-does="Jumps raster and history plot to Peak or First Contact timestamp"><b>FM-24</b> Jumps raster and history plot to Peak or First Contact timestamp</button><button type="button" class="ctrl-chip" data-feature="FM-25" data-does="Toggles coarse/medium/fine mesh convergence overlay"><b>FM-25</b> Toggles coarse/medium/fine mesh convergence overlay</button><button type="button" class="ctrl-chip" data-feature="FM-26" data-does="Pins cell probes and exports time-history CSV"><b>FM-26</b> Pins cell probes and exports time-history CSV</button><button type="button" class="latertag" data-later="true" disabled title="Later: 3D iso-surface VOF streaming from local OpenFOAM runs">LATER · 3D iso-surface VOF streaming from local OpenFOAM runs</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/waveView.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-24" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-24</span><span class="tkt-src">AUD-04</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Synchronized alpha/pressure raster and zoomable force-time history</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/lab/waveView.ts</code></dd>
+            <dt>Does</dt><dd>Links water-fraction / gauge-pressure raster frames with peak force &amp; first-contact markers</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Click 'Peak Fy' button; raster and history cursor jump to identical timestamp</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-25" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-25</span><span class="tkt-src">AUD-04</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Multi-mesh convergence curve overlay (coarse / medium / fine)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/cfdCompareView.ts</code></dd>
+            <dt>Does</dt><dd>Plots peak force and max wall pressure across mesh levels with relative delta % badge</dd>
+            <dt>Blocked by</dt><dd>FM-24</dd>
+            <dt>Accept</dt><dd>Toggle 'Overlay Mesh Levels'; coarse and fine histories render on shared time axis</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-26" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-26</span><span class="tkt-src">AUD-04</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Multi-point cell probe table with pinned coordinates and CSV export</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/cfdCompareView.ts</code></dd>
+            <dt>Does</dt><dd>Lets engineer pin up to 6 (x, y) cells to track α and Pa across playback frames</dd>
+            <dt>Blocked by</dt><dd>FM-24</dd>
+            <dt>Accept</dt><dd>Pin 2 probe cells and scrub time; both cells update live and export cleanly to CSV</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S10" data-screen="W-S10" data-wave="W3C" data-kinds="PARTIAL NEW PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S10</span>
+        <span class="wave-pill">W3C</span>
+        <h2>Joint FEA Nodal Contour &amp; Weld-Toe Path Studio</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/sim/jointFeaStudio.ts</code> · <span>&lt;560 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> jointView.ts supports axial/bending toggle but lacks multi-case envelope comparison, hot-spot extrapolation helper (CIDECT/DNV-RP-C203), and mesh-quality pass/fail badge.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-27" title="Three.js solid view exists; missing color-scale clamp and deformed-shape exaggeration slider.">PARTIAL · FM-27 · NODAL CONTOUR</span><span class="newtag" data-feature="FM-28" title="NEW · FM-28 · HOT-SPOT PATH CHART">NEW · FM-28 · HOT-SPOT PATH CHART</span><span class="parttag" data-feature="FM-29" title="Shows raw numbers in dl; missing explicit quality threshold pill.">PARTIAL · FM-29 · JACOBIAN GATE</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S10"><button type="button" class="st-btn active" data-state-btn="joint-axial" aria-pressed="true">1 MN Axial Case</button></div>
+    <div class="st-panel active" data-state-panel="joint-axial">
+          <div class="st-meta"><span><b>Entry:</b> 2 Simulation &gt; Joint FEA &gt; 1 MN axial</span><span><b>Data:</b> <code>samples/physics/joint.physics.json</code></span></div>
+          <p class="st-summary">CalculiX contoured Y-joint showing crown von Mises decay and green Jacobian quality pill.</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span>CalculiX · Welded Y-Joint (1 MN Axial)</span><span class="m-pill pass">Jacobian 0.64 · PASS</span></div>
+          <div class="m-kpis"><div><span>Peak Mises</span><b>142.8 MPa</b></div><div><span>Max Motion</span><b>0.812 mm</b></div><div><span>Nominal</span><b>58.4 MPa</b></div><div><span>Crown/Nom</span><b>2.44×</b></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-27" data-does="Switches load case and adjusts contour yield clamp"><b>FM-27</b> Switches load case and adjusts contour yield clamp</button><button type="button" class="ctrl-chip" data-feature="FM-28" data-does="Inspects weld-toe path decay chart and exports path CSV"><b>FM-28</b> Inspects weld-toe path decay chart and exports path CSV</button><button type="button" class="ctrl-chip" data-feature="FM-29" data-does="Expands mesh Jacobian and force/moment equilibrium diagnostics"><b>FM-29</b> Expands mesh Jacobian and force/moment equilibrium diagnostics</button><button type="button" class="latertag" data-later="true" disabled title="Later: In-plane + out-of-plane combined load superposition matrix">LATER · In-plane + out-of-plane combined load superposition matrix</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/jointView.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-27" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-27</span><span class="tkt-src">AUD-04</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">3D solid nodal von Mises contour with scale clamp and displacement scale</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/lab/jointView.ts</code></dd>
+            <dt>Does</dt><dd>Renders CalculiX solid mesh contours with interactive yield-cap slider and load-case switch</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Switch Axial &lt;-&gt; Bending; contour ramp and peak MPa update with zero WebGL leaks</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-28" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-28</span><span class="tkt-src">AUD-04</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Weld-toe crown stress decay chart with 0.4t / 1.4t extrapolation markers</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/jointFeaStudio.ts</code></dd>
+            <dt>Does</dt><dd>Plots von Mises stress vs. distance from weld toe with DNV-RP-C203 read-out guides</dd>
+            <dt>Blocked by</dt><dd>FM-27</dd>
+            <dt>Accept</dt><dd>Hover path points; displays exact distance_mm, MPa, and crown/nominal ratio</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-29" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-29</span><span class="tkt-src">AUD-04</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Mesh quality &amp; equilibrium residual verification badge</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/jointFeaStudio.ts</code></dd>
+            <dt>Does</dt><dd>Flags min scaled Jacobian, force residual, and moment residual against engineering thresholds</dd>
+            <dt>Blocked by</dt><dd>FM-27</dd>
+            <dt>Accept</dt><dd>Displays green PASS pill when Jacobian &gt;= 0.30 and residuals &lt; 1e-3 relative</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S11" data-screen="W-S11" data-wave="W3C" data-kinds="NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S11</span>
+        <span class="wave-pill">W3C</span>
+        <h2>Solver Job Queue &amp; Local Docker/CLI Runner</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/sim/solverQueuePanel.ts</code> · <span>&lt;440 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> When geometry changes, saved solver runs silently mismatch until clicked; engineers need a freshness hash indicator and one-click CLI/Docker command runner.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-30" title="NEW · FM-30 · RECIPE HASH FRESHNESS">NEW · FM-30 · RECIPE HASH FRESHNESS</span><span class="newtag" data-feature="FM-31" title="NEW · FM-31 · LOCAL SOLVER QUEUE">NEW · FM-31 · LOCAL SOLVER QUEUE</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S11"><button type="button" class="st-btn active" data-state-btn="queue-stale-check" aria-pressed="true">Freshness Matrix</button></div>
+    <div class="st-panel active" data-state-panel="queue-stale-check">
+          <div class="st-meta"><span><b>Entry:</b> 2 Simulation &gt; Solver Queue</span><span><b>Data:</b> <code>design.cad.recipe hash vs loaded solver runs</code></span></div>
+          <p class="st-summary">Shows all 5 solver cases with recipe hash match status and one-click local CLI commands.</p>
+          <div class="win"><div class="mock-card"><table class="m-tbl"><thead><tr><th>Case</th><th>Solver</th><th>Recipe Match</th><th>Action</th></tr></thead>
+          <tbody><tr><td>Global Truss</td><td>Gmsh + CalculiX</td><td><span class="m-pill pass">FRESH</span></td><td>Inspect</td></tr>
+          <tr><td>Wave Slam</td><td>OpenFOAM interFoam</td><td><span class="m-pill warn">STALE (wall Δ)</span></td><td>Copy CLI</td></tr>
+          <tr><td>Welded Y-Joint</td><td>CalculiX C3D10</td><td><span class="m-pill pass">FRESH</span></td><td>Inspect</td></tr></tbody></table></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-30" data-does="Checks recipe-hash freshness across all solver artifacts"><b>FM-30</b> Checks recipe-hash freshness across all solver artifacts</button><button type="button" class="ctrl-chip" data-feature="FM-31" data-does="Copies local CLI solver command or ingests dropped .physics.json"><b>FM-31</b> Copies local CLI solver command or ingests dropped .physics.json</button><button type="button" class="latertag" data-later="true" disabled title="Later: Live WebSocket stdout log tail from local Docker Compose solver container">LATER · Live WebSocket stdout log tail from local Docker Compose solver container</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (2) · Closest screen: <code>src/viewer/lab/studyPanel.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-30" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-30</span><span class="tkt-src">AUD-04</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Recipe-hash staleness badge across FEA, CFD, Wave Slam, Mudmat, and Joint runs</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/solverQueuePanel.ts</code></dd>
+            <dt>Does</dt><dd>Compares current CAD recipe hash against each loaded solver artifact and marks FRESH vs STALE</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Change legWall from 50 to 55 mm; solver matrix immediately marks prior runs STALE</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-31" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-31</span><span class="tkt-src">AUD-04</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Local solver command builder (Gmsh, CalculiX, OpenFOAM, build123d) + dropzone</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/sim/solverQueuePanel.ts</code></dd>
+            <dt>Does</dt><dd>Generates exact copyable CLI commands and accepts drag-drop of resulting *.physics.json runs</dd>
+            <dt>Blocked by</dt><dd>FM-30</dd>
+            <dt>Accept</dt><dd>Click Copy CLI; exact `npm run sim:physics -- ...` command is copied to clipboard</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S12" data-screen="W-S12" data-wave="W3D" data-kinds="PARTIAL NEW PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S12</span>
+        <span class="wave-pill">W3D</span>
+        <h2>Procedure 3D Playback, Multi-Viewport &amp; Engineering HUD</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/procedure/playbackStudio.ts</code> · <span>&lt;640 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Procedure viewer has a single fixed orthographic camera, no speed multiplier, no loop-step toggle, and non-interactive telemetry HUD.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-32" title="Single Three.js canvas exists; missing synchronized 2D Elevation/Plan inset.">PARTIAL · FM-32 · MULTI-VIEWPORT</span><span class="newtag" data-feature="FM-33" title="NEW · FM-33 · SPEED &amp; STEP LOOP">NEW · FM-33 · SPEED &amp; STEP LOOP</span><span class="parttag" data-feature="FM-34" title="Static style camera only; missing per-step camera presets (Iso, Crane Tip, Seabed).">PARTIAL · FM-34 · CAMERA BOOKMARKS</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S12"><button type="button" class="st-btn active" data-state-btn="playback-active" aria-pressed="true">Playing Step s3 (1×)</button></div>
+    <div class="st-panel active" data-state-panel="playback-active">
+          <div class="st-meta"><span><b>Entry:</b> 3 Procedure &gt; Play Step s3</span><span><b>Data:</b> <code>samples/jacket-lift.seq.json evaluated at t=14.2 s</code></span></div>
+          <p class="st-summary">3D viewport with interactive HUD (Hook 18.5 m, Slew 42°, Load 1,292 t) + speed/loop transport bar.</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span>Camera: <b>Iso</b> · Boom Tip · Deck · Seabed</span><span>Overlay: <b>Sling Forces</b></span></div>
+          <div class="m-kpis"><div><span>Hook Elev</span><b>+18.5 m</b></div><div><span>Slew</span><b>42°</b></div><div><span>Hook Load</span><b>1,292 t</b></div><div><span>Speed</span><b>1.0× · Loop Off</b></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-32" data-does="Toggles synchronized 2D Lift Elevation picture-in-picture inset"><b>FM-32</b> Toggles synchronized 2D Lift Elevation picture-in-picture inset</button><button type="button" class="ctrl-chip" data-feature="FM-33" data-does="Sets playback speed (0.25×–4×) and active-step loop toggle"><b>FM-33</b> Sets playback speed (0.25×–4×) and active-step loop toggle</button><button type="button" class="ctrl-chip" data-feature="FM-34" data-does="Applies deterministic camera preset bookmark"><b>FM-34</b> Applies deterministic camera preset bookmark</button><button type="button" class="latertag" data-later="true" disabled title="Later: One-click Blender film render queue trigger from transport bar">LATER · One-click Blender film render queue trigger from transport bar</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/main.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-32" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-32</span><span class="tkt-src">AUD-05</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Synchronized 3D Procedure + live 2D Lift Elevation inset</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/procedure/playbackStudio.ts</code></dd>
+            <dt>Does</dt><dd>Keeps 3D Three.js stage and 2D scaled elevation synced to exact timeline time t</dd>
+            <dt>Blocked by</dt><dd>FM-05</dd>
+            <dt>Accept</dt><dd>Scrub timeline; both 3D jacket and 2D hook/sling elevation move in lockstep</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-33" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-33</span><span class="tkt-src">AUD-05</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Transport speed selector (0.25×..4×), loop active step, and frame-step keys</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/procedure/transportBar.ts</code></dd>
+            <dt>Does</dt><dd>Adds speed multiplier, step loop toggle, and +/-0.1 s fine stepping to playback footer</dd>
+            <dt>Blocked by</dt><dd>FM-32</dd>
+            <dt>Accept</dt><dd>Enable Loop Step on s3 and press Play; playback loops strictly inside s3 bounds</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-34" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-34</span><span class="tkt-src">AUD-05</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Engineering camera presets (Iso, Boom Tip, Barge Deck, Seabed Target)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/procedure/cameraPresets.ts</code></dd>
+            <dt>Does</dt><dd>Switches deterministic camera viewpoints without mutating SceneState</dd>
+            <dt>Blocked by</dt><dd>FM-32</dd>
+            <dt>Accept</dt><dd>Click 'Seabed Target'; camera frames mudmat touchdown zone deterministically</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S13" data-screen="W-S13" data-wave="W3D" data-kinds="PARTIAL PARTIAL PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S13</span>
+        <span class="wave-pill">W3D</span>
+        <h2>Findings, Pacing Gate &amp; Voice-Over Narration Rail</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/procedure/diagnosticsRail.ts</code> · <span>&lt;520 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Right sidebar piles Steps, Findings, Pacing, Voiceover, and Assumed Values into one unstructured list; findings do not highlight 3D members or separate blockers from info.</p>
+    <div class="marker-row"><span class="parttag" data-feature="FM-35" title="Single vertical scroll dump; needs Steps / Findings / Pacing / VO tabs with badge counts.">PARTIAL · FM-35 · TABBED INSPECTOR</span><span class="parttag" data-feature="FM-36" title="Text-only pacing list; needs visual lead-in/motion/settle bar per shot.">PARTIAL · FM-36 · ADR-0005 PACING BARS</span><span class="parttag" data-feature="FM-37" title="Only prints vo.note text; needs per-step clip duration and reading-speed indicator.">PARTIAL · FM-37 · VO CLIP PREVIEW</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S13"><button type="button" class="st-btn active" data-state-btn="pacing-gate-pass" aria-pressed="true">Pacing Gate PASS</button></div>
+    <div class="st-panel active" data-state-panel="pacing-gate-pass">
+          <div class="st-meta"><span><b>Entry:</b> 3 Procedure &gt; Inspector &gt; Pacing tab</span><span><b>Data:</b> <code>compile().pacing + decideGate(pacing)</code></span></div>
+          <p class="st-summary">All 10 shots pass ADR 0005 reading-time and settle rules with green Export Ready badge.</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span class="m-pill pass">EXPORT GATE · PASS</span><span>Findings: 0 Error · 1 Info</span><span>VO: 10/10 Clips</span></div>
+          <div class="m-kv"><span>s3 Lift-off</span><b>0.5s lead · 6.0s move · 3.0s hold (9.5s)</b></div>
+          <div class="m-kv"><span>s5 Splash-zone</span><b>0.5s lead · 8.0s move · 1.0s settle (9.5s)</b></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-35" data-does="Switches inspector tabs (Steps / Findings / Pacing / VO)"><b>FM-35</b> Switches inspector tabs (Steps / Findings / Pacing / VO)</button><button type="button" class="ctrl-chip" data-feature="FM-36" data-does="Clicks a pacing bar to jump directly to shot start"><b>FM-36</b> Clicks a pacing bar to jump directly to shot start</button><button type="button" class="ctrl-chip" data-feature="FM-37" data-does="Auditions individual step voice-over segment"><b>FM-37</b> Auditions individual step voice-over segment</button><button type="button" class="latertag" data-later="true" disabled title="Later: Export gate override audit log with reviewer signature">LATER · Export gate override audit log with reviewer signature</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/main.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-35" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-35</span><span class="tkt-src">AUD-05</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Tabbed Procedure Inspector (Steps, Findings, Pacing, Voice-Over) with severity counts</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/procedure/diagnosticsRail.ts</code></dd>
+            <dt>Does</dt><dd>Organizes procedure sidebar into crisp tabs and highlights offending 3D actor on Finding click</dd>
+            <dt>Blocked by</dt><dd>FM-32</dd>
+            <dt>Accept</dt><dd>Click a warning in Findings tab; seeks to step and highlights the affected actor in 3D</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-36" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-36</span><span class="tkt-src">AUD-05</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Visual ADR 0005 Pacing Gate timeline bars (lead-in / motion / settle)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/procedure/pacingBars.ts</code></dd>
+            <dt>Does</dt><dd>Renders proportional shot timing bars and blocks export badge whenever decideGate() === 'blocked'</dd>
+            <dt>Blocked by</dt><dd>FM-35</dd>
+            <dt>Accept</dt><dd>Every step displays lead-in (0.5 s), motion, and settle segments matching buildPacingPlan()</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-37" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-37</span><span class="tkt-src">AUD-05</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">yravg-vo narration segment list with clip timing &amp; missing-audio status</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/procedure/diagnosticsRail.ts</code></dd>
+            <dt>Does</dt><dd>Displays each step's narration clipStart, speech duration, and 0.3 s / 0.7 s padding margins</dd>
+            <dt>Blocked by</dt><dd>FM-35</dd>
+            <dt>Accept</dt><dd>When manifest.json is absent, shows clean 'Narration offline' state without console errors</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S14" data-screen="W-S14" data-wave="W3D" data-kinds="NEW NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S14</span>
+        <span class="wave-pill">W3D</span>
+        <h2>CadSwarmPlayer Split-Screen Authoring &amp; TCP Live Bridge</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/swarm/swarmBridgePanel.ts</code> · <span>&lt;540 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Web Studio has zero visibility into CadSwarmPlayer (127.0.0.1:7890) or seq-to-dxf live streaming; engineers must switch to CLI scripts manually.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-38" title="NEW · FM-38 · TCP BRIDGE STATUS">NEW · FM-38 · TCP BRIDGE STATUS</span><span class="newtag" data-feature="FM-39" title="NEW · FM-39 · LIVE STREAM STEP">NEW · FM-39 · LIVE STREAM STEP</span><span class="newtag" data-feature="FM-40" title="NEW · FM-40 · SPLIT A3 PREVIEW">NEW · FM-40 · SPLIT A3 PREVIEW</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S14"><button type="button" class="st-btn active" data-state-btn="swarm-connected" aria-pressed="true">Bridge Connected (:7890)</button></div>
+    <div class="st-panel active" data-state-panel="swarm-connected">
+          <div class="st-meta"><span><b>Entry:</b> Header &gt; 6 Swarm &gt; Connected</span><span><b>Data:</b> <code>cad-swarm-player JSONL stream (312 entities)</code></span></div>
+          <p class="st-summary">Live split-screen showing Step s3 Combined sheet (R=40.0 m, Boom 72.1 m @ 60.9°, Util 51.7%).</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span class="m-pill pass">CadSwarmPlayer :7890 LIVE</span><span>Sheet: <b>Combined</b> · Step: <b>s3</b></span><span>312 Entities</span></div>
+          <div class="m-kpis"><div><span>Radius</span><b>40.00 m</b></div><div><span>Boom</span><b>72.1 m @ 60.9°</b></div><div><span>Slings (4×)</span><b>24.0 m @ 69.3°</b></div><div><span>Leg Load</span><b>338.1 t</b></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-38" data-does="Checks local CadSwarmPlayer TCP bridge connectivity"><b>FM-38</b> Checks local CadSwarmPlayer TCP bridge connectivity</button><button type="button" class="ctrl-chip" data-feature="FM-39" data-does="Streams selected step &amp; sheet (elevation / deck-plan / combined) live"><b>FM-39</b> Streams selected step &amp; sheet (elevation / deck-plan / combined) live</button><button type="button" class="ctrl-chip" data-feature="FM-40" data-does="Toggles split-screen 2D vector preview alongside step controls"><b>FM-40</b> Toggles split-screen 2D vector preview alongside step controls</button><button type="button" class="latertag" data-later="true" disabled title="Later: Multi-cursor playback speed scrubbing directly from web UI">LATER · Multi-cursor playback speed scrubbing directly from web UI</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>cad-swarm-player/src/app.rs</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-38" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-38</span><span class="tkt-src">AUD-06</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Local CadSwarmPlayer bridge status pill (port 7890) and reconnect</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/swarm/swarmBridgePanel.ts</code></dd>
+            <dt>Does</dt><dd>Probes local bridge health and shows Connected / Not Running state with exact launch hint</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>When player is offline, displays clean 'Not connected' badge with zero unhandled rejections</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-39" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-39</span><span class="tkt-src">AUD-06</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Step &amp; sheet selector (elevation / deck-plan / combined) + Stream Live button</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/swarm/swarmBridgePanel.ts</code></dd>
+            <dt>Does</dt><dd>Compiles active step via seq-to-dxf bridge and streams JSONL entities to CadSwarmPlayer</dd>
+            <dt>Blocked by</dt><dd>FM-38</dd>
+            <dt>Accept</dt><dd>Click 'Stream Step s3 (Combined)'; streams 312 entities and shows entity count + physics summary</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-40" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-40</span><span class="tkt-src">AUD-06</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">In-browser split-screen preview of streamed 2D Method-Statement geometry</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/swarm/swarmPreviewCanvas.ts</code></dd>
+            <dt>Does</dt><dd>Mirrors the compiled 2D elevation + deck-plan vector entities beside the .seq.json step list</dd>
+            <dt>Blocked by</dt><dd>FM-39</dd>
+            <dt>Accept</dt><dd>Selecting Step s5 updates split preview radius, boom angle, and sling utilization immediately</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S15" data-screen="W-S15" data-wave="W3D" data-kinds="NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S15</span>
+        <span class="wave-pill">W3D</span>
+        <h2>A3 Method-Statement Sheet Composer &amp; Revision Block</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/swarm/sheetComposer.ts</code> · <span>&lt;560 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> ISO A3 title block, revision block, BOM table, and batch lift-pack export exist only in Rust CLI flags; engineers cannot edit drawing metadata or preview A3 sheets in-browser.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-41" title="NEW · FM-41 · A3 TITLE &amp; REV BLOCK">NEW · FM-41 · A3 TITLE &amp; REV BLOCK</span><span class="newtag" data-feature="FM-42" title="NEW · FM-42 · BATCH LIFT-PACK EXPORT">NEW · FM-42 · BATCH LIFT-PACK EXPORT</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S15"><button type="button" class="st-btn active" data-state-btn="a3-preview" aria-pressed="true">ISO A3 Sheet Preview</button></div>
+    <div class="st-panel active" data-state-panel="a3-preview">
+          <div class="st-meta"><span><b>Entry:</b> 6 Swarm &gt; Sheet Composer</span><span><b>Data:</b> <code>A3 420x297 mm layout + Step s3 BOM</code></span></div>
+          <p class="st-summary">True-aspect ISO A3 engineering sheet with zone border, SWL schedule, BOM, and bottom-up Revision block.</p>
+          <div class="win"><div class="mock-card"><div class="m-a3"><div class="m-a3-main"><span>ISO A3 · 420 × 297 mm · SCALE 1:500</span><b>STEP S3 — LIFT-OFF &amp; 5 m HOLD (COMBINED ELEVATION + DECK PLAN)</b></div>
+          <div class="m-a3-tb"><div><span>DWG NO</span><b>NB04-TI-MS-003</b></div><div><span>REV</span><b>0B · IFR</b></div><div><span>STATUS</span><b>FICTIONAL SAMPLE</b></div></div></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-41" data-does="Updates A3 Title Block and bottom-up Revision Block metadata"><b>FM-41</b> Updates A3 Title Block and bottom-up Revision Block metadata</button><button type="button" class="ctrl-chip" data-feature="FM-42" data-does="Exports single or all-steps Method-Statement DXF bundle"><b>FM-42</b> Exports single or all-steps Method-Statement DXF bundle</button><button type="button" class="latertag" data-later="true" disabled title="Later: Vector PDF lift-pack binder with cover sheet and table of contents">LATER · Vector PDF lift-pack binder with cover sheet and table of contents</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (2) · Closest screen: <code>cad-swarm-player/src/seq_to_dxf.rs</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-41" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-41</span><span class="tkt-src">AUD-06</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">ISO A3 (420×297 mm) sheet preview with editable Title Block &amp; Revision rows</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/swarm/sheetComposer.ts</code></dd>
+            <dt>Does</dt><dd>Previews 1..8 / A..F grid zones, SWL schedule, BOM, and editable Rev/Originator/Checker fields</dd>
+            <dt>Blocked by</dt><dd>FM-40</dd>
+            <dt>Accept</dt><dd>Edit Drawing No. and Rev 0B; A3 title block preview updates live with FICTIONAL SAMPLE guard</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-42" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-42</span><span class="tkt-src">AUD-06</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Batch all-steps DXF / PDF Method-Statement lift-pack generator</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/swarm/sheetComposer.ts</code></dd>
+            <dt>Does</dt><dd>Exports combined A3 sheets for all procedure steps in either paper-mm or 1:1 model-mm space</dd>
+            <dt>Blocked by</dt><dd>FM-41</dd>
+            <dt>Accept</dt><dd>Click 'Export All 10 Steps (.dxf)'; produces clean AC1009 DXF bundle with valid TABLES</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S16" data-screen="W-S16" data-wave="W3E" data-kinds="NEW NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S16</span>
+        <span class="wave-pill">W3E</span>
+        <h2>MEDR (Master Engineering Document Register)</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/medr/medrRegister.ts</code> · <span>&lt;640 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> MEDR is completely absent; field/T&amp;I engineers track procedures, CAD recipes, A3 DXFs, and solver runs across disconnected spreadsheets.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-43" title="NEW · FM-43 · MEDR DELIVERABLE GRID">NEW · FM-43 · MEDR DELIVERABLE GRID</span><span class="newtag" data-feature="FM-44" title="NEW · FM-44 · REV &amp; SIGN-OFF FLOW">NEW · FM-44 · REV &amp; SIGN-OFF FLOW</span><span class="newtag" data-feature="FM-45" title="NEW · FM-45 · CRS COMMENT LINKING">NEW · FM-45 · CRS COMMENT LINKING</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S16"><button type="button" class="st-btn active" data-state-btn="medr-populated" aria-pressed="true">MEDR Active Register</button></div>
+    <div class="st-panel active" data-state-panel="medr-populated">
+          <div class="st-meta"><span><b>Entry:</b> Header &gt; 5 MEDR</span><span><b>Data:</b> <code>samples/north-basin-b04.medr.json (fictional)</code></span></div>
+          <p class="st-summary">Register of 6 linked engineering documents with IFA/IFR/AFC pills, CRS counts, and quick-open actions.</p>
+          <div class="win"><div class="mock-card"><table class="m-tbl"><thead><tr><th>Doc No</th><th>Title</th><th>Type</th><th>Rev</th><th>Status</th><th>CRS</th></tr></thead>
+          <tbody><tr><td>NB04-ST-CD-001</td><td>Jacket 4-Leg Parametric CAD</td><td>.cad.json</td><td>0C</td><td><span class="m-pill pass">AFC</span></td><td>0 open</td></tr>
+          <tr class="sel"><td>NB04-TI-PR-002</td><td>Offshore Jacket Lift Procedure</td><td>.seq.json</td><td>0B</td><td><span class="m-pill warn">IFR</span></td><td>2 open</td></tr>
+          <tr><td>NB04-TI-MS-003</td><td>Step s3 Lift Elevation &amp; Plan</td><td>.dxf (A3)</td><td>0B</td><td><span class="m-pill info">IFA</span></td><td>1 open</td></tr></tbody></table></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-43" data-does="Filters MEDR by discipline, status, or open CRS count and opens linked artifact"><b>FM-43</b> Filters MEDR by discipline, status, or open CRS count and opens linked artifact</button><button type="button" class="ctrl-chip" data-feature="FM-44" data-does="Promotes document revision with Pacing/Findings pre-check"><b>FM-44</b> Promotes document revision with Pacing/Findings pre-check</button><button type="button" class="ctrl-chip" data-feature="FM-45" data-does="Opens CRS comment drawer for the selected MEDR row"><b>FM-45</b> Opens CRS comment drawer for the selected MEDR row</button><button type="button" class="latertag" data-later="true" disabled title="Later: Import/Export Aconex &amp; Procore MEDR CSV templates">LATER · Import/Export Aconex &amp; Procore MEDR CSV templates</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>src/viewer/lab/workspace.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-43" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-43</span><span class="tkt-src">AUD-07</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Master Engineering Document Register linking .seq, .cad, .dxf, and physics artifacts</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/medr/medrRegister.ts</code></dd>
+            <dt>Does</dt><dd>Lists every project deliverable with Doc No, Discipline, Rev, Status (IFA/IFR/AFC), and one-click open</dd>
+            <dt>Blocked by</dt><dd>FM-04</dd>
+            <dt>Accept</dt><dd>Click Doc NB04-TI-MS-003 in MEDR; opens exact Step s3 A3 sheet in Studio</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-44" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-44</span><span class="tkt-src">AUD-07</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Revision lifecycle tracker (0A -&gt; 0B IFR -&gt; 0C AFC) with Originator/Checker/Approver</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/medr/medrModel.ts</code></dd>
+            <dt>Does</dt><dd>Enforces pure state transitions and blocks AFC issue if any Pacing Gate or Error Finding is open</dd>
+            <dt>Blocked by</dt><dd>FM-43</dd>
+            <dt>Accept</dt><dd>Attempt AFC promotion with open error finding; blocked with explicit finding count</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-45" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-45</span><span class="tkt-src">AUD-07</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Open CRS (Comment Resolution Sheet) counter &amp; filter per MEDR row</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/medr/medrRegister.ts</code></dd>
+            <dt>Does</dt><dd>Displays open vs closed CRS comment badges and filters register by discipline or status</dd>
+            <dt>Blocked by</dt><dd>FM-43</dd>
+            <dt>Accept</dt><dd>Filter by 'Open CRS &gt; 0'; table isolates only deliverables awaiting engineer response</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S17" data-screen="W-S17" data-wave="W3E" data-kinds="NEW NEW">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S17</span>
+        <span class="wave-pill">W3E</span>
+        <h2>Procedure Gantt &amp; Marine Spread Resource Schedule</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/schedule/procedureGantt.ts</code> · <span>&lt;640 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> Procedure steps exist only as a vertical list; field engineers need a time-scaled Gantt with critical-path holds, marine spread swimlanes, and weather-window float.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-46" title="NEW · FM-46 · PROCEDURE GANTT">NEW · FM-46 · PROCEDURE GANTT</span><span class="newtag" data-feature="FM-47" title="NEW · FM-47 · MARINE SPREAD LANES">NEW · FM-47 · MARINE SPREAD LANES</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S17"><button type="button" class="st-btn active" data-state-btn="gantt-spread" aria-pressed="true">Gantt + Spread Lanes</button></div>
+    <div class="st-panel active" data-state-panel="gantt-spread">
+          <div class="st-meta"><span><b>Entry:</b> Header &gt; 4 Gantt &amp; 4D &gt; Gantt view</span><span><b>Data:</b> <code>compile(procedure).timeline.steps</code></span></div>
+          <p class="st-summary">Horizontal Gantt bars for s1..s10 with hold diamonds, red playhead, and vessel occupancy lanes.</p>
+          <div class="win"><div class="mock-card"><div class="m-gantt">
+          <div class="m-g-row"><span>s1 Rigging</span><div class="m-g-track"><i style="left:0%;width:14%">20m</i></div></div>
+          <div class="m-g-row"><span>s3 Lift-off ◆</span><div class="m-g-track"><i class="accent" style="left:22%;width:24%">35m · HOLD</i></div></div>
+          <div class="m-g-row"><span>s5 Splash-zone</span><div class="m-g-track"><i style="left:48%;width:18%">25m</i></div></div>
+          <div class="m-g-row"><span>s8 Set-down ◆</span><div class="m-g-track"><i style="left:70%;width:22%">30m</i></div></div>
+        </div><div class="m-subbar"><span>Spread: HLV-9000 · CB-12 · 2× AHT · WROV</span><span>Total: 4h 35m + 1h 30m Weather Float</span></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-46" data-does="Clicks or drags Gantt step bar to seek 3D timeline or adjust duration"><b>FM-46</b> Clicks or drags Gantt step bar to seek 3D timeline or adjust duration</button><button type="button" class="ctrl-chip" data-feature="FM-47" data-does="Toggles marine spread resource swimlanes and weather contingency float"><b>FM-47</b> Toggles marine spread resource swimlanes and weather contingency float</button><button type="button" class="latertag" data-later="true" disabled title="Later: Primavera P6 (.xer) / Solvarium schedule interchange">LATER · Primavera P6 (.xer) / Solvarium schedule interchange</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (2) · Closest screen: <code>src/viewer/main.ts</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-46" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-46</span><span class="tkt-src">AUD-08</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Time-scaled Procedure Gantt bidirectionally synced with .seq.json &amp; scrubber</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/schedule/procedureGantt.ts</code></dd>
+            <dt>Does</dt><dd>Renders step bars, hold diamonds, and live playhead synchronized with evaluate(timeline, t)</dd>
+            <dt>Blocked by</dt><dd>FM-06</dd>
+            <dt>Accept</dt><dd>Click bar s5 in Gantt; 3D procedure seeks to s5 start and playhead aligns to T+02:15</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-47" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-47</span><span class="tkt-src">AUD-08</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Marine spread resource swimlanes (HLV-9000, Cargo Barge CB-12, Tugs, ROV)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/schedule/spreadLanes.ts</code></dd>
+            <dt>Does</dt><dd>Shows equipment occupancy, standby buffers, and weather-window contingency float</dd>
+            <dt>Blocked by</dt><dd>FM-46</dd>
+            <dt>Accept</dt><dd>Displays total 4h 35m operational duration + 1h 30m weather contingency buffer</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+<section class="board" id="W-S18" data-screen="W-S18" data-wave="W3E" data-kinds="NEW NEW PARTIAL">
+    <header class="board-hd">
+      <div class="board-title">
+        <span class="scr-id">W-S18</span>
+        <span class="wave-pill">W3E</span>
+        <h2>4D Clock, Tide/Weather Window &amp; Redline/CRS Review</h2>
+      </div>
+      <div class="board-target"><code>src/viewer/schedule/fourDClockPanel.ts</code> · <span>&lt;620 LOC</span></div>
+    </header>
+    <p class="board-gap"><b>Audit gap:</b> T+HH:MM clock has no calendar/tide/weather-window context (LAT clearance, Hs/Tp limits), and team feedback lives in a disconnected Shadow DOM modal with no 2D/3D redline pins.</p>
+    <div class="marker-row"><span class="newtag" data-feature="FM-48" title="NEW · FM-48 · 4D CLOCK &amp; TIDE CURVE">NEW · FM-48 · 4D CLOCK &amp; TIDE CURVE</span><span class="newtag" data-feature="FM-49" title="NEW · FM-49 · HS/WIND OPERABILITY">NEW · FM-49 · HS/WIND OPERABILITY</span><span class="parttag" data-feature="FM-50" title="sharing/team.js captures text notes only; needs coordinate-pinned redlines linked to MEDR.">PARTIAL · FM-50 · PINNED 2D/3D CRS</span></div>
+    <div class="state-bar" role="group" aria-label="States for W-S18"><button type="button" class="st-btn active" data-state-btn="fourd-go-window" aria-pressed="true">4D Clock · GO Window</button></div>
+    <div class="st-panel active" data-state-panel="fourd-go-window">
+          <div class="st-meta"><span><b>Entry:</b> Header &gt; 4 Gantt &amp; 4D &gt; 4D Clock &amp; Tide</span><span><b>Data:</b> <code>Fictional 24h tide + Hs/wind forecast + CRS pins</code></span></div>
+          <p class="st-summary">T0 = 06:00 LT, Slack High Tide +1.4 m LAT, Hs 0.9 m (GO &lt;= 1.5 m), 2 pinned CRS threads.</p>
+          <div class="win"><div class="mock-card"><div class="m-subbar"><span class="m-pill pass">WEATHER GO · Hs 0.9 m / 12 kt</span><span>4D Clock: <b>07:35 LT (T+01:35)</b></span><span>Tide: <b>+1.42 m LAT</b></span></div>
+          <div class="m-kv"><span>CRS-014 (Pin @ LP2, s3)</span><b>Verify 150 t shackle bow clearance · Open</b></div>
+          <div class="m-kv"><span>CRS-015 (Pin @ Deck, s1)</span><b>Confirm sea-fastening cut sequence · Resolved</b></div></div></div>
+        </div>
+    <div class="ctrl-row"><button type="button" class="ctrl-chip" data-feature="FM-48" data-does="Adjusts operational T0 start time and recomputes tidal clearance"><b>FM-48</b> Adjusts operational T0 start time and recomputes tidal clearance</button><button type="button" class="ctrl-chip" data-feature="FM-49" data-does="Checks forecast Hs/Tp/Wind against allowable lift operability limits"><b>FM-49</b> Checks forecast Hs/Tp/Wind against allowable lift operability limits</button><button type="button" class="ctrl-chip" data-feature="FM-50" data-does="Drops or focuses coordinate-pinned 2D/3D CRS redline threads"><b>FM-50</b> Drops or focuses coordinate-pinned 2D/3D CRS redline threads</button><button type="button" class="latertag" data-later="true" disabled title="Later: Live MetOcean GRIB/JSON forecast file import">LATER · Live MetOcean GRIB/JSON forecast file import</button></div>
+    <details class="tkt-drawer">
+      <summary>Vertical Tickets (3) · Closest screen: <code>sharing/team.js</code></summary>
+      <div class="tkt-grid"><article class="tkt" data-feature="FM-48" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-48</span><span class="tkt-src">AUD-09</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">4D Calendar Clock (UTC / Local) synchronized with tidal height curve (LAT/MSL)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/schedule/fourDClockPanel.ts</code></dd>
+            <dt>Does</dt><dd>Maps T+HH:MM to real operational start time and plots tide level against under-keel / seabed clearance</dd>
+            <dt>Blocked by</dt><dd>FM-46</dd>
+            <dt>Accept</dt><dd>Shift T0 start by +2 hours; tidal elevation at Step s5 splash-zone updates automatically</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-49" data-status="new">
+          <div class="tkt-head"><span class="tkt-id">FM-49</span><span class="tkt-src">AUD-09</span><span class="tkt-st new">NEW</span></div>
+          <div class="tkt-sum">Weather-window operability strip (Hs, Tp, Wind kt) against lift limits</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/schedule/weatherWindow.ts</code></dd>
+            <dt>Does</dt><dd>Overlays forecast Hs (m) and wind (kt) against max allowable lift criteria (Hs &lt;= 1.5 m, Wind &lt;= 20 kt)</dd>
+            <dt>Blocked by</dt><dd>FM-48</dd>
+            <dt>Accept</dt><dd>Highlights green GO window vs amber/red NO-GO window across the 24-hour forecast</dd>
+          </dl>
+        </article><article class="tkt" data-feature="FM-50" data-status="partial">
+          <div class="tkt-head"><span class="tkt-id">FM-50</span><span class="tkt-src">AUD-09</span><span class="tkt-st partial">PARTIAL</span></div>
+          <div class="tkt-sum">Pinned 2D/3D engineering redline &amp; CRS review threads (replacing team.js modal)</div>
+          <dl class="tkt-dl">
+            <dt>Location</dt><dd><code>src/viewer/review/crsPinLayer.ts</code></dd>
+            <dt>Does</dt><dd>Anchors CRS comments to exact (stepId, x, y, z) coordinates and syncs open count to MEDR</dd>
+            <dt>Blocked by</dt><dd>FM-45</dd>
+            <dt>Accept</dt><dd>Drop pin on Padeye LP2 in Step s3; clicking pin later seeks to s3 and focuses LP2</dd>
+          </dl>
+        </article></div>
+    </details>
+  </section>
+  </main>
+  <section id="coverage-matrix" class="matrix-view" hidden>
+    <div class="matrix-hd"><h2>Wave 3 Coverage Matrix · 18 Boards (W-S01..W-S18) · 50 Features (FM-01..FM-50)</h2>
+      <p>Every audit gap and decided 3D Studio deliverable mapped to a screen ID, coded NEW/PARTIAL marker, target module (&lt;800 LOC), and implementation wave.</p></div>
+    <div class="matrix-wrap"><table class="matrix-tbl">
+      <thead><tr><th>Board</th><th>Feature</th><th>Marker</th><th>Audit Area</th><th>Summary</th><th>Target File</th><th>Wave</th></tr></thead>
+      <tbody><tr data-wave="W3A" data-kind="PARTIAL">
+          <td><a href="#W-S01" class="jump-link">W-S01</a></td>
+          <td><b>FM-01</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Shell &amp; Navigation</td>
+          <td>Three-frame resizable Browser / Sidebar / Studio shell</td>
+          <td><code>src/viewer/shell/studioShell.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S01" class="jump-link">W-S01</a></td>
+          <td><b>FM-02</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Shell &amp; Navigation</td>
+          <td>Local project folder &amp; fictional-sample badge switcher</td>
+          <td><code>src/viewer/shell/studioShell.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S01" class="jump-link">W-S01</a></td>
+          <td><b>FM-03</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Shell &amp; Navigation</td>
+          <td>Keyboard command palette (Cmd/Ctrl+K) and unit-system toggle</td>
+          <td><code>src/viewer/shell/studioShell.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="PARTIAL">
+          <td><a href="#W-S02" class="jump-link">W-S02</a></td>
+          <td><b>FM-04</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Shell &amp; Navigation</td>
+          <td>Unified engineering stage ribbon including ?mode=studio</td>
+          <td><code>src/viewer/shell/stageRibbon.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S02" class="jump-link">W-S02</a></td>
+          <td><b>FM-05</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Shell &amp; Navigation</td>
+          <td>Viewport split presets (Single / 2-Up / Quad) and Save/Dirty pill</td>
+          <td><code>src/viewer/shell/stageRibbon.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3B" data-kind="NEW">
+          <td><a href="#W-S03" class="jump-link">W-S03</a></td>
+          <td><b>FM-06</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Local JSON Authoring</td>
+          <td>Structured Procedure Step table with inline duration, slew, and hoist editing</td>
+          <td><code>src/viewer/authoring/seqEditor.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="NEW">
+          <td><a href="#W-S03" class="jump-link">W-S03</a></td>
+          <td><b>FM-07</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Local JSON Authoring</td>
+          <td>Split raw JSON drawer with live Zod schema diagnostics</td>
+          <td><code>src/viewer/authoring/seqEditor.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="NEW">
+          <td><a href="#W-S03" class="jump-link">W-S03</a></td>
+          <td><b>FM-08</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Local JSON Authoring</td>
+          <td>One-click offshore step templates (lift-off, splash-zone, seabed set-down)</td>
+          <td><code>src/viewer/authoring/seqEditor.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S04" class="jump-link">W-S04</a></td>
+          <td><b>FM-09</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>3D Studio &amp; build123d Sidecar</td>
+          <td>Design it: Real-time sliders + offline in-browser Python build123d code editor</td>
+          <td><code>src/viewer/studioTab.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S04" class="jump-link">W-S04</a></td>
+          <td><b>FM-10</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>3D Studio &amp; build123d Sidecar</td>
+          <td>Try it: MuJoCo drop+push stability test &amp; 'Kirim .STEP ke CFD/FEA Solver' link</td>
+          <td><code>src/viewer/studioTab.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S04" class="jump-link">W-S04</a></td>
+          <td><b>FM-11</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>3D Studio &amp; build123d Sidecar</td>
+          <td>Build it: POST /export-workflow -&gt; solver .step + fictional .seq.json animation</td>
+          <td><code>src/viewer/studioTab.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3B" data-kind="PARTIAL">
+          <td><a href="#W-S05" class="jump-link">W-S05</a></td>
+          <td><b>FM-12</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>CAD Take-Off</td>
+          <td>Interactive Material Take-Off (MTO) table synchronized with 3D selection</td>
+          <td><code>src/viewer/cad/weightControlPanel.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="NEW">
+          <td><a href="#W-S05" class="jump-link">W-S05</a></td>
+          <td><b>FM-13</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CAD Take-Off</td>
+          <td>Weight Control summary (Dry, Growth/Weld Contingency, Rigging, Submerged)</td>
+          <td><code>src/viewer/cad/weightControlPanel.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="NEW">
+          <td><a href="#W-S05" class="jump-link">W-S05</a></td>
+          <td><b>FM-14</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CAD Take-Off</td>
+          <td>Plan-view CoG (X, Z) shift envelope vs. 4-point lift padeyes</td>
+          <td><code>src/viewer/cad/weightControlPanel.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="PARTIAL">
+          <td><a href="#W-S06" class="jump-link">W-S06</a></td>
+          <td><b>FM-15</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>CAD &amp; 2D Drafting</td>
+          <td>OSNAP (End, Mid, Center, Intersect) and Ortho (F8) drafting aids</td>
+          <td><code>src/viewer/cad/draftingStudio.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="NEW">
+          <td><a href="#W-S06" class="jump-link">W-S06</a></td>
+          <td><b>FM-16</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CAD &amp; 2D Drafting</td>
+          <td>Linear, aligned, and radial dimension chains on DIM_ANNOT layer</td>
+          <td><code>src/viewer/cad/draftingStudio.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3B" data-kind="PARTIAL">
+          <td><a href="#W-S06" class="jump-link">W-S06</a></td>
+          <td><b>FM-17</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>CAD &amp; 2D Drafting</td>
+          <td>12-layer AutoCAD ACI manager matching seq_to_dxf.rs</td>
+          <td><code>src/viewer/cad/draftingStudio.ts</code></td>
+          <td><span class="wave-pill">W3B</span></td>
+        </tr><tr data-wave="W3A" data-kind="NEW">
+          <td><a href="#W-S07" class="jump-link">W-S07</a></td>
+          <td><b>FM-18</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CAD &amp; STEP Auto-Load</td>
+          <td>Safe auto-load of /?mode=cad&amp;step=&lt;nama&gt;.step from generated folders only</td>
+          <td><code>src/viewer/lab/stepAutoload.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="PARTIAL">
+          <td><a href="#W-S07" class="jump-link">W-S07</a></td>
+          <td><b>FM-19</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>CAD &amp; STEP Auto-Load</td>
+          <td>Interactive X/Y/Z clipping planes and 3D point-to-point tape measure</td>
+          <td><code>src/viewer/lab/stepAutoload.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3A" data-kind="PARTIAL">
+          <td><a href="#W-S07" class="jump-link">W-S07</a></td>
+          <td><b>FM-20</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>CAD &amp; STEP Auto-Load</td>
+          <td>Docked STEP AP214/AP242 schema &amp; geometry summary banner inside CAD stage</td>
+          <td><code>src/viewer/lab/stepAutoload.ts</code></td>
+          <td><span class="wave-pill">W3A</span></td>
+        </tr><tr data-wave="W3C" data-kind="NEW">
+          <td><a href="#W-S08" class="jump-link">W-S08</a></td>
+          <td><b>FM-21</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Screening Physics</td>
+          <td>Interactive Crane Radius vs. SWL capacity curve with live operating dot</td>
+          <td><code>src/viewer/sim/craneChartPanel.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="PARTIAL">
+          <td><a href="#W-S08" class="jump-link">W-S08</a></td>
+          <td><b>FM-22</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Screening Physics</td>
+          <td>4-leg sling geometry, fleet angle, and DNV skew-load factor check</td>
+          <td><code>src/viewer/sim/craneChartPanel.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="NEW">
+          <td><a href="#W-S08" class="jump-link">W-S08</a></td>
+          <td><b>FM-23</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Screening Physics</td>
+          <td>Traffic-light code screening summary (Hook, Sling, Axial, Bearing, Splash)</td>
+          <td><code>src/viewer/sim/craneChartPanel.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="PARTIAL">
+          <td><a href="#W-S09" class="jump-link">W-S09</a></td>
+          <td><b>FM-24</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Synchronized alpha/pressure raster and zoomable force-time history</td>
+          <td><code>src/viewer/sim/cfdCompareView.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="NEW">
+          <td><a href="#W-S09" class="jump-link">W-S09</a></td>
+          <td><b>FM-25</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Multi-mesh convergence curve overlay (coarse / medium / fine)</td>
+          <td><code>src/viewer/sim/cfdCompareView.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="PARTIAL">
+          <td><a href="#W-S09" class="jump-link">W-S09</a></td>
+          <td><b>FM-26</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Multi-point cell probe table with pinned coordinates and CSV export</td>
+          <td><code>src/viewer/sim/cfdCompareView.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="PARTIAL">
+          <td><a href="#W-S10" class="jump-link">W-S10</a></td>
+          <td><b>FM-27</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>3D solid nodal von Mises contour with scale clamp and displacement scale</td>
+          <td><code>src/viewer/sim/jointFeaStudio.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="NEW">
+          <td><a href="#W-S10" class="jump-link">W-S10</a></td>
+          <td><b>FM-28</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Weld-toe crown stress decay chart with 0.4t / 1.4t extrapolation markers</td>
+          <td><code>src/viewer/sim/jointFeaStudio.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="PARTIAL">
+          <td><a href="#W-S10" class="jump-link">W-S10</a></td>
+          <td><b>FM-29</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Mesh quality &amp; equilibrium residual verification badge</td>
+          <td><code>src/viewer/sim/jointFeaStudio.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="NEW">
+          <td><a href="#W-S11" class="jump-link">W-S11</a></td>
+          <td><b>FM-30</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Recipe-hash staleness badge across FEA, CFD, Wave Slam, Mudmat, and Joint runs</td>
+          <td><code>src/viewer/sim/solverQueuePanel.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3C" data-kind="NEW">
+          <td><a href="#W-S11" class="jump-link">W-S11</a></td>
+          <td><b>FM-31</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Screening Physics Viewers</td>
+          <td>Local solver command builder (Gmsh, CalculiX, OpenFOAM, build123d) + dropzone</td>
+          <td><code>src/viewer/sim/solverQueuePanel.ts</code></td>
+          <td><span class="wave-pill">W3C</span></td>
+        </tr><tr data-wave="W3D" data-kind="PARTIAL">
+          <td><a href="#W-S12" class="jump-link">W-S12</a></td>
+          <td><b>FM-32</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Procedure Playback</td>
+          <td>Synchronized 3D Procedure + live 2D Lift Elevation inset</td>
+          <td><code>src/viewer/procedure/playbackStudio.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="NEW">
+          <td><a href="#W-S12" class="jump-link">W-S12</a></td>
+          <td><b>FM-33</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Procedure Playback</td>
+          <td>Transport speed selector (0.25×..4×), loop active step, and frame-step keys</td>
+          <td><code>src/viewer/procedure/playbackStudio.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="PARTIAL">
+          <td><a href="#W-S12" class="jump-link">W-S12</a></td>
+          <td><b>FM-34</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Procedure Playback</td>
+          <td>Engineering camera presets (Iso, Boom Tip, Barge Deck, Seabed Target)</td>
+          <td><code>src/viewer/procedure/playbackStudio.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="PARTIAL">
+          <td><a href="#W-S13" class="jump-link">W-S13</a></td>
+          <td><b>FM-35</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Procedure Playback</td>
+          <td>Tabbed Procedure Inspector (Steps, Findings, Pacing, Voice-Over) with severity counts</td>
+          <td><code>src/viewer/procedure/diagnosticsRail.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="PARTIAL">
+          <td><a href="#W-S13" class="jump-link">W-S13</a></td>
+          <td><b>FM-36</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Procedure Playback</td>
+          <td>Visual ADR 0005 Pacing Gate timeline bars (lead-in / motion / settle)</td>
+          <td><code>src/viewer/procedure/diagnosticsRail.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="PARTIAL">
+          <td><a href="#W-S13" class="jump-link">W-S13</a></td>
+          <td><b>FM-37</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>Procedure Playback</td>
+          <td>yravg-vo narration segment list with clip timing &amp; missing-audio status</td>
+          <td><code>src/viewer/procedure/diagnosticsRail.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="NEW">
+          <td><a href="#W-S14" class="jump-link">W-S14</a></td>
+          <td><b>FM-38</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CadSwarmPlayer Integration</td>
+          <td>Local CadSwarmPlayer bridge status pill (port 7890) and reconnect</td>
+          <td><code>src/viewer/swarm/swarmBridgePanel.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="NEW">
+          <td><a href="#W-S14" class="jump-link">W-S14</a></td>
+          <td><b>FM-39</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CadSwarmPlayer Integration</td>
+          <td>Step &amp; sheet selector (elevation / deck-plan / combined) + Stream Live button</td>
+          <td><code>src/viewer/swarm/swarmBridgePanel.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="NEW">
+          <td><a href="#W-S14" class="jump-link">W-S14</a></td>
+          <td><b>FM-40</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CadSwarmPlayer Integration</td>
+          <td>In-browser split-screen preview of streamed 2D Method-Statement geometry</td>
+          <td><code>src/viewer/swarm/swarmBridgePanel.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="NEW">
+          <td><a href="#W-S15" class="jump-link">W-S15</a></td>
+          <td><b>FM-41</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CadSwarmPlayer &amp; Deliverables</td>
+          <td>ISO A3 (420×297 mm) sheet preview with editable Title Block &amp; Revision rows</td>
+          <td><code>src/viewer/swarm/sheetComposer.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3D" data-kind="NEW">
+          <td><a href="#W-S15" class="jump-link">W-S15</a></td>
+          <td><b>FM-42</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>CadSwarmPlayer &amp; Deliverables</td>
+          <td>Batch all-steps DXF / PDF Method-Statement lift-pack generator</td>
+          <td><code>src/viewer/swarm/sheetComposer.ts</code></td>
+          <td><span class="wave-pill">W3D</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S16" class="jump-link">W-S16</a></td>
+          <td><b>FM-43</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>MEDR Register</td>
+          <td>Master Engineering Document Register linking .seq, .cad, .dxf, and physics artifacts</td>
+          <td><code>src/viewer/medr/medrRegister.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S16" class="jump-link">W-S16</a></td>
+          <td><b>FM-44</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>MEDR Register</td>
+          <td>Revision lifecycle tracker (0A -&gt; 0B IFR -&gt; 0C AFC) with Originator/Checker/Approver</td>
+          <td><code>src/viewer/medr/medrRegister.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S16" class="jump-link">W-S16</a></td>
+          <td><b>FM-45</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>MEDR Register</td>
+          <td>Open CRS (Comment Resolution Sheet) counter &amp; filter per MEDR row</td>
+          <td><code>src/viewer/medr/medrRegister.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S17" class="jump-link">W-S17</a></td>
+          <td><b>FM-46</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Gantt &amp; 4D Schedule</td>
+          <td>Time-scaled Procedure Gantt bidirectionally synced with .seq.json &amp; scrubber</td>
+          <td><code>src/viewer/schedule/procedureGantt.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S17" class="jump-link">W-S17</a></td>
+          <td><b>FM-47</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>Gantt &amp; 4D Schedule</td>
+          <td>Marine spread resource swimlanes (HLV-9000, Cargo Barge CB-12, Tugs, ROV)</td>
+          <td><code>src/viewer/schedule/procedureGantt.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S18" class="jump-link">W-S18</a></td>
+          <td><b>FM-48</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>4D Clock &amp; Field Review</td>
+          <td>4D Calendar Clock (UTC / Local) synchronized with tidal height curve (LAT/MSL)</td>
+          <td><code>src/viewer/schedule/fourDClockPanel.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="NEW">
+          <td><a href="#W-S18" class="jump-link">W-S18</a></td>
+          <td><b>FM-49</b></td>
+          <td><span class="newtag">NEW</span></td>
+          <td>4D Clock &amp; Field Review</td>
+          <td>Weather-window operability strip (Hs, Tp, Wind kt) against lift limits</td>
+          <td><code>src/viewer/schedule/fourDClockPanel.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr><tr data-wave="W3E" data-kind="PARTIAL">
+          <td><a href="#W-S18" class="jump-link">W-S18</a></td>
+          <td><b>FM-50</b></td>
+          <td><span class="parttag">PARTIAL</span></td>
+          <td>4D Clock &amp; Field Review</td>
+          <td>Pinned 2D/3D engineering redline &amp; CRS review threads (replacing team.js modal)</td>
+          <td><code>src/viewer/schedule/fourDClockPanel.ts</code></td>
+          <td><span class="wave-pill">W3E</span></td>
+        </tr></tbody>
+    </table></div>
+  </section>
+  <aside class="stories-rail" aria-label="Stories and Vertical Tickets">
+    <div class="m-hd">STORIES &amp; VERTICAL .TKT TICKETS (50)</div>
+    <div class="story-group" data-screen-ref="W-S01">
+          <div class="story-gh"><span>W-S01</span><b>Three-Frame Studio Shell &amp; Project Browser</b></div>
+          <div class="tkt compact" data-feature="FM-01"><div class="tkt-head"><span class="tkt-id">FM-01</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Three-frame resizable Browser / Sidebar / Studio shell</div><div class="tkt-acc"><b>Accept:</b> Toggle left browser rail; viewport resizes cleanly at 1600, 1024, and 890 px without WebGL distortion</div></div><div class="tkt compact" data-feature="FM-02"><div class="tkt-head"><span class="tkt-id">FM-02</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Local project folder &amp; fictional-sample badge switcher</div><div class="tkt-acc"><b>Accept:</b> Switch between jacket-lift and generated models; badge reflects fictional:true state</div></div><div class="tkt compact" data-feature="FM-03"><div class="tkt-head"><span class="tkt-id">FM-03</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Keyboard command palette (Cmd/Ctrl+K) and unit-system toggle</div><div class="tkt-acc"><b>Accept:</b> Press Cmd+K, type 's3', press Enter; viewer seeks directly to Step s3</div></div>
+        </div><div class="story-group" data-screen-ref="W-S02">
+          <div class="story-gh"><span>W-S02</span><b>Workspace Header, Stage Ribbon &amp; Layout Presets</b></div>
+          <div class="tkt compact" data-feature="FM-04"><div class="tkt-head"><span class="tkt-id">FM-04</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Unified engineering stage ribbon including ?mode=studio</div><div class="tkt-acc"><b>Accept:</b> Click each stage pill; URL ?mode= updates via history.replaceState without losing undo stack</div></div><div class="tkt compact" data-feature="FM-05"><div class="tkt-head"><span class="tkt-id">FM-05</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Viewport split presets (Single / 2-Up / Quad) and Save/Dirty pill</div><div class="tkt-acc"><b>Accept:</b> Select 2-Up preset; 3D model and 2D A3 elevation synchronize active step and selection</div></div>
+        </div><div class="story-group" data-screen-ref="W-S03">
+          <div class="story-gh"><span>W-S03</span><b>Local .seq.json Procedure Authoring Editor</b></div>
+          <div class="tkt compact" data-feature="FM-06"><div class="tkt-head"><span class="tkt-id">FM-06</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Structured Procedure Step table with inline duration, slew, and hoist editing</div><div class="tkt-acc"><b>Accept:</b> Edit Step s3 duration from 35 to 45 min; total procedure duration and 3D timeline update immediately</div></div><div class="tkt compact" data-feature="FM-07"><div class="tkt-head"><span class="tkt-id">FM-07</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Split raw JSON drawer with live Zod schema diagnostics</div><div class="tkt-acc"><b>Accept:</b> Enter invalid negative hoist speed; red inline diagnostic cites exact Zod path without crashing viewer</div></div><div class="tkt compact" data-feature="FM-08"><div class="tkt-head"><span class="tkt-id">FM-08</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">One-click offshore step templates (lift-off, splash-zone, seabed set-down)</div><div class="tkt-acc"><b>Accept:</b> Click '+ Splash-zone lowering'; new step appears with speedLimit check and valid pacing</div></div>
+        </div><div class="story-group" data-screen-ref="W-S04">
+          <div class="story-gh"><span>W-S04</span><b>3D Studio (?mode=studio): Design it · Try it · Build it</b></div>
+          <div class="tkt compact" data-feature="FM-09"><div class="tkt-head"><span class="tkt-id">FM-09</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Design it: Real-time sliders + offline in-browser Python build123d code editor</div><div class="tkt-acc"><b>Accept:</b> Edit Python script in offline editor, press Cmd+Enter; GLB preview updates and .step is saved</div></div><div class="tkt compact" data-feature="FM-10"><div class="tkt-head"><span class="tkt-id">FM-10</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Try it: MuJoCo drop+push stability test &amp; 'Kirim .STEP ke CFD/FEA Solver' link</div><div class="tkt-acc"><b>Accept:</b> Click MuJoCo test for tilt/slip readout; click Kirim .STEP to open CAD with geometry auto-loaded</div></div><div class="tkt compact" data-feature="FM-11"><div class="tkt-head"><span class="tkt-id">FM-11</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Build it: POST /export-workflow -&gt; solver .step + fictional .seq.json animation</div><div class="tkt-acc"><b>Accept:</b> Click Generate Sequence; .seq.json has fictional:true and Open Animation launches ?mode=procedure</div></div>
+        </div><div class="story-group" data-screen-ref="W-S05">
+          <div class="story-gh"><span>W-S05</span><b>Interactive CAD Take-Off, Weight Control &amp; CoG Envelope</b></div>
+          <div class="tkt compact" data-feature="FM-12"><div class="tkt-head"><span class="tkt-id">FM-12</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Interactive Material Take-Off (MTO) table synchronized with 3D selection</div><div class="tkt-acc"><b>Accept:</b> Click row LEG-1 in MTO table; LEG-1 highlights in 3D and total matches takeoff() CSV to 0.01 t</div></div><div class="tkt compact" data-feature="FM-13"><div class="tkt-head"><span class="tkt-id">FM-13</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Weight Control summary (Dry, Growth/Weld Contingency, Rigging, Submerged)</div><div class="tkt-acc"><b>Accept:</b> Toggle 5% growth contingency; hook load and SWL utilization update deterministically</div></div><div class="tkt compact" data-feature="FM-14"><div class="tkt-head"><span class="tkt-id">FM-14</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Plan-view CoG (X, Z) shift envelope vs. 4-point lift padeyes</div><div class="tkt-acc"><b>Accept:</b> Shift CoG X by +0.4 m; unequal sling load distribution updates on all 4 legs</div></div>
+        </div><div class="story-group" data-screen-ref="W-S06">
+          <div class="story-gh"><span>W-S06</span><b>2D Drafting Sheet, OSNAP &amp; Layer/ACI Manager</b></div>
+          <div class="tkt compact" data-feature="FM-15"><div class="tkt-head"><span class="tkt-id">FM-15</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">OSNAP (End, Mid, Center, Intersect) and Ortho (F8) drafting aids</div><div class="tkt-acc"><b>Accept:</b> Enable END snap and draw LINE between two mudmat corners; coordinates match within 0.0001 m</div></div><div class="tkt compact" data-feature="FM-16"><div class="tkt-head"><span class="tkt-id">FM-16</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Linear, aligned, and radial dimension chains on DIM_ANNOT layer</div><div class="tkt-acc"><b>Accept:</b> Place linear dimension across 18.00 m top bay; DXF export includes exact 18.00 m annotation</div></div><div class="tkt compact" data-feature="FM-17"><div class="tkt-head"><span class="tkt-id">FM-17</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">12-layer AutoCAD ACI manager matching seq_to_dxf.rs</div><div class="tkt-acc"><b>Accept:</b> Lock STRUCT_MAIN and hide HIDDEN_EDGE; canvas updates immediately and preserves DXF layer tags</div></div>
+        </div><div class="story-group" data-screen-ref="W-S07">
+          <div class="story-gh"><span>W-S07</span><b>3D CAD Viewport, Section Planes &amp; Auto-Load .STEP</b></div>
+          <div class="tkt compact" data-feature="FM-18"><div class="tkt-head"><span class="tkt-id">FM-18</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Safe auto-load of /?mode=cad&amp;step=&lt;nama&gt;.step from generated folders only</div><div class="tkt-acc"><b>Accept:</b> Open /?mode=cad&amp;step=jacket-demo.step; loads automatically; ?step=../etc/passwd is rejected with error banner</div></div><div class="tkt compact" data-feature="FM-19"><div class="tkt-head"><span class="tkt-id">FM-19</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Interactive X/Y/Z clipping planes and 3D point-to-point tape measure</div><div class="tkt-acc"><b>Accept:</b> Set Z-clip to 15.0 m; internal tubular bracing is revealed cleanly</div></div><div class="tkt compact" data-feature="FM-20"><div class="tkt-head"><span class="tkt-id">FM-20</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Docked STEP AP214/AP242 schema &amp; geometry summary banner inside CAD stage</div><div class="tkt-acc"><b>Accept:</b> Auto-loaded .step displays schema, MANIFOLD_SOLID_BREP count, and 'Run CFD/FEA' action</div></div>
+        </div><div class="story-group" data-screen-ref="W-S08">
+          <div class="story-gh"><span>W-S08</span><b>Screening Lift Physics &amp; Crane Chart Envelope</b></div>
+          <div class="tkt compact" data-feature="FM-21"><div class="tkt-head"><span class="tkt-id">FM-21</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Interactive Crane Radius vs. SWL capacity curve with live operating dot</div><div class="tkt-acc"><b>Accept:</b> Drag working radius from 40 m to 48 m; SWL updates from 2,500 t to 1,920 t and utilization updates live</div></div><div class="tkt compact" data-feature="FM-22"><div class="tkt-head"><span class="tkt-id">FM-22</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">4-leg sling geometry, fleet angle, and DNV skew-load factor check</div><div class="tkt-acc"><b>Accept:</b> Apply 1.25 skew factor; peak leg tension and shackle WLL % recalculate deterministically</div></div><div class="tkt compact" data-feature="FM-23"><div class="tkt-head"><span class="tkt-id">FM-23</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Traffic-light code screening summary (Hook, Sling, Axial, Bearing, Splash)</div><div class="tkt-acc"><b>Accept:</b> Lower hook limit below 1,292.5 t; Hook pill flips to FAIL and links to offending Procedure steps</div></div>
+        </div><div class="story-group" data-screen-ref="W-S09">
+          <div class="story-gh"><span>W-S09</span><b>Wave-Slam &amp; Mudmat Entry Transient CFD Viewer</b></div>
+          <div class="tkt compact" data-feature="FM-24"><div class="tkt-head"><span class="tkt-id">FM-24</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Synchronized alpha/pressure raster and zoomable force-time history</div><div class="tkt-acc"><b>Accept:</b> Click 'Peak Fy' button; raster and history cursor jump to identical timestamp</div></div><div class="tkt compact" data-feature="FM-25"><div class="tkt-head"><span class="tkt-id">FM-25</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Multi-mesh convergence curve overlay (coarse / medium / fine)</div><div class="tkt-acc"><b>Accept:</b> Toggle 'Overlay Mesh Levels'; coarse and fine histories render on shared time axis</div></div><div class="tkt compact" data-feature="FM-26"><div class="tkt-head"><span class="tkt-id">FM-26</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Multi-point cell probe table with pinned coordinates and CSV export</div><div class="tkt-acc"><b>Accept:</b> Pin 2 probe cells and scrub time; both cells update live and export cleanly to CSV</div></div>
+        </div><div class="story-group" data-screen-ref="W-S10">
+          <div class="story-gh"><span>W-S10</span><b>Joint FEA Nodal Contour &amp; Weld-Toe Path Studio</b></div>
+          <div class="tkt compact" data-feature="FM-27"><div class="tkt-head"><span class="tkt-id">FM-27</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">3D solid nodal von Mises contour with scale clamp and displacement scale</div><div class="tkt-acc"><b>Accept:</b> Switch Axial &lt;-&gt; Bending; contour ramp and peak MPa update with zero WebGL leaks</div></div><div class="tkt compact" data-feature="FM-28"><div class="tkt-head"><span class="tkt-id">FM-28</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Weld-toe crown stress decay chart with 0.4t / 1.4t extrapolation markers</div><div class="tkt-acc"><b>Accept:</b> Hover path points; displays exact distance_mm, MPa, and crown/nominal ratio</div></div><div class="tkt compact" data-feature="FM-29"><div class="tkt-head"><span class="tkt-id">FM-29</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Mesh quality &amp; equilibrium residual verification badge</div><div class="tkt-acc"><b>Accept:</b> Displays green PASS pill when Jacobian &gt;= 0.30 and residuals &lt; 1e-3 relative</div></div>
+        </div><div class="story-group" data-screen-ref="W-S11">
+          <div class="story-gh"><span>W-S11</span><b>Solver Job Queue &amp; Local Docker/CLI Runner</b></div>
+          <div class="tkt compact" data-feature="FM-30"><div class="tkt-head"><span class="tkt-id">FM-30</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Recipe-hash staleness badge across FEA, CFD, Wave Slam, Mudmat, and Joint runs</div><div class="tkt-acc"><b>Accept:</b> Change legWall from 50 to 55 mm; solver matrix immediately marks prior runs STALE</div></div><div class="tkt compact" data-feature="FM-31"><div class="tkt-head"><span class="tkt-id">FM-31</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Local solver command builder (Gmsh, CalculiX, OpenFOAM, build123d) + dropzone</div><div class="tkt-acc"><b>Accept:</b> Click Copy CLI; exact `npm run sim:physics -- ...` command is copied to clipboard</div></div>
+        </div><div class="story-group" data-screen-ref="W-S12">
+          <div class="story-gh"><span>W-S12</span><b>Procedure 3D Playback, Multi-Viewport &amp; Engineering HUD</b></div>
+          <div class="tkt compact" data-feature="FM-32"><div class="tkt-head"><span class="tkt-id">FM-32</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Synchronized 3D Procedure + live 2D Lift Elevation inset</div><div class="tkt-acc"><b>Accept:</b> Scrub timeline; both 3D jacket and 2D hook/sling elevation move in lockstep</div></div><div class="tkt compact" data-feature="FM-33"><div class="tkt-head"><span class="tkt-id">FM-33</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Transport speed selector (0.25×..4×), loop active step, and frame-step keys</div><div class="tkt-acc"><b>Accept:</b> Enable Loop Step on s3 and press Play; playback loops strictly inside s3 bounds</div></div><div class="tkt compact" data-feature="FM-34"><div class="tkt-head"><span class="tkt-id">FM-34</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Engineering camera presets (Iso, Boom Tip, Barge Deck, Seabed Target)</div><div class="tkt-acc"><b>Accept:</b> Click 'Seabed Target'; camera frames mudmat touchdown zone deterministically</div></div>
+        </div><div class="story-group" data-screen-ref="W-S13">
+          <div class="story-gh"><span>W-S13</span><b>Findings, Pacing Gate &amp; Voice-Over Narration Rail</b></div>
+          <div class="tkt compact" data-feature="FM-35"><div class="tkt-head"><span class="tkt-id">FM-35</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Tabbed Procedure Inspector (Steps, Findings, Pacing, Voice-Over) with severity counts</div><div class="tkt-acc"><b>Accept:</b> Click a warning in Findings tab; seeks to step and highlights the affected actor in 3D</div></div><div class="tkt compact" data-feature="FM-36"><div class="tkt-head"><span class="tkt-id">FM-36</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Visual ADR 0005 Pacing Gate timeline bars (lead-in / motion / settle)</div><div class="tkt-acc"><b>Accept:</b> Every step displays lead-in (0.5 s), motion, and settle segments matching buildPacingPlan()</div></div><div class="tkt compact" data-feature="FM-37"><div class="tkt-head"><span class="tkt-id">FM-37</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">yravg-vo narration segment list with clip timing &amp; missing-audio status</div><div class="tkt-acc"><b>Accept:</b> When manifest.json is absent, shows clean 'Narration offline' state without console errors</div></div>
+        </div><div class="story-group" data-screen-ref="W-S14">
+          <div class="story-gh"><span>W-S14</span><b>CadSwarmPlayer Split-Screen Authoring &amp; TCP Live Bridge</b></div>
+          <div class="tkt compact" data-feature="FM-38"><div class="tkt-head"><span class="tkt-id">FM-38</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Local CadSwarmPlayer bridge status pill (port 7890) and reconnect</div><div class="tkt-acc"><b>Accept:</b> When player is offline, displays clean 'Not connected' badge with zero unhandled rejections</div></div><div class="tkt compact" data-feature="FM-39"><div class="tkt-head"><span class="tkt-id">FM-39</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Step &amp; sheet selector (elevation / deck-plan / combined) + Stream Live button</div><div class="tkt-acc"><b>Accept:</b> Click 'Stream Step s3 (Combined)'; streams 312 entities and shows entity count + physics summary</div></div><div class="tkt compact" data-feature="FM-40"><div class="tkt-head"><span class="tkt-id">FM-40</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">In-browser split-screen preview of streamed 2D Method-Statement geometry</div><div class="tkt-acc"><b>Accept:</b> Selecting Step s5 updates split preview radius, boom angle, and sling utilization immediately</div></div>
+        </div><div class="story-group" data-screen-ref="W-S15">
+          <div class="story-gh"><span>W-S15</span><b>A3 Method-Statement Sheet Composer &amp; Revision Block</b></div>
+          <div class="tkt compact" data-feature="FM-41"><div class="tkt-head"><span class="tkt-id">FM-41</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">ISO A3 (420×297 mm) sheet preview with editable Title Block &amp; Revision rows</div><div class="tkt-acc"><b>Accept:</b> Edit Drawing No. and Rev 0B; A3 title block preview updates live with FICTIONAL SAMPLE guard</div></div><div class="tkt compact" data-feature="FM-42"><div class="tkt-head"><span class="tkt-id">FM-42</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Batch all-steps DXF / PDF Method-Statement lift-pack generator</div><div class="tkt-acc"><b>Accept:</b> Click 'Export All 10 Steps (.dxf)'; produces clean AC1009 DXF bundle with valid TABLES</div></div>
+        </div><div class="story-group" data-screen-ref="W-S16">
+          <div class="story-gh"><span>W-S16</span><b>MEDR (Master Engineering Document Register)</b></div>
+          <div class="tkt compact" data-feature="FM-43"><div class="tkt-head"><span class="tkt-id">FM-43</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Master Engineering Document Register linking .seq, .cad, .dxf, and physics artifacts</div><div class="tkt-acc"><b>Accept:</b> Click Doc NB04-TI-MS-003 in MEDR; opens exact Step s3 A3 sheet in Studio</div></div><div class="tkt compact" data-feature="FM-44"><div class="tkt-head"><span class="tkt-id">FM-44</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Revision lifecycle tracker (0A -&gt; 0B IFR -&gt; 0C AFC) with Originator/Checker/Approver</div><div class="tkt-acc"><b>Accept:</b> Attempt AFC promotion with open error finding; blocked with explicit finding count</div></div><div class="tkt compact" data-feature="FM-45"><div class="tkt-head"><span class="tkt-id">FM-45</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Open CRS (Comment Resolution Sheet) counter &amp; filter per MEDR row</div><div class="tkt-acc"><b>Accept:</b> Filter by 'Open CRS &gt; 0'; table isolates only deliverables awaiting engineer response</div></div>
+        </div><div class="story-group" data-screen-ref="W-S17">
+          <div class="story-gh"><span>W-S17</span><b>Procedure Gantt &amp; Marine Spread Resource Schedule</b></div>
+          <div class="tkt compact" data-feature="FM-46"><div class="tkt-head"><span class="tkt-id">FM-46</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Time-scaled Procedure Gantt bidirectionally synced with .seq.json &amp; scrubber</div><div class="tkt-acc"><b>Accept:</b> Click bar s5 in Gantt; 3D procedure seeks to s5 start and playhead aligns to T+02:15</div></div><div class="tkt compact" data-feature="FM-47"><div class="tkt-head"><span class="tkt-id">FM-47</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Marine spread resource swimlanes (HLV-9000, Cargo Barge CB-12, Tugs, ROV)</div><div class="tkt-acc"><b>Accept:</b> Displays total 4h 35m operational duration + 1h 30m weather contingency buffer</div></div>
+        </div><div class="story-group" data-screen-ref="W-S18">
+          <div class="story-gh"><span>W-S18</span><b>4D Clock, Tide/Weather Window &amp; Redline/CRS Review</b></div>
+          <div class="tkt compact" data-feature="FM-48"><div class="tkt-head"><span class="tkt-id">FM-48</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">4D Calendar Clock (UTC / Local) synchronized with tidal height curve (LAT/MSL)</div><div class="tkt-acc"><b>Accept:</b> Shift T0 start by +2 hours; tidal elevation at Step s5 splash-zone updates automatically</div></div><div class="tkt compact" data-feature="FM-49"><div class="tkt-head"><span class="tkt-id">FM-49</span><span class="tkt-st new">NEW</span></div><div class="tkt-sum">Weather-window operability strip (Hs, Tp, Wind kt) against lift limits</div><div class="tkt-acc"><b>Accept:</b> Highlights green GO window vs amber/red NO-GO window across the 24-hour forecast</div></div><div class="tkt compact" data-feature="FM-50"><div class="tkt-head"><span class="tkt-id">FM-50</span><span class="tkt-st partial">PARTIAL</span></div><div class="tkt-sum">Pinned 2D/3D engineering redline &amp; CRS review threads (replacing team.js modal)</div><div class="tkt-acc"><b>Accept:</b> Drop pin on Padeye LP2 in Step s3; clicking pin later seeks to s3 and focuses LP2</div></div>
+        </div>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const grid = document.getElementById("grid");
+const matrix = document.getElementById("coverage-matrix");
+const ws = document.getElementById("ws");
+const toast = document.getElementById("toast");
+let timer = 0;
+function ping(msg) {
+  toast.textContent = msg;
+  toast.style.display = "block";
+  clearTimeout(timer);
+  timer = setTimeout(() => { toast.style.display = "none"; }, 2600);
+}
+function applyFilters() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const wave = document.getElementById("wave-filter").value;
+  const kind = document.getElementById("kind-filter").value;
+  for (const el of document.querySelectorAll(".board")) {
+    const okWave = wave === "ALL" || el.dataset.wave === wave;
+    const okKind = kind === "ALL" || (el.dataset.kinds || "").includes(kind);
+    const okText = !q || el.textContent.toLowerCase().includes(q);
+    el.hidden = !(okWave && okKind && okText);
+  }
+  for (const row of document.querySelectorAll(".matrix-tbl tbody tr")) {
+    const okWave = wave === "ALL" || row.dataset.wave === wave;
+    const okKind = kind === "ALL" || row.dataset.kind === kind;
+    const okText = !q || row.textContent.toLowerCase().includes(q);
+    row.hidden = !(okWave && okKind && okText);
+  }
+}
+document.getElementById("q").addEventListener("input", applyFilters);
+document.getElementById("wave-filter").addEventListener("change", applyFilters);
+document.getElementById("kind-filter").addEventListener("change", applyFilters);
+
+function setMode(mode) {
+  for (const id of ["view-grid", "view-focus", "view-matrix"]) {
+    document.getElementById(id).classList.toggle("active", id === "view-" + mode);
+  }
+  matrix.hidden = mode !== "matrix";
+  grid.hidden = mode === "matrix";
+  grid.classList.toggle("focus-mode", mode === "focus");
+}
+document.getElementById("view-grid").onclick = () => setMode("grid");
+document.getElementById("view-focus").onclick = () => setMode("focus");
+document.getElementById("view-matrix").onclick = () => setMode("matrix");
+document.getElementById("toggle-stories").onclick = (e) => {
+  const hidden = ws.classList.toggle("stories-hidden");
+  e.currentTarget.classList.toggle("active", !hidden);
+};
+document.getElementById("toggle-theme").onclick = (e) => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  e.currentTarget.textContent = dark ? "Blueprint Dark" : "Drafting Light";
+};
+document.addEventListener("click", (e) => {
+  const stBtn = e.target.closest("[data-state-btn]");
+  if (stBtn) {
+    const board = stBtn.closest(".board");
+    const target = stBtn.dataset.stateBtn;
+    board.querySelectorAll("[data-state-btn]").forEach((b) => {
+      const active = b.dataset.stateBtn === target;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    board.querySelectorAll("[data-state-panel]").forEach((p) => {
+      p.classList.toggle("active", p.dataset.statePanel === target);
+    });
+    return;
+  }
+  const ctrl = e.target.closest("[data-does]");
+  if (ctrl) {
+    ping(ctrl.dataset.feature + " → " + ctrl.dataset.does);
+    return;
+  }
+  const jump = e.target.closest(".jump-link");
+  if (jump) {
+    setMode("grid");
+  }
+});
+</script>
+</body>
+</html>

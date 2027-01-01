@@ -5,6 +5,8 @@ import { readFields, sampleFields, type External } from "./solvers";
 import { toDxf } from "../../../packages/cad-core";
 import { mountDraft } from "./draft";
 import { mountModel } from "./model";
+import { mountStepAutoload } from "./stepAutoload";
+import { mountStudioTab } from "../studioTab";
 import {
   parseReview,
   readDesign,
@@ -58,7 +60,7 @@ const simFields = [
   ["yieldMPa", "Yield strength", "MPa"],
   ["speedLimit", "Splash rate limit", "m/s"],
 ] as const;
-const label = { cad: "CAD & drafting", sim: "Simulation", procedure: "Procedure" };
+const label = { studio: "3D Studio", cad: "CAD & drafting", sim: "Simulation", procedure: "Procedure" };
 export function mountWorkspace(
   initial: Design,
   initialStage: Stage,
@@ -75,7 +77,9 @@ export function mountWorkspace(
       initialStage === "sim" &&
       new URLSearchParams(location.search).get("case") === "solved" &&
       !!sampleFields(initial);
-  const queryCase = new URL(location.href).searchParams.get("case");
+  const initialParams = new URL(location.href).searchParams;
+  const queryCase = initialParams.get("case");
+  let activeStepParam: string | null = initialStage === "cad" ? initialParams.get("step") : null;
   let study: PhysicsCase | undefined =
     initialStage === "sim" ? cases.find((k) => k === queryCase) : undefined;
   const uploaded = new Map<PhysicsCase, { file: unknown; job: Report }>();
@@ -83,6 +87,8 @@ export function mountWorkspace(
     stage = initialStage,
     showingDraft = false,
     dirty = false;
+  let releaseStudio: (() => void) | undefined,
+    releaseStepAutoload: (() => void) | undefined;
   const resultFor = () => {
     if (report)
       try {
@@ -245,9 +251,11 @@ export function mountWorkspace(
   }
   function paint() {
     document.body.dataset.stage = stage;
-    lab.hidden = stage === "procedure";
-    for (const id of ["procedure-main", "transport", "procedure-info"]) el(id).hidden = !lab.hidden;
-    for (const s of ["cad", "sim", "procedure"] as const) {
+    const studioHost = el("studio-lab");
+    studioHost.hidden = stage !== "studio";
+    lab.hidden = stage === "procedure" || stage === "studio";
+    for (const id of ["procedure-main", "transport", "procedure-info"]) el(id).hidden = stage !== "procedure";
+    for (const s of ["studio", "cad", "sim", "procedure"] as const) {
       const b = el("stage-" + s);
       b.setAttribute("aria-current", stage === s ? "step" : "false");
       b.onclick = () => go(s);
@@ -255,6 +263,27 @@ export function mountWorkspace(
     document.title = `${label[stage]} · Methorium`;
     clearModel?.();
     clearModel = undefined;
+    releaseStepAutoload?.();
+    releaseStepAutoload = undefined;
+    if (stage !== "studio") {
+      releaseStudio?.();
+      releaseStudio = undefined;
+    }
+    if (stage === "studio") {
+      api.pause();
+      if (!releaseStudio) {
+        releaseStudio = mountStudioTab(studioHost, {
+          openCadStep(stepFileName) {
+            activeStepParam = stepFileName;
+            go("cad");
+          },
+          openProcedure() {
+            go("procedure");
+          },
+        });
+      }
+      return;
+    }
     if (stage === "procedure") return;
     api.pause();
     el("lab-modes").hidden = stage === "sim";
@@ -301,10 +330,21 @@ export function mountWorkspace(
     summary();
     primary();
     setView(stage === "cad" && showingDraft);
+    if (stage === "cad" && activeStepParam) {
+      const stageHost = lab.querySelector<HTMLElement>(".lab-stage")!;
+      releaseStepAutoload = mountStepAutoload(stageHost, activeStepParam, () => {
+        activeStepParam = null;
+        releaseStepAutoload?.();
+        releaseStepAutoload = undefined;
+        address();
+      });
+    }
   }
   function address() {
     const url = new URL(location.href);
     updateQuery(url, stage, design);
+    if (stage === "cad" && activeStepParam) url.searchParams.set("step", activeStepParam);
+    else url.searchParams.delete("step");
     if (stage === "sim" && study) url.searchParams.set("case", study);
     else if (stage === "sim" && useExternal) url.searchParams.set("case", "solved");
     else url.searchParams.delete("case");

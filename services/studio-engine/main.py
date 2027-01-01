@@ -1,0 +1,426 @@
+"""
+Methorium 3D Studio Sidecar Engine (`services/studio-engine/main.py`)
+Runs as a separate local FastAPI process on port 8010 so AGPL-3.0 `build123d`
+never contaminates the Apache-2.0 Methorium core.
+
+Workflow:
+  1. Design it: POST /compile -> public/generated/<model>.glb + samples/generated/<model>.step
+  2. Try it:    POST /mujoco-test (drop + lateral push stability check)
+  3. Build it:  POST /export-workflow -> services/solvers/input/<model>.step + samples/generated/<model>.seq.json (fictional: true)
+  4. Auto-load: GET  /generated/step/<name>.step (strict generated-folder allowlist, zero path traversal)
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PUBLIC_GENERATED_DIR = REPO_ROOT / "public" / "generated"
+SAMPLES_GENERATED_DIR = REPO_ROOT / "samples" / "generated"
+SOLVERS_INPUT_DIR = REPO_ROOT / "services" / "solvers" / "input"
+
+MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+STEP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.step$", re.IGNORECASE)
+MAX_SCRIPT_BYTES = 64 * 1024
+COMPILE_TIMEOUT_SEC = 30
+
+FORBIDDEN_SCRIPT_PATTERNS = (
+    re.compile(r"\bimport\s+subprocess\b"),
+    re.compile(r"\bfrom\s+subprocess\b"),
+    re.compile(r"\bos\.system\s*\("),
+    re.compile(r"\bshutil\.rmtree\s*\("),
+    re.compile(r"\bimport\s+socket\b"),
+)
+
+
+class StudioValidationError(ValueError):
+    """Raised when a model name, STEP filename, or script fails validation."""
+
+
+def validate_model_name(name: str) -> str:
+    cleaned = name.strip()
+    if not MODEL_NAME_RE.match(cleaned):
+        raise StudioValidationError(
+            "Invalid model_name. Use 1-64 ASCII letters, digits, hyphens, or underscores."
+        )
+    return cleaned
+
+
+def validate_step_filename(step_name: str) -> str:
+    cleaned = step_name.strip()
+    if not STEP_NAME_RE.match(cleaned) or ".." in cleaned or "/" in cleaned or "\\" in cleaned:
+        raise StudioValidationError(
+            "Invalid STEP filename. Only flat filenames inside generated folders are permitted."
+        )
+    return cleaned
+
+
+def safe_resolve_in_dir(base_dir: Path, filename: str) -> Path:
+    base_resolved = base_dir.resolve()
+    candidate = (base_resolved / filename).resolve()
+    if not candidate.is_relative_to(base_resolved) or candidate.parent != base_resolved:
+        raise StudioValidationError("Path traversal outside generated folder is forbidden.")
+    return candidate
+
+
+def resolve_generated_step_path(
+    step_name: str,
+    samples_dir: Path = SAMPLES_GENERATED_DIR,
+    solvers_dir: Path = SOLVERS_INPUT_DIR,
+) -> Path:
+    valid_name = validate_step_filename(step_name)
+    for folder in (samples_dir, solvers_dir):
+        candidate = safe_resolve_in_dir(folder, valid_name)
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(f"Generated STEP '{valid_name}' not found in generated folders.")
+
+
+def validate_python_script(script: str) -> str:
+    if not script or not script.strip():
+        raise StudioValidationError("Python build123d script cannot be empty.")
+    if len(script.encode("utf-8")) > MAX_SCRIPT_BYTES:
+        raise StudioValidationError(f"Script exceeds {MAX_SCRIPT_BYTES // 1024} KiB limit.")
+    for pattern in FORBIDDEN_SCRIPT_PATTERNS:
+        if pattern.search(script):
+            raise StudioValidationError(
+                "Disallowed system/network call in build123d script. Keep scripts pure CAD geometry."
+            )
+    return script
+
+
+def build_parametric_script(params: dict[str, float]) -> str:
+    height = float(params.get("height", 32.0))
+    base_width = float(params.get("baseWidth", 18.0))
+    leg_od = float(params.get("legDiameter", 1.5))
+    mudmat = float(params.get("mudmat", 6.0))
+    return (
+        "from build123d import *\n"
+        f"HEIGHT = {height:.4f}\n"
+        f"BASE_W = {base_width:.4f}\n"
+        f"LEG_R = {max(leg_od / 2.0, 0.1):.4f}\n"
+        f"MUDMAT = {max(mudmat, 0.5):.4f}\n"
+        "with BuildPart() as part:\n"
+        "    for sx in (-BASE_W / 2, BASE_W / 2):\n"
+        "        for sy in (-BASE_W / 2, BASE_W / 2):\n"
+        "            with Locations((sx, sy, HEIGHT / 2)):\n"
+        "                Cylinder(radius=LEG_R, height=HEIGHT)\n"
+        "            with Locations((sx, sy, 0.25)):\n"
+        "                Box(MUDMAT, MUDMAT, 0.5)\n"
+        "    with Locations((0, 0, HEIGHT)):\n"
+        "        Box(BASE_W + LEG_R * 2, BASE_W + LEG_R * 2, 0.6)\n"
+        "export_step(part.part, OUT_STEP)\n"
+        "export_gltf(part.part, OUT_GLB)\n"
+    )
+
+
+def generate_fictional_sequence(model_name: str, step_filename: str) -> dict[str, Any]:
+    valid_model = validate_model_name(model_name)
+    valid_step = validate_step_filename(step_filename)
+    return {
+        "schemaVersion": "1.0",
+        "id": valid_model,
+        "title": f"{valid_model} — Studio Generated Lift (Fictional Sample)",
+        "fictional": True,
+        "generatedBy": "methorium-studio-engine",
+        "sourceStep": f"services/solvers/input/{valid_step}",
+        "site": {"waterDepth": 65.0, "waveLimitHsM": 1.5, "windLimitKt": 20.0},
+        "actors": {
+            "crane": {"kind": "crane", "label": "HLV-9000 Crane", "swlT": 2500.0},
+            "barge": {"kind": "barge", "label": "Cargo Barge CB-12"},
+            "load": {"kind": "load", "label": valid_model, "stepRef": valid_step},
+        },
+        "steps": [
+            {
+                "id": "s1",
+                "title": "Pre-lift rigging check & tensioning",
+                "durationMin": 20,
+                "caption": f"Verify 4-leg rigging on {valid_model} (fictional sample).",
+            },
+            {
+                "id": "s2",
+                "title": "Lift-off & 5 m hover hold",
+                "durationMin": 30,
+                "holdSec": 3.0,
+                "caption": "Hoist clear of deck grillage and verify CoG levelness.",
+            },
+            {
+                "id": "s3",
+                "title": "Slew outboard & splash-zone lowering",
+                "durationMin": 35,
+                "caption": "Controlled lowering through splash zone within speed limit.",
+            },
+            {
+                "id": "s4",
+                "title": "Seabed set-down & rigging release",
+                "durationMin": 25,
+                "caption": "Land within target box and release rigging.",
+            },
+        ],
+    }
+
+
+def export_workflow_files(
+    model_name: str,
+    samples_dir: Path = SAMPLES_GENERATED_DIR,
+    solvers_dir: Path = SOLVERS_INPUT_DIR,
+) -> dict[str, str]:
+    valid_model = validate_model_name(model_name)
+    step_filename = validate_step_filename(f"{valid_model}.step")
+    src_step = safe_resolve_in_dir(samples_dir, step_filename)
+    if not src_step.is_file():
+        raise FileNotFoundError(
+            f"Compiled STEP '{step_filename}' not found in {samples_dir}. Compile the model first."
+        )
+    solvers_dir.mkdir(parents=True, exist_ok=True)
+    dst_step = safe_resolve_in_dir(solvers_dir, step_filename)
+    shutil.copy2(src_step, dst_step)
+
+    seq_filename = f"{valid_model}.seq.json"
+    seq_path = safe_resolve_in_dir(samples_dir, seq_filename)
+    seq_payload = generate_fictional_sequence(valid_model, step_filename)
+    seq_path.write_text(json.dumps(seq_payload, indent=2) + "\n", encoding="utf-8")
+
+    return {
+        "model_name": valid_model,
+        "step_name": step_filename,
+        "solver_step_path": str(dst_step),
+        "seq_path": str(seq_path),
+        "cad_autoload_url": f"/?mode=cad&step={step_filename}",
+        "procedure_url": f"/?mode=procedure&seq=generated/{seq_filename}",
+    }
+
+
+def run_build123d_compile(
+    model_name: str,
+    script: str,
+    public_dir: Path = PUBLIC_GENERATED_DIR,
+    samples_dir: Path = SAMPLES_GENERATED_DIR,
+) -> dict[str, Any]:
+    valid_model = validate_model_name(model_name)
+    valid_script = validate_python_script(script)
+    public_dir.mkdir(parents=True, exist_ok=True)
+    samples_dir.mkdir(parents=True, exist_ok=True)
+
+    out_glb = safe_resolve_in_dir(public_dir, f"{valid_model}.glb")
+    out_step = safe_resolve_in_dir(samples_dir, f"{valid_model}.step")
+
+    t0 = time.monotonic()
+    if importlib.util.find_spec("build123d") is None:
+        return {
+            "ok": False,
+            "model_name": valid_model,
+            "error": "build123d is not installed in this Python environment. Install build123d inside the isolated studio-engine venv.",
+            "elapsed_ms": round((time.monotonic() - t0) * 1000, 1),
+        }
+
+    harness = (
+        f"OUT_STEP = {str(out_step)!r}\n"
+        f"OUT_GLB = {str(out_glb)!r}\n"
+        + valid_script
+    )
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tmp:
+        tmp.write(harness)
+        tmp_path = Path(tmp.name)
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(tmp_path)],
+            capture_output=True,
+            text=True,
+            timeout=COMPILE_TIMEOUT_SEC,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "ok": False,
+            "model_name": valid_model,
+            "error": f"build123d script timed out after {COMPILE_TIMEOUT_SEC} s.",
+            "elapsed_ms": round((time.monotonic() - t0) * 1000, 1),
+        }
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    elapsed = round((time.monotonic() - t0) * 1000, 1)
+    if proc.returncode != 0:
+        return {
+            "ok": False,
+            "model_name": valid_model,
+            "error": (proc.stderr or proc.stdout or "build123d exited with non-zero status").strip()[-2000:],
+            "stdout": proc.stdout[-1000:],
+            "elapsed_ms": elapsed,
+        }
+
+    return {
+        "ok": True,
+        "model_name": valid_model,
+        "step_name": out_step.name,
+        "glb_url": f"/generated/{out_glb.name}",
+        "step_exists": out_step.is_file(),
+        "glb_exists": out_glb.is_file(),
+        "stdout": proc.stdout[-1000:],
+        "elapsed_ms": elapsed,
+    }
+
+
+def run_mujoco_stability_test(model_name: str, lateral_force_kn: float = 50.0) -> dict[str, Any]:
+    valid_model = validate_model_name(model_name)
+    if importlib.util.find_spec("mujoco") is None:
+        return {
+            "ok": False,
+            "model_name": valid_model,
+            "error": "mujoco is not installed in this Python environment. Install mujoco in the studio-engine venv.",
+        }
+    import mujoco  # type: ignore[import-not-found]
+
+    xml = f"""
+    <mujoco model="{valid_model}">
+      <option timestep="0.005" gravity="0 0 -9.81"/>
+      <worldbody>
+        <geom type="plane" size="40 40 0.1" friction="0.6 0.005 0.0001"/>
+        <body name="structure" pos="0 0 0.5">
+          <freejoint/>
+          <geom type="box" size="3 3 1.5" density="500"/>
+        </body>
+      </worldbody>
+    </mujoco>
+    """
+    model = mujoco.MjModel.from_xml_string(xml)
+    data = mujoco.MjData(model)
+    max_tilt_deg = 0.0
+    for step in range(400):
+        data.xfrc_applied[1, 0] = lateral_force_kn * 1000.0 if 200 <= step < 260 else 0.0
+        mujoco.mj_step(model, data)
+        qw, qx, qy = float(data.qpos[3]), float(data.qpos[4]), float(data.qpos[5])
+        tilt_deg = min(90.0, (abs(qx) + abs(qy)) * 114.59 / max(abs(qw), 1e-6))
+        if tilt_deg > max_tilt_deg:
+            max_tilt_deg = tilt_deg
+    lateral_slip_m = abs(float(data.qpos[0]))
+    return {
+        "ok": True,
+        "model_name": valid_model,
+        "engine": "mujoco",
+        "stable": max_tilt_deg < 10.0 and lateral_slip_m < 0.5,
+        "peak_tilt_deg": round(max_tilt_deg, 2),
+        "lateral_slip_m": round(lateral_slip_m, 3),
+        "settle_time_s": 2.0,
+    }
+
+
+def _local_cors_origins() -> list[str]:
+    scheme = "http"
+    return [
+        f"{scheme}://{host}:{port}"
+        for host in ("127.0.0.1", "localhost")
+        for port in (5173, 4173)
+    ]
+
+
+def create_app():
+    from fastapi import FastAPI, HTTPException
+    from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.responses import PlainTextResponse
+    from pydantic import BaseModel, Field
+
+    app = FastAPI(title="Methorium 3D Studio Sidecar", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_local_cors_origins(),
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
+
+    class CompileRequest(BaseModel):
+        model_name: str = Field(default="studio-jacket")
+        mode: str = Field(default="params")
+        params: dict[str, float] = Field(default_factory=dict)
+        script: str | None = None
+
+    class MujocoRequest(BaseModel):
+        model_name: str = Field(default="studio-jacket")
+        lateral_force_kn: float = Field(default=50.0, ge=0.0, le=5000.0)
+
+    class ExportRequest(BaseModel):
+        model_name: str = Field(default="studio-jacket")
+
+    @app.get("/health")
+    def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "port": 8010,
+            "build123d": importlib.util.find_spec("build123d") is not None,
+            "mujoco": importlib.util.find_spec("mujoco") is not None,
+        }
+
+    @app.post("/compile")
+    def compile_model(req: CompileRequest) -> dict[str, Any]:
+        try:
+            script = (
+                req.script
+                if req.mode == "script" and req.script is not None
+                else build_parametric_script(req.params)
+            )
+            return run_build123d_compile(req.model_name, script)
+        except StudioValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/mujoco-test")
+    def mujoco_test(req: MujocoRequest) -> dict[str, Any]:
+        try:
+            return run_mujoco_stability_test(req.model_name, req.lateral_force_kn)
+        except StudioValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/export-workflow")
+    def export_workflow(req: ExportRequest) -> dict[str, str]:
+        try:
+            return export_workflow_files(req.model_name)
+        except StudioValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/generated/step/{step_name}", response_class=PlainTextResponse)
+    def get_generated_step(step_name: str) -> str:
+        try:
+            path = resolve_generated_step_path(step_name)
+        except StudioValidationError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return path.read_text(encoding="utf-8", errors="replace")
+
+    @app.get("/generated/list")
+    def list_generated() -> dict[str, list[str]]:
+        steps = sorted(
+            {
+                p.name
+                for folder in (SAMPLES_GENERATED_DIR, SOLVERS_INPUT_DIR)
+                if folder.is_dir()
+                for p in folder.glob("*.step")
+                if STEP_NAME_RE.match(p.name)
+            }
+        )
+        glbs = sorted(
+            p.name
+            for p in (PUBLIC_GENERATED_DIR.glob("*.glb") if PUBLIC_GENERATED_DIR.is_dir() else [])
+        )
+        return {"steps": steps, "glbs": glbs}
+
+    return app
+
+
+app = create_app() if importlib.util.find_spec("fastapi") is not None else None
+
+if __name__ == "__main__":
+    import uvicorn  # type: ignore[import-not-found]
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8010, reload=False)

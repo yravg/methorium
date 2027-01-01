@@ -4,7 +4,7 @@ import { parseProcedure } from "../../core/schema";
 import recipe from "../../../samples/jacket-lift.cad.json";
 
 export type Design = { cad: Cad; sim: Sim };
-export type Stage = "cad" | "sim" | "procedure";
+export type Stage = "studio" | "cad" | "sim" | "procedure";
 export function solveDesign(input: unknown, settings: Settings): Design {
   const cad = buildCad(input);
   if (cad.id !== recipe.id) throw new Error("This viewer expects the four-leg jacket sample.");
